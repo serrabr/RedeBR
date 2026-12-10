@@ -119,6 +119,8 @@
     .section-caption { color: #78869d; font-size: 9px; font-weight: 750; letter-spacing: .17em; }
     .platform-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 17px; }
     .platform-card {
+      color: inherit;
+      text-decoration: none;
       --accent: #83b8ff;
       --accent-rgb: 131,184,255;
       position: relative; isolation: isolate; overflow: hidden;
@@ -331,7 +333,7 @@
       </div>
 
       <div class="platform-grid">
-        <article class="platform-card dbonline" role="button" tabindex="0" aria-pressed="false" data-platform="DBONLINE" aria-label="Selecionar plataforma DBONLINE">
+        <a class="platform-card dbonline" href="https://serrabr.github.io/RedeBR/dbonline/" aria-label="Abrir DBONLINE">
           <div class="card-top">
             <span class="platform-monogram" aria-hidden="true">DB</span>
             <span class="card-index" data-default-label="PLATAFORMA 01">PLATAFORMA 01</span>
@@ -346,7 +348,7 @@
               <span class="card-accent" aria-hidden="true">↗</span>
             </div>
           </div>
-        </article>
+        </a>
 
         <article class="platform-card encontreaquix" role="button" tabindex="0" aria-pressed="false" data-platform="ENCONTREAQUIX" aria-label="Selecionar plataforma ENCONTREAQUIX">
           <div class="card-top">
