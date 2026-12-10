@@ -48,9 +48,7 @@ async function loadCatalog(key){
   }
   state.items[key]=key==='filmes'?all:groupEpisodes(all);
   state.loaded[key]=true;
-  const statKey=key==='filmes'?'stat-filmes':key==='series'?'stat-series':'stat-novelas';
-  $('#'+statKey).textContent=format(index.total_itens);
-  $('#count-'+key).textContent=format(state.items[key].length);
+    $('#count-'+key).textContent=format(state.items[key].length);
   $('#progress-bar').style.width='100%';
  }catch(err){throw err}
 }
