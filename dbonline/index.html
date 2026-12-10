@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b12">
+<meta name="description" content="DBONLINE — catálogo de filmes, séries e novelas.">
+<title>DBONLINE — Seu próximo play começa aqui</title>
+<link rel="icon" href="../assets/redebr-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+<header class="topbar">
+  <a class="brand" href="../" aria-label="Voltar à REDEBR"><span class="brand-symbol">D<span>B</span></span><span class="brand-name">DBONLINE<small>CATÁLOGO DIGITAL</small></span></a>
+  <div class="top-status"><i></i><span>CATÁLOGO DBONLINE</span></div>
+  <a class="back-link" href="../"><span>←</span> REDEBR</a>
+</header>
+<main>
+  <section class="hero">
+    <div class="hero-copy">
+      <div class="eyebrow"><span></span> UM UNIVERSO DE HISTÓRIAS</div>
+      <h1>Encontre sua próxima<br><em>grande história.</em></h1>
+      <p>Explore um catálogo completo de filmes, séries e novelas. Escolha, descubra e dê o play.</p>
+      <div class="hero-actions"><button class="primary-action" data-go="filmes">Explorar catálogo <b>↗</b></button><span class="hero-note">FILMES · SÉRIES · NOVELAS</span></div>
+    </div>
+    <div class="hero-art" aria-hidden="true"><div class="art-orbit orbit-a"></div><div class="art-orbit orbit-b"></div><div class="art-core"><span>DB</span><small>PLAY YOUR WAY</small></div><div class="art-star star-a">✦</div><div class="art-star star-b">✧</div><div class="art-line"></div></div>
+    <div class="hero-foot"><span>01 / 03</span><span>SEU PRÓXIMO PLAY COMEÇA AQUI</span></div>
+  </section>
+  <section class="stats" aria-label="Tamanho do catálogo">
+    <div><strong id="stat-filmes">—</strong><span>FILMES</span></div><div><strong id="stat-series">—</strong><span>EPISÓDIOS DE SÉRIES</span></div><div><strong id="stat-novelas">—</strong><span>EPISÓDIOS DE NOVELAS</span></div><div class="stats-live"><i></i><span>FONTES ATUALIZADAS</span></div>
+  </section>
+  <section class="catalog" id="catalog">
+    <div class="catalog-heading"><div><div class="eyebrow"><span></span> DESCUBRA</div><h2>Seu catálogo.</h2><p>Milhares de opções, organizadas para você.</p></div><div class="catalog-tools"><label class="searchbox"><span>⌕</span><input id="search" type="search" placeholder="Buscar título..." autocomplete="off"><kbd>/</kbd></label></div></div>
+    <nav class="tabs" aria-label="Tipo de conteúdo">
+      <button class="tab active" data-tab="filmes"><span class="tab-icon">▣</span> Filmes <small id="count-filmes">—</small></button>
+      <button class="tab" data-tab="series"><span class="tab-icon">▤</span> Séries <small id="count-series">—</small></button>
+      <button class="tab" data-tab="novelas"><span class="tab-icon">▧</span> Novelas <small id="count-novelas">—</small></button>
+    </nav>
+    <div class="filters">
+      <label class="filter-select"><span>GÊNERO / CATEGORIA</span><select id="category"><option value="">Todas as categorias</option></select></label>
+      <label class="filter-select"><span>ORDEM</span><select id="sort"><option value="az">Nome: A–Z</option><option value="za">Nome: Z–A</option></select></label>
+      <div class="result-count" id="result-count">Preparando catálogo...</div>
+    </div>
+    <div id="loading" class="loading-panel"><div class="loader"></div><div><strong>Preparando seu catálogo</strong><span id="loading-message">Lendo os índices oficiais do DBONLINE…</span></div><div class="progress-track"><i id="progress-bar"></i></div></div>
+    <div id="error" class="error-panel" hidden><strong>Não foi possível carregar esta lista.</strong><span id="error-message"></span><button id="retry">Tentar novamente</button></div>
+    <div id="shelf" class="shelf"></div>
+    <div id="empty" class="empty-state" hidden><span>⌕</span><strong>Nenhum título encontrado</strong><p>Tente outro nome ou remova os filtros.</p></div>
+    <div class="pagination"><button id="prev" disabled>← Anterior</button><span id="page-label">Página 1</span><button id="next" disabled>Próxima →</button></div>
+  </section>
+</main>
+<footer><a class="footer-brand" href="../">REDE<span>BR</span></a><span>DBONLINE · UM CATÁLOGO DA REDEBR</span><a href="#catalog">VOLTAR AO CATÁLOGO ↑</a></footer>
+<div class="modal" id="detail-modal" aria-hidden="true"><div class="modal-backdrop" data-close></div><section class="detail-panel" role="dialog" aria-modal="true" aria-labelledby="detail-title"><button class="modal-close" data-close aria-label="Fechar">×</button><div class="detail-poster"><img id="detail-image" alt=""></div><div class="detail-content"><div class="eyebrow"><span></span><span id="detail-type">DBONLINE</span></div><h2 id="detail-title"></h2><p id="detail-meta"></p><p id="detail-description">Selecione um episódio para iniciar a reprodução.</p><div id="season-picker" class="season-picker" hidden><label>TEMPORADA <select id="season-select"></select></label><div id="episode-list" class="episode-list"></div></div><button id="play-button" class="primary-action">▶ Reproduzir</button></div></section></div>
+<div class="player-modal" id="player-modal" aria-hidden="true"><div class="player-backdrop" data-player-close></div><section class="player-panel" role="dialog" aria-modal="true" aria-label="Player DBONLINE"><div class="player-head"><strong id="player-title">Reproduzindo</strong><button data-player-close aria-label="Fechar player">×</button></div><video id="video" controls playsinline preload="metadata"></video><div class="player-foot"><span>Se o vídeo não iniciar, use a opção de abrir externamente.</span><button id="external-play">Abrir externamente ↗</button></div></section></div>
+<script src="js/app.js" defer></script>
+</body></html>
