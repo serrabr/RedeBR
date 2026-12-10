@@ -126,6 +126,15 @@ function mediaErrorMessage(video){
  if(code===4)return 'O navegador não conseguiu abrir este endereço/formato. Tente abrir o vídeo externamente.';
  return 'Não foi possível iniciar a reprodução neste navegador. Tente abrir externamente.';
 }
+const PLAYER_PROXY='https://dbonline-player.serrabrkalli.workers.dev';
+function proxiedMediaUrl(original){
+ try{
+  const source=new URL(original);
+  if(source.protocol!=='http:'||source.hostname!=='dbonline.tech-cdn.top')return original;
+  if(!/^\/(?:movie|series)\//.test(source.pathname))return original;
+  return PLAYER_PROXY+source.pathname+source.search;
+ }catch{return original}
+}
 function playCurrent(){
  const ep=state.selectedEpisode;if(!ep?.url)return;
  const video=$('#video');
@@ -136,7 +145,7 @@ function playCurrent(){
  external.hidden=false;
  playerStatus('Conectando ao servidor de vídeo… Se não iniciar, use “Abrir externamente”.');
  video.pause();video.removeAttribute('src');video.load();
- video.src=ep.url;
+ video.src=proxiedMediaUrl(ep.url);
  $('#detail-modal').classList.remove('open');$('#detail-modal').setAttribute('aria-hidden','true');
  $('#player-modal').classList.add('open');$('#player-modal').setAttribute('aria-hidden','false');
  const attempt=video.play();
