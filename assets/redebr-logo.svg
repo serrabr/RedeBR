@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 88" role="img" aria-labelledby="title">
+<title id="title">REDEBR</title>
+<defs>
+ <linearGradient id="arc" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#00c8ff"/><stop offset=".58" stop-color="#2875ff"/><stop offset="1" stop-color="#a52cff"/></linearGradient>
+ <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#aebbd0"/></linearGradient>
+ <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#22d5ff"/><stop offset="1" stop-color="#1764ff"/></linearGradient>
+</defs>
+<path d="M65 9C27 9 7 29 7 47s18 33 42 33c20 0 39-10 54-27" fill="none" stroke="url(#arc)" stroke-width="7" stroke-linecap="round"/>
+<path d="M42 28c-3-2-7 0-7 4v29c0 4 4 6 7 4l27-15c4-2 4-5 0-7z" fill="url(#silver)"/>
+<text x="116" y="61" font-family="Arial,Helvetica,sans-serif" font-size="54" font-weight="900" letter-spacing="-2" fill="url(#silver)">REDE</text>
+<text x="274" y="61" font-family="Arial,Helvetica,sans-serif" font-size="54" font-weight="900" letter-spacing="-2" fill="url(#blue)">BR</text>
+<path d="M118 75H395" stroke="url(#arc)" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>
+</svg>
