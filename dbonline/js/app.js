@@ -103,6 +103,19 @@ function refreshFilters(){
  categoriesFor(state.tab).forEach(g=>{const o=document.createElement('option');o.value=g;o.textContent=g;select.append(o)});
  if([...select.options].some(o=>o.value===old))select.value=old;
 }
+function posterMarkup(item){
+ const poster=document.createElement('div');poster.className='poster';
+ if(item.logo){
+  const img=document.createElement('img');img.src=item.logo;img.alt=item.name||'Pôster';img.loading='lazy';img.decoding='async';
+  img.onerror=()=>{img.remove();if(!poster.querySelector('.poster-fallback')){const fallback=document.createElement('div');fallback.className='poster-fallback';fallback.textContent=item.name||'DBONLINE';poster.prepend(fallback)}};
+  poster.append(img);
+ }else{
+  const fallback=document.createElement('div');fallback.className='poster-fallback';fallback.textContent=item.name||'DBONLINE';poster.append(fallback);
+ }
+ const badge=document.createElement('span');badge.className='poster-badge';badge.textContent=item.kind==='movie'?'FILME':'SÉRIE';poster.append(badge);
+ const play=document.createElement('span');play.className='poster-play';play.setAttribute('aria-hidden','true');play.textContent='▶';poster.append(play);
+ return poster;
+}
 function createCard(item){
  const card=document.createElement('article');card.className='media-card';card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-label','Abrir '+item.name);
  card.append(posterMarkup(item));
