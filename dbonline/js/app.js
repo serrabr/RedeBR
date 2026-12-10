@@ -17,6 +17,7 @@ function titleBase(name){return clean(name).replace(/\s+S\d{1,3}E\d{1,4}.*$/i,''
 async function parseM3U(text,kind){
  const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/);const out=[];
  for(let i=0;i<lines.length;i++){
+  if(i>0&&i%4000===0)await new Promise(resolve=>setTimeout(resolve,0));
   const line=lines[i];if(!line.startsWith('#EXTINF:'))continue;
   let url='';for(let j=i+1;j<lines.length;j++){if(lines[j].trim()&&!lines[j].startsWith('#')){url=lines[j].trim();i=j;break}}
   if(!url)continue;
