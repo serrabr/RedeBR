@@ -86,15 +86,15 @@
     main { width: min(var(--content), calc(100% - 64px)); margin: 0 auto; }
     .intro {
       position: relative;
-      padding: 82px 0 53px;
+      padding: 48px 0 31px;
       text-align: center;
     }
     .intro::before, .intro::after {
       content: ""; position: absolute; z-index: -1; pointer-events: none;
-      width: 390px; height: 390px; border: 1px solid rgba(122,159,226,.07);
-      border-radius: 50%; left: 50%; top: 14px; transform: translateX(-50%);
+      width: 300px; height: 300px; border: 1px solid rgba(122,159,226,.07);
+      border-radius: 50%; left: 50%; top: 2px; transform: translateX(-50%);
     }
-    .intro::after { width: 500px; height: 500px; top: -40px; border-color: rgba(122,159,226,.045); }
+    .intro::after { width: 390px; height: 390px; top: -38px; border-color: rgba(122,159,226,.045); }
     .eyebrow {
       display: inline-flex; align-items: center; gap: 9px;
       padding: 8px 13px; border: 1px solid rgba(128,169,244,.22);
@@ -103,8 +103,8 @@
     }
     .eyebrow-mark { width: 6px; height: 6px; border-radius: 50%; background: #8bbaff; box-shadow: 0 0 10px #8bbaff; }
     h1 {
-      margin: 24px 0 18px;
-      font-size: clamp(48px, 7vw, 78px);
+      margin: 17px 0 12px;
+      font-size: clamp(42px, 6vw, 64px);
       line-height: .98; letter-spacing: -.068em; font-weight: 850;
     }
     h1 span {
@@ -114,7 +114,7 @@
     }
     .intro-copy {
       max-width: 560px; margin: 0 auto;
-      color: #a3aec0; font-size: 14px; line-height: 1.8;
+      color: #a3aec0; font-size: 13px; line-height: 1.65;
     }
     .platforms { padding: 0 0 76px; }
     .section-heading {
@@ -288,10 +288,10 @@
       .site-header { width: calc(100% - 38px); height: 70px; }
       .header-label { font-size: 8px; letter-spacing: .13em; }
       main { width: calc(100% - 38px); }
-      .intro { padding: 68px 0 40px; }
-      .intro::before { width: 280px; height: 280px; }
-      .intro::after { width: 360px; height: 360px; }
-      h1 { font-size: clamp(43px, 11vw, 58px); }
+      .intro { padding: 42px 0 27px; }
+      .intro::before { width: 250px; height: 250px; }
+      .intro::after { width: 320px; height: 320px; }
+      h1 { margin: 15px 0 10px; font-size: clamp(39px, 9vw, 51px); }
       .intro-copy { max-width: 440px; font-size: 13px; }
       .platform-grid { grid-template-columns: 1fr; gap: 12px; }
       .platform-card { min-height: 194px; padding: 21px 22px; }
