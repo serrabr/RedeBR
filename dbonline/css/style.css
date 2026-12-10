@@ -34,3 +34,37 @@
 .loader i:nth-child(2){animation-delay:.15s}
 .loader i:nth-child(3){animation-delay:.3s}
 @keyframes loadingWave{0%,60%,100%{transform:scaleY(.55);opacity:.55}30%{transform:scaleY(1.45);opacity:1}}
+
+
+/* Carregamento minimalista: linha luminosa percorrendo a faixa */
+.loading-panel{
+  min-height:180px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:30px;
+}
+.loading-track{
+  position:relative;
+  width:min(440px,82%);
+  height:3px;
+  overflow:hidden;
+  border-radius:10px;
+  background:rgba(138,186,255,.13);
+  box-shadow:0 0 14px rgba(90,145,220,.08);
+}
+.loading-track i{
+  position:absolute;
+  top:0;
+  left:0;
+  width:28%;
+  height:100%;
+  border-radius:10px;
+  background:linear-gradient(90deg,transparent,#8abaff 45%,#e1efff 55%,transparent);
+  box-shadow:0 0 12px rgba(138,186,255,.85);
+  animation:loadingSweep 1.45s ease-in-out infinite;
+}
+@keyframes loadingSweep{
+  0%{transform:translateX(-110%)}
+  100%{transform:translateX(460%)}
+}
