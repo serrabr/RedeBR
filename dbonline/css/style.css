@@ -19,7 +19,6 @@
 @media(max-width:720px){.tabs{gap:7px;padding:10px 0 15px}.tab{min-height:58px;gap:6px;padding:9px 5px;flex-wrap:wrap}.tab-icon{font-size:16px}.tab-label{font-size:11px}.tab small{min-width:27px;padding:3px 5px;font-size:9px}}
 @media(max-width:390px){.tabs{gap:5px}.tab{gap:4px}.tab-label{font-size:10px}}
 
-
 /* Abas minimalistas: somente os nomes */
 .tabs{gap:14px}
 .tab{font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:700;letter-spacing:-.025em;min-height:58px;padding:12px 22px}
@@ -35,36 +34,21 @@
 .loader i:nth-child(3){animation-delay:.3s}
 @keyframes loadingWave{0%,60%,100%{transform:scaleY(.55);opacity:.55}30%{transform:scaleY(1.45);opacity:1}}
 
-
 /* Carregamento minimalista: linha luminosa percorrendo a faixa */
-.loading-panel{
-  min-height:180px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:30px;
+.loading-panel{min-height:180px;display:flex;align-items:center;justify-content:center;padding:30px}
+.loading-track{position:relative;width:min(440px,82%);height:3px;overflow:hidden;border-radius:10px;background:rgba(138,186,255,.13);box-shadow:0 0 14px rgba(90,145,220,.08)}
+.loading-track i{position:absolute;top:0;left:0;width:28%;height:100%;border-radius:10px;background:linear-gradient(90deg,transparent,#8abaff 45%,#e1efff 55%,transparent);box-shadow:0 0 12px rgba(138,186,255,.85);animation:loadingSweep 1.45s ease-in-out infinite}
+@keyframes loadingSweep{0%{transform:translateX(-110%)}100%{transform:translateX(460%)}}
+
+/* Cards menores somente no computador; celular preserva o grid atual */
+@media(min-width:721px){
+  .shelf{grid-template-columns:repeat(8,minmax(0,1fr));gap:20px 13px}
+  .media-title{font-size:10px;margin-top:8px}
+  .media-sub{font-size:8px;margin-top:4px}
 }
-.loading-track{
-  position:relative;
-  width:min(440px,82%);
-  height:3px;
-  overflow:hidden;
-  border-radius:10px;
-  background:rgba(138,186,255,.13);
-  box-shadow:0 0 14px rgba(90,145,220,.08);
+@media(min-width:721px) and (max-width:1200px){
+  .shelf{grid-template-columns:repeat(7,minmax(0,1fr));gap:18px 11px}
 }
-.loading-track i{
-  position:absolute;
-  top:0;
-  left:0;
-  width:28%;
-  height:100%;
-  border-radius:10px;
-  background:linear-gradient(90deg,transparent,#8abaff 45%,#e1efff 55%,transparent);
-  box-shadow:0 0 12px rgba(138,186,255,.85);
-  animation:loadingSweep 1.45s ease-in-out infinite;
-}
-@keyframes loadingSweep{
-  0%{transform:translateX(-110%)}
-  100%{transform:translateX(460%)}
+@media(min-width:721px) and (max-width:1000px){
+  .shelf{grid-template-columns:repeat(6,minmax(0,1fr));gap:17px 10px}
 }
