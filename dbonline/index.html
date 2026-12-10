@@ -12,23 +12,19 @@
 <body>
 <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
 <header class="topbar">
-  <a class="brand" href="../" aria-label="Voltar à REDEBR"><span class="brand-symbol">D<span>B</span></span><span class="brand-name">DBONLINE<small>CATÁLOGO DIGITAL</small></span></a>
+  <a class="brand" href="../" aria-label="Voltar à REDEBR"><img class="brand-logo" src="../assets/redebr-logo.svg" alt="REDEBR"></a>
   <div class="top-status"><i></i><span>CATÁLOGO DBONLINE</span></div>
-  <a class="back-link" href="../"><span>←</span> REDEBR</a>
 </header>
 <main>
 
-  <section class="stats" aria-label="Tamanho do catálogo">
-    <div><strong id="stat-filmes">—</strong><span>FILMES</span></div><div><strong id="stat-series">—</strong><span>EPISÓDIOS DE SÉRIES</span></div><div><strong id="stat-novelas">—</strong><span>EPISÓDIOS DE NOVELAS</span></div><div class="stats-live"><i></i><span>FONTES ATUALIZADAS</span></div>
-  </section>
   <section class="catalog" id="catalog">
-    <div class="catalog-heading"><div><div class="eyebrow"><span></span> DESCUBRA</div><h2>Seu catálogo.</h2><p>Milhares de opções, organizadas para você.</p></div><div class="catalog-tools"><label class="searchbox"><span>⌕</span><input id="search" type="search" placeholder="Buscar título..." autocomplete="off"><kbd>/</kbd></label></div></div>
     <nav class="tabs" aria-label="Tipo de conteúdo">
       <button class="tab active" data-tab="filmes"><span class="tab-icon">▣</span> Filmes <small id="count-filmes">—</small></button>
       <button class="tab" data-tab="series"><span class="tab-icon">▤</span> Séries <small id="count-series">—</small></button>
       <button class="tab" data-tab="novelas"><span class="tab-icon">▧</span> Novelas <small id="count-novelas">—</small></button>
     </nav>
     <div class="filters">
+      <label class="searchbox"><span>⌕</span><input id="search" type="search" placeholder="Buscar título..." autocomplete="off"><kbd>/</kbd></label>
       <label class="filter-select"><span>GÊNERO / CATEGORIA</span><select id="category"><option value="">Todas as categorias</option></select></label>
       <label class="filter-select"><span>ORDEM</span><select id="sort"><option value="az">Nome: A–Z</option><option value="za">Nome: Z–A</option></select></label>
       <div class="result-count" id="result-count">Preparando catálogo...</div>
