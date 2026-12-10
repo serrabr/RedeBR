@@ -140,7 +140,8 @@ function renderShelves(){
   section.append(header,preview);rows.append(section);
  }
  $('#result-count').textContent=format(state.items[state.tab].length)+' títulos';
- $('#empty').hidden=groups.length>0;
+ if(!groups.length){const note=document.createElement('p');note.className='empty-state';note.textContent='Nenhum título encontrado nesta busca.';rows.append(note)}
+ $('#empty').hidden=true;
  $('#shelves-view').hidden=false;$('#category-view').hidden=true;
  $('#pagination').hidden=true;
 }
