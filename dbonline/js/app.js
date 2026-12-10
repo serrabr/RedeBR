@@ -14,7 +14,7 @@ const format=n=>Number(n||0).toLocaleString('pt-BR');
 const clean=s=>(s||'').replace(/\s+/g,' ').trim();
 function attr(line,name){const re=new RegExp('(?:^|\\s)'+name+'="([^"]*)"','i');return (line.match(re)||[])[1]||''}
 function titleBase(name){return clean(name).replace(/\s+S\d{1,3}E\d{1,4}.*$/i,'').replace(/\s+T\d{1,3}\s*E\d{1,4}.*$/i,'').replace(/\s+\d{1,2}x\d{1,3}.*$/i,'').replace(/\s+-\s+(?:temporada|season)\s+\d+.*$/i,'').trim()}
-function parseM3U(text,kind){
+async function parseM3U(text,kind){
  const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/);const out=[];
  for(let i=0;i<lines.length;i++){
   const line=lines[i];if(!line.startsWith('#EXTINF:'))continue;
@@ -42,7 +42,7 @@ async function loadCatalog(key){
   for(const part of index.partes){
    $('#loading-message').textContent='Carregando '+part.arquivo+' · '+format(done)+' de '+format(index.total_itens)+' itens';
    const res=await fetch(base+part.arquivo);if(!res.ok)throw new Error('Falha ao abrir '+part.arquivo+' (HTTP '+res.status+').');
-   const text=await res.text();const entries=parseM3U(text,CONFIG[key].kind);all.push(...entries);done+=part.itens;
+   const text=await res.text();const entries=await parseM3U(text,CONFIG[key].kind);all.push(...entries);done+=part.itens;
    $('#progress-bar').style.width=Math.min(96,Math.round(done/index.total_itens*100))+'%';
    $('#loading-message').textContent='Lidos '+format(all.length)+' de '+format(index.total_itens)+' registros · '+part.arquivo;
   }
@@ -65,7 +65,13 @@ function groupEpisodes(entries){
 }
 function setLoading(show,message,progress){loading.hidden=!show;error.hidden=true;if(show){$('#loading-message').textContent=message;$('#progress-bar').style.width=(progress||0)+'%'}}
 function categoriesFor(key){const groups=new Set(state.items[key].map(x=>clean(x.group)).filter(Boolean));return [...groups].sort((a,b)=>a.localeCompare(b,'pt-BR'))}
-function updateFilterVisibility(key){\n const hide=key==='novelas';$('#category-filter').hidden=hide;$('#sort-filter').hidden=hide;\n if(hide){$('#category').value='';$('#sort').value='az'}\n}\nfunction refreshFilters(){
+function updateFilterVisibility(key){
+ const hide=key==='novelas';
+ $('#category-filter').hidden=hide;
+ $('#sort-filter').hidden=hide;
+ if(hide){$('#category').value='';$('#sort').value='az'}
+}
+function refreshFilters(){
  const select=$('#category'),old=select.value;select.innerHTML='<option value="">Todas as categorias</option>';
  categoriesFor(state.tab).forEach(g=>{const o=document.createElement('option');o.value=g;o.textContent=g;select.append(o)});
  if([...select.options].some(o=>o.value===old))select.value=old;
