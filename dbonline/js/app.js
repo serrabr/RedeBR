@@ -12,7 +12,12 @@ const $=s=>document.querySelector(s);
 const shelf=$('#shelf'),loading=$('#loading'),error=$('#error'),empty=$('#empty');
 const format=n=>Number(n||0).toLocaleString('pt-BR');
 const clean=s=>(s||'').replace(/\s+/g,' ').trim();
-function attr(line,name){const re=new RegExp('(?:^|\\s)'+name+'="([^"]*)"','i');return (line.match(re)||[])[1]||''}
+const attrPatterns=new Map();
+function attr(line,name){
+ let re=attrPatterns.get(name);
+ if(!re){re=new RegExp('(?:^|\\s)'+name+'="([^"]*)"','i');attrPatterns.set(name,re)}
+ return (line.match(re)||[])[1]||'';
+}
 function titleBase(name){return clean(name).replace(/\s+S\d{1,3}E\d{1,4}.*$/i,'').replace(/\s+T\d{1,3}\s*E\d{1,4}.*$/i,'').replace(/\s+\d{1,2}x\d{1,3}.*$/i,'').replace(/\s+-\s+(?:temporada|season)\s+\d+.*$/i,'').trim()}
 async function parseM3U(text,kind){
  const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/);const out=[];
@@ -37,17 +42,42 @@ async function getIndex(key){
 }
 async function loadCatalog(key){
  if(state.loaded[key])return;
- setLoading(true);
- try{
-  const {base,index}=await getIndex(key);const all=[];let done=0;
-  for(const part of index.partes){
-    const res=await fetch(base+part.arquivo);if(!res.ok)throw new Error('Falha ao abrir '+part.arquivo+' (HTTP '+res.status+').');
-   const text=await res.text();const entries=await parseM3U(text,CONFIG[key].kind);all.push(...entries);done+=part.itens;
+ const {base,index}=await getIndex(key);
+ const all=[];
+ const publish=()=>{
+  state.items[key]=key==='filmes'?all.slice():groupEpisodes(all);
+  if(state.tab===key){
+   loading.hidden=true;
+   refreshFilters();
+   applyFilters();
   }
-  state.items[key]=key==='filmes'?all:groupEpisodes(all);
-  state.loaded[key]=true;
-  
- }catch(err){throw err}
+ };
+ const readPart=async part=>{
+  const res=await fetch(base+part.arquivo,{cache:'default'});
+  if(!res.ok)throw new Error('Falha ao abrir '+part.arquivo+' (HTTP '+res.status+').');
+  const raw=await res.text();
+  const entries=await parseM3U(raw,CONFIG[key].kind);
+  all.push(...entries);
+ };
+ // Mostra os primeiros títulos assim que a primeira parte fica pronta.
+ await readPart(index.partes[0]);
+ publish();
+ // As demais partes são baixadas em pequenos grupos para reduzir o tempo total
+ // sem abrir dezenas de conexões simultâneas.
+ for(let start=1;start<index.partes.length;start+=3){
+  const batch=index.partes.slice(start,start+3);
+  const downloaded=await Promise.all(batch.map(async part=>{
+   const res=await fetch(base+part.arquivo,{cache:'default'});
+   if(!res.ok)throw new Error('Falha ao abrir '+part.arquivo+' (HTTP '+res.status+').');
+   return {part,raw:await res.text()};
+  }));
+  for(const item of downloaded){
+   const entries=await parseM3U(item.raw,CONFIG[key].kind);
+   all.push(...entries);
+  }
+  publish();
+ }
+ state.loaded[key]=true;
 }
 function groupEpisodes(entries){
  const map=new Map();
@@ -160,9 +190,21 @@ function playCurrent(){
 function closeDetails(){ $('#detail-modal').classList.remove('open');$('#detail-modal').setAttribute('aria-hidden','true') }
 function closePlayer(){const v=$('#video');v.pause();v.removeAttribute('src');v.load();$('#player-modal').classList.remove('open');$('#player-modal').setAttribute('aria-hidden','true')}
 async function switchTab(key){
- if(!CONFIG[key])return;state.tab=key;document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===key));
- $('#search').value='';$('#category').value='';setLoading(true);shelf.innerHTML='';
- try{await loadCatalog(key);loading.hidden=true;refreshFilters();applyFilters()}catch(e){loading.hidden=true;error.hidden=false;$('#error-message').textContent=e.message;$('#result-count').textContent='Falha ao carregar'}
+ if(!CONFIG[key])return;
+ state.tab=key;
+ document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===key));
+ updateFilterVisibility(key);
+ $('#search').value='';$('#category').value='';
+ setLoading(true);shelf.innerHTML='';
+ if(state.loaded[key]){
+  loading.hidden=true;refreshFilters();applyFilters();return;
+ }
+ try{
+  await loadCatalog(key);
+  if(state.tab===key){loading.hidden=true;refreshFilters();applyFilters()}
+ }catch(e){
+  if(state.tab===key){loading.hidden=true;error.hidden=false;$('#error-message').textContent=e.message;$('#result-count').textContent='Falha ao carregar'}
+ }
 }
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{$('#catalog').scrollIntoView({behavior:'smooth'});switchTab(b.dataset.go)}));
