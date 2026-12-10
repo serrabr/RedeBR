@@ -114,11 +114,38 @@ function renderEpisodes(show,season){
  (data?.episodes||[]).forEach(ep=>{const b=document.createElement('button');b.className='episode';const label=document.createElement('span');label.textContent=ep.display||('Episódio '+ep.episode);const small=document.createElement('small');small.textContent='E'+String(ep.episode).padStart(2,'0');b.append(label,small);b.addEventListener('click',()=>{state.selectedEpisode=ep;list.querySelectorAll('.episode').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('#play-button').disabled=false});list.append(b)});
  $('#play-button').disabled=!(data?.episodes?.length);if(data?.episodes?.length){state.selectedEpisode=data.episodes[0];list.firstElementChild?.classList.add('active')}
 }
+function playerStatus(message,type='info'){
+ const box=$('#player-status');if(!box)return;
+ box.textContent=message;box.className='player-status'+(type==='error'?' is-error':type==='success'?' is-success':'');
+}
+function mediaErrorMessage(video){
+ const code=video.error?.code;
+ if(code===1)return 'A reprodução foi interrompida.';
+ if(code===2)return 'Falha de rede ao buscar o vídeo. O servidor pode estar indisponível ou bloquear a conexão HTTPS desta página.';
+ if(code===3)return 'O navegador recebeu o vídeo, mas não conseguiu decodificar o arquivo.';
+ if(code===4)return 'O navegador não conseguiu abrir este endereço/formato. Tente abrir o vídeo externamente.';
+ return 'Não foi possível iniciar a reprodução neste navegador. Tente abrir externamente.';
+}
 function playCurrent(){
  const ep=state.selectedEpisode;if(!ep?.url)return;
- state.activeUrl=ep.url;$('#player-title').textContent=(state.selected?.name||'DBONLINE')+(ep.episode?' · '+ep.display:'');
- $('#video').src=ep.url;$('#detail-modal').classList.remove('open');$('#detail-modal').setAttribute('aria-hidden','true');$('#player-modal').classList.add('open');$('#player-modal').setAttribute('aria-hidden','false');
- const p=$('#video').play();if(p?.catch)p.catch(()=>{});
+ const video=$('#video');
+ state.activeUrl=ep.url;
+ $('#player-title').textContent=(state.selected?.name||'DBONLINE')+(ep.episode?' · '+ep.display:'');
+ const external=$('#external-play');
+ external.href=ep.url;
+ external.hidden=false;
+ playerStatus('Conectando ao servidor de vídeo… Se não iniciar, use “Abrir externamente”.');
+ video.pause();video.removeAttribute('src');video.load();
+ video.src=ep.url;
+ $('#detail-modal').classList.remove('open');$('#detail-modal').setAttribute('aria-hidden','true');
+ $('#player-modal').classList.add('open');$('#player-modal').setAttribute('aria-hidden','false');
+ const attempt=video.play();
+ if(attempt&&typeof attempt.catch==='function')attempt.catch(err=>{
+  const reason=err?.name==='NotAllowedError'?'O navegador bloqueou o início automático. Pressione Reproduzir no próprio vídeo ou abra externamente.':
+   err?.name==='NotSupportedError'?'Este navegador não aceitou o formato/endereço do vídeo. Use “Abrir externamente”.':
+   'O navegador não conseguiu iniciar o vídeo. Use “Abrir externamente”.';
+  playerStatus(reason,'error');
+ });
 }
 function closeDetails(){ $('#detail-modal').classList.remove('open');$('#detail-modal').setAttribute('aria-hidden','true') }
 function closePlayer(){const v=$('#video');v.pause();v.removeAttribute('src');v.load();$('#player-modal').classList.remove('open');$('#player-modal').setAttribute('aria-hidden','true')}
@@ -134,7 +161,14 @@ $('#prev').addEventListener('click',()=>{state.page--;render();$('#catalog').scr
 $('#next').addEventListener('click',()=>{state.page++;render();$('#catalog').scrollIntoView({behavior:'smooth',block:'start'})});
 $('#retry').addEventListener('click',()=>{state.loaded[state.tab]=false;switchTab(state.tab)});
 $('#play-button').addEventListener('click',playCurrent);document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeDetails));document.querySelectorAll('[data-player-close]').forEach(b=>b.addEventListener('click',closePlayer));
-$('#external-play').addEventListener('click',()=>{if(state.activeUrl)window.open(state.activeUrl,'_blank','noopener')});
+const video=$('#video');
+video.addEventListener('playing',()=>playerStatus('Reprodução iniciada.','success'));
+video.addEventListener('loadedmetadata',()=>playerStatus('Vídeo carregado. Preparando reprodução…'));
+video.addEventListener('waiting',()=>playerStatus('Aguardando dados do servidor…'));
+video.addEventListener('stalled',()=>playerStatus('A transferência foi interrompida. Se continuar, abra externamente.','error'));
+video.addEventListener('error',()=>playerStatus(mediaErrorMessage(video),'error'));
+video.addEventListener('abort',()=>{if(state.activeUrl)playerStatus('Carregamento interrompido.','error')});
+$('#external-play').addEventListener('click',()=>{if(state.activeUrl)$('#external-play').href=state.activeUrl});
 $('#detail-modal').addEventListener('keydown',e=>{if(e.key==='Escape')closeDetails()});$('#player-modal').addEventListener('keydown',e=>{if(e.key==='Escape')closePlayer()});
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!/input|textarea/i.test(document.activeElement.tagName)){e.preventDefault();$('#search').focus()}});
 async function init(){
