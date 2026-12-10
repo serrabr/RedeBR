@@ -124,7 +124,7 @@ function renderShelves(){
   const matches=sortItems(state.items[state.tab].filter(x=>x.name.toLocaleLowerCase('pt-BR').includes(term)||clean(x.group).toLocaleLowerCase('pt-BR').includes(term)));
   if(matches.length)groups.push({name:'Resultados da busca',items:matches,search:true});
  }else{
-  groups=categoriesFor(state.tab).map(name=>({name,items:sortItems(state.items[state.tab].filter(x=>clean(x.group)===name))})).filter(g=>g.items.length);
+  groups=categoriesFor(state.tab).map(name=>({name,items:sortItems(state.items[state.tab].filter(x=>(clean(x.group)||'Sem categoria')===name))})).filter(g=>g.items.length);
   const all=sortItems(state.items[state.tab]);
   if(all.length)groups.push({name:state.tab==='filmes'?'Todos os filmes':'Todas as séries',items:all,all:true});
  }
@@ -171,11 +171,11 @@ function render(){
  const query=clean($('#search').value).toLocaleLowerCase('pt-BR');
  const category=state.selectedCategory;
  let items=state.items[state.tab].filter(x=>{
-  const categoryMatch=category===null||category==='__all__'||category==='__search__'||clean(x.group)===category;
+  const categoryMatch=category===null||category==='__all__'||category==='__search__'||(clean(x.group)||'Sem categoria')===category;
   const queryMatch=!query||x.name.toLocaleLowerCase('pt-BR').includes(query)||clean(x.group).toLocaleLowerCase('pt-BR').includes(query);
   return categoryMatch&&queryMatch;
  });
- if($('#category').value&&category!=='__all__'&&category!=='__search__')items=items.filter(x=>clean(x.group)===$('#category').value);
+ if($('#category').value&&category!=='__all__'&&category!=='__search__')items=items.filter(x=>(clean(x.group)||'Sem categoria')===$('#category').value);
  items=sortItems(items);
  state.filtered=items;
  const pages=Math.max(1,Math.ceil(items.length/PAGE_SIZE));state.page=Math.min(Math.max(1,state.page),pages);
