@@ -48,7 +48,7 @@ async function loadCatalog(key){
   }
   state.items[key]=key==='filmes'?all:groupEpisodes(all);
   state.loaded[key]=true;
-    $('#count-'+key).textContent=format(state.items[key].length);
+  
   $('#progress-bar').style.width='100%';
  }catch(err){throw err}
 }
@@ -65,7 +65,7 @@ function groupEpisodes(entries){
 }
 function setLoading(show,message,progress){loading.hidden=!show;error.hidden=true;if(show){$('#loading-message').textContent=message;$('#progress-bar').style.width=(progress||0)+'%'}}
 function categoriesFor(key){const groups=new Set(state.items[key].map(x=>clean(x.group)).filter(Boolean));return [...groups].sort((a,b)=>a.localeCompare(b,'pt-BR'))}
-function refreshFilters(){
+function updateFilterVisibility(key){\n const hide=key==='novelas';$('#category-filter').hidden=hide;$('#sort-filter').hidden=hide;\n if(hide){$('#category').value='';$('#sort').value='az'}\n}\nfunction refreshFilters(){
  const select=$('#category'),old=select.value;select.innerHTML='<option value="">Todas as categorias</option>';
  categoriesFor(state.tab).forEach(g=>{const o=document.createElement('option');o.value=g;o.textContent=g;select.append(o)});
  if([...select.options].some(o=>o.value===old))select.value=old;
@@ -179,11 +179,8 @@ $('#external-play').addEventListener('click',()=>{if(state.activeUrl)$('#externa
 $('#detail-modal').addEventListener('keydown',e=>{if(e.key==='Escape')closeDetails()});$('#player-modal').addEventListener('keydown',e=>{if(e.key==='Escape')closePlayer()});
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!/input|textarea/i.test(document.activeElement.tagName)){e.preventDefault();$('#search').focus()}});
 async function init(){
- try{
-  const keys=Object.keys(CONFIG);const indexes=await Promise.all(keys.map(async key=>{try{return [key,(await getIndex(key)).index]}catch{return [key,null]}}));
-  for(const [key,index] of indexes)if(index){const target=key==='filmes'?'stat-filmes':key==='series'?'stat-series':'stat-novelas';$('#'+target).textContent=format(index.total_itens);$('#count-'+key).textContent=format(index.total_itens)}
-  await switchTab('filmes');
- }catch(e){loading.hidden=true;error.hidden=false;$('#error-message').textContent=e.message}
+ try{await switchTab('filmes')}
+ catch(e){loading.hidden=true;error.hidden=false;$('#error-message').textContent=e.message}
 }
 init();
 })();
