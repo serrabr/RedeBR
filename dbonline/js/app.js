@@ -36,20 +36,16 @@ async function getIndex(key){
 }
 async function loadCatalog(key){
  if(state.loaded[key])return;
- setLoading(true,'Consultando índice oficial de '+CONFIG[key].label+'…',4);
+ setLoading(true);
  try{
   const {base,index}=await getIndex(key);const all=[];let done=0;
   for(const part of index.partes){
-   $('#loading-message').textContent='Carregando '+part.arquivo+' · '+format(done)+' de '+format(index.total_itens)+' itens';
-   const res=await fetch(base+part.arquivo);if(!res.ok)throw new Error('Falha ao abrir '+part.arquivo+' (HTTP '+res.status+').');
+    const res=await fetch(base+part.arquivo);if(!res.ok)throw new Error('Falha ao abrir '+part.arquivo+' (HTTP '+res.status+').');
    const text=await res.text();const entries=await parseM3U(text,CONFIG[key].kind);all.push(...entries);done+=part.itens;
-   $('#progress-bar').style.width=Math.min(96,Math.round(done/index.total_itens*100))+'%';
-   $('#loading-message').textContent='Lidos '+format(all.length)+' de '+format(index.total_itens)+' registros · '+part.arquivo;
   }
   state.items[key]=key==='filmes'?all:groupEpisodes(all);
   state.loaded[key]=true;
   
-  $('#progress-bar').style.width='100%';
  }catch(err){throw err}
 }
 function groupEpisodes(entries){
@@ -63,7 +59,7 @@ function groupEpisodes(entries){
  }
  return [...map.values()].map(show=>({...show,seasons:[...show.seasons.entries()].sort((a,b)=>a[0]-b[0]).map(([season,episodes])=>({season,episodes:episodes.sort((a,b)=>a.episode-b.episode)}))})).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
 }
-function setLoading(show,message,progress){loading.hidden=!show;error.hidden=true;if(show){$('#loading-message').textContent=message;$('#progress-bar').style.width=(progress||0)+'%'}}
+function setLoading(show){loading.hidden=!show;error.hidden=true;}
 function categoriesFor(key){const groups=new Set(state.items[key].map(x=>clean(x.group)).filter(Boolean));return [...groups].sort((a,b)=>a.localeCompare(b,'pt-BR'))}
 function updateFilterVisibility(key){
  const hide=key==='novelas';
@@ -164,7 +160,7 @@ function closeDetails(){ $('#detail-modal').classList.remove('open');$('#detail-
 function closePlayer(){const v=$('#video');v.pause();v.removeAttribute('src');v.load();$('#player-modal').classList.remove('open');$('#player-modal').setAttribute('aria-hidden','true')}
 async function switchTab(key){
  if(!CONFIG[key])return;state.tab=key;document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===key));
- $('#search').value='';$('#category').value='';setLoading(true,'Preparando '+CONFIG[key].label+'…',3);shelf.innerHTML='';
+ $('#search').value='';$('#category').value='';setLoading(true);shelf.innerHTML='';
  try{await loadCatalog(key);loading.hidden=true;refreshFilters();applyFilters()}catch(e){loading.hidden=true;error.hidden=false;$('#error-message').textContent=e.message;$('#result-count').textContent='Falha ao carregar'}
 }
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
