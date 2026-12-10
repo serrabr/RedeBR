@@ -1,46 +1,295 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#080b14"><meta name="description" content="REDE BR — escolha sua plataforma de entretenimento.">
-<title>REDE BR — Seu universo de entretenimento</title>
-<style>
-:root{color-scheme:dark;--bg:#080b14;--muted:#9ca7bc;--line:rgba(255,255,255,.12)}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:#f7f8fc;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
-body:before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse at 50% -15%,rgba(49,87,160,.34),transparent 52%),linear-gradient(180deg,#0b1020 0%,#080b14 58%,#070910 100%)}
-body:after{content:"";position:fixed;inset:0;z-index:-1;opacity:.15;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.15'/%3E%3C/svg%3E")}
-header{height:78px;display:flex;align-items:center;justify-content:space-between;max-width:1180px;padding:0 28px;margin:auto;border-bottom:1px solid rgba(255,255,255,.07)}
-.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff;font-weight:850;letter-spacing:.16em;font-size:17px}.brand-mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#65a9ff,#6558df);display:grid;place-items:center;box-shadow:0 5px 24px #477bdb55}.brand-mark svg{width:19px}
-.header-note{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#8490a8}
-main{max-width:1180px;margin:auto;padding:0 28px 64px}
-.hero{position:relative;text-align:center;padding:76px 0 48px;overflow:hidden}.eyebrow{display:inline-flex;align-items:center;gap:9px;padding:8px 13px;border:1px solid rgba(125,164,255,.24);border-radius:99px;background:rgba(74,112,190,.10);color:#a9c7ff;font-size:10px;letter-spacing:.2em;font-weight:750;text-transform:uppercase}.pulse{width:6px;height:6px;border-radius:50%;background:#78b5ff;box-shadow:0 0 12px #78b5ff}
-h1{font-size:clamp(42px,7vw,76px);line-height:.98;letter-spacing:-.065em;margin:23px 0 17px;font-weight:850}h1 span{background:linear-gradient(100deg,#fff 12%,#b6caff 48%,#8a83ff 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p{max-width:560px;margin:0 auto;color:#9da8bd;font-size:15px;line-height:1.75}.section-head{display:flex;align-items:end;justify-content:space-between;margin:10px 0 19px}.section-head h2{font-size:15px;margin:0;letter-spacing:.01em}.section-head span{font-size:11px;color:#77839a}
-.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.card{--accent:#7bb2ff;--accent2:#526de1;position:relative;isolation:isolate;min-height:220px;border:1px solid var(--line);border-radius:18px;overflow:hidden;text-decoration:none;color:white;background:linear-gradient(115deg,rgba(24,39,68,.96),rgba(13,19,34,.96));padding:25px 26px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .25s,border-color .25s,box-shadow .25s}
-.card:before{content:"";position:absolute;z-index:-1;width:270px;height:270px;border-radius:50%;right:-75px;top:-125px;background:radial-gradient(circle,var(--accent) 0%,transparent 68%);opacity:.2;filter:blur(10px);transition:opacity .25s,transform .3s}
-.card:after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(120deg,transparent 35%,rgba(255,255,255,.035),transparent 70%);opacity:.5}
-.card:hover{transform:translateY(-5px);border-color:color-mix(in srgb,var(--accent) 65%,white 5%);box-shadow:0 18px 55px rgba(0,0,0,.28),0 0 28px color-mix(in srgb,var(--accent) 12%,transparent)}.card:hover:before{opacity:.34;transform:scale(1.12)}
-.card.db{--accent:#75b5ff;--accent2:#385fc6}.card.encontre{--accent:#ffad78;--accent2:#b85b45;background:linear-gradient(115deg,rgba(54,31,32,.97),rgba(23,18,27,.97))}.card.nix{--accent:#7ce0ae;--accent2:#398b75;background:linear-gradient(115deg,rgba(24,48,43,.97),rgba(14,25,29,.97))}.card.znew{--accent:#c5a0ff;--accent2:#7955cb;background:linear-gradient(115deg,rgba(44,32,64,.97),rgba(20,18,34,.97))}
-.card-top{display:flex;align-items:center;justify-content:space-between}.provider-icon{width:47px;height:47px;border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:13px;background:color-mix(in srgb,var(--accent) 12%,transparent);display:grid;place-items:center;color:var(--accent);font-weight:900;font-size:16px;letter-spacing:-.06em}.number{font-size:10px;color:#77849b;letter-spacing:.18em}.card h3{font-size:24px;letter-spacing:-.045em;margin:0 0 7px;font-weight:800}.card p{font-size:12px;color:#a4afc2;margin:0}.card-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:25px}.tags{display:flex;gap:7px;flex-wrap:wrap}.tag{font-size:9px;color:#c2cada;border:1px solid rgba(255,255,255,.12);padding:5px 8px;border-radius:99px;background:rgba(255,255,255,.035)}.go{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--accent) 48%,transparent);color:var(--accent);font-size:17px;transition:transform .2s,background .2s}.card:hover .go{transform:translate(2px,-2px);background:color-mix(in srgb,var(--accent) 14%,transparent)}
-footer{max-width:1180px;margin:auto;padding:22px 28px 30px;border-top:1px solid rgba(255,255,255,.07);display:flex;justify-content:space-between;gap:14px;color:#69758b;font-size:10px;letter-spacing:.08em}footer strong{color:#aab5c9;font-weight:700}
-.notice{position:fixed;left:50%;bottom:24px;transform:translate(-50%,18px);opacity:0;pointer-events:none;background:#182238;border:1px solid #41577c;color:#eaf1ff;padding:12px 18px;border-radius:10px;font-size:12px;box-shadow:0 12px 35px #0008;transition:.25s;max-width:calc(100% - 32px);text-align:center}.notice.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:650px){header{height:66px;padding:0 19px}.header-note{font-size:9px}main{padding:0 17px 42px}.hero{padding:61px 0 39px}h1{font-size:48px}.hero p{font-size:13px}.section-head{margin-bottom:14px}.cards{grid-template-columns:1fr;gap:12px}.card{min-height:184px;padding:21px}.card h3{font-size:22px}.card-bottom{margin-top:19px}footer{padding:19px;flex-direction:column;align-items:center;text-align:center;gap:8px}}
-@media(min-width:900px){.card{min-height:236px;padding:29px 30px}}
-</style></head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080b12">
+  <meta name="description" content="REDE BR — escolha uma das quatro plataformas de entretenimento.">
+  <title>REDE BR — Quatro plataformas. Um só lugar.</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080b12;
+      --panel: #111724;
+      --text: #f5f7fc;
+      --muted: #9aa6b9;
+      --line: rgba(255,255,255,.11);
+      --blue: #83b8ff;
+      --content: 1160px;
+    }
+    * { box-sizing: border-box; }
+    html { min-width: 320px; background: var(--bg); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 12% 0%, rgba(42,91,170,.22), transparent 38rem),
+        radial-gradient(ellipse at 100% 45%, rgba(88,61,153,.13), transparent 34rem),
+        linear-gradient(145deg, #0b101b 0%, #080b12 55%, #090c14 100%);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: .18;
+      background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+      background-size: 54px 54px;
+      mask-image: linear-gradient(to bottom, black, transparent 82%);
+    }
+    .site-header, main, footer { position: relative; z-index: 1; }
+    .site-header {
+      width: min(var(--content), calc(100% - 64px));
+      height: 86px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,.075);
+    }
+    .brand { display: inline-flex; align-items: center; gap: 12px; }
+    .brand-symbol {
+      width: 39px; height: 39px; display: grid; place-items: center;
+      border: 1px solid rgba(139,181,255,.42);
+      border-radius: 12px;
+      background: linear-gradient(145deg, rgba(91,145,235,.25), rgba(96,76,190,.18));
+      box-shadow: 0 0 30px rgba(75,125,218,.15), inset 0 1px rgba(255,255,255,.15);
+    }
+    .brand-symbol svg { width: 22px; height: 22px; }
+    .brand-name { font-size: 16px; font-weight: 850; letter-spacing: .19em; }
+    .header-label {
+      display: flex; align-items: center; gap: 10px;
+      color: #8592a8; font-size: 10px; font-weight: 700;
+      letter-spacing: .19em; text-transform: uppercase;
+    }
+    .header-dot { width: 6px; height: 6px; border-radius: 50%; background: #7daeff; box-shadow: 0 0 12px #7daeff; }
+    main { width: min(var(--content), calc(100% - 64px)); margin: 0 auto; }
+    .intro {
+      position: relative;
+      padding: 82px 0 53px;
+      text-align: center;
+    }
+    .intro::before, .intro::after {
+      content: ""; position: absolute; z-index: -1; pointer-events: none;
+      width: 390px; height: 390px; border: 1px solid rgba(122,159,226,.07);
+      border-radius: 50%; left: 50%; top: 14px; transform: translateX(-50%);
+    }
+    .intro::after { width: 500px; height: 500px; top: -40px; border-color: rgba(122,159,226,.045); }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 9px;
+      padding: 8px 13px; border: 1px solid rgba(128,169,244,.22);
+      border-radius: 99px; color: #b6cefa; background: rgba(73,113,183,.10);
+      font-size: 9px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase;
+    }
+    .eyebrow-mark { width: 6px; height: 6px; border-radius: 50%; background: #8bbaff; box-shadow: 0 0 10px #8bbaff; }
+    h1 {
+      margin: 24px 0 18px;
+      font-size: clamp(48px, 7vw, 78px);
+      line-height: .98; letter-spacing: -.068em; font-weight: 850;
+    }
+    h1 span {
+      color: #a9c7ff;
+      background: linear-gradient(95deg, #eaf2ff 4%, #9fc2ff 48%, #a99bff 95%);
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .intro-copy {
+      max-width: 560px; margin: 0 auto;
+      color: #a3aec0; font-size: 14px; line-height: 1.8;
+    }
+    .platforms { padding: 0 0 76px; }
+    .section-heading {
+      display: flex; align-items: end; justify-content: space-between;
+      gap: 16px; margin: 0 0 19px;
+    }
+    .section-title { margin: 0; font-size: 14px; font-weight: 750; letter-spacing: .015em; }
+    .section-caption { color: #78869d; font-size: 9px; font-weight: 750; letter-spacing: .17em; }
+    .platform-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 17px; }
+    .platform-card {
+      --accent: #83b8ff;
+      --accent-rgb: 131,184,255;
+      position: relative; isolation: isolate; overflow: hidden;
+      min-height: 228px; padding: 25px 27px 23px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      border: 1px solid rgba(255,255,255,.105); border-radius: 17px;
+      background: linear-gradient(120deg, rgba(23,37,59,.96), rgba(14,20,32,.98));
+      box-shadow: 0 12px 34px rgba(0,0,0,.13);
+    }
+    .platform-card::before {
+      content: ""; position: absolute; z-index: -1; pointer-events: none;
+      width: 270px; height: 270px; right: -100px; top: -145px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(var(--accent-rgb),.25), rgba(var(--accent-rgb),0) 69%);
+    }
+    .platform-card::after {
+      content: ""; position: absolute; z-index: -1; pointer-events: none;
+      width: 180px; height: 180px; right: 16px; bottom: -125px; border: 1px solid rgba(var(--accent-rgb),.13); border-radius: 50%;
+      box-shadow: 0 0 0 22px rgba(var(--accent-rgb),.025), 0 0 0 45px rgba(var(--accent-rgb),.018);
+    }
+    .platform-card.dbonline { --accent: #83b8ff; --accent-rgb: 131,184,255; }
+    .platform-card.encontreaquix { --accent: #ffb184; --accent-rgb: 255,177,132; background: linear-gradient(120deg, rgba(54,35,35,.96), rgba(25,20,28,.98)); }
+    .platform-card.nixplay { --accent: #80dfb5; --accent-rgb: 128,223,181; background: linear-gradient(120deg, rgba(25,49,45,.96), rgba(15,25,30,.98)); }
+    .platform-card.znewlive { --accent: #c4a2ff; --accent-rgb: 196,162,255; background: linear-gradient(120deg, rgba(46,35,67,.96), rgba(22,20,35,.98)); }
+    .card-top, .card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .platform-monogram {
+      width: 48px; height: 48px; display: grid; place-items: center;
+      border: 1px solid rgba(var(--accent-rgb),.32); border-radius: 13px;
+      color: var(--accent); background: rgba(var(--accent-rgb),.10);
+      font-size: 15px; font-weight: 900; letter-spacing: -.07em;
+      box-shadow: inset 0 1px rgba(255,255,255,.08);
+    }
+    .card-index { color: #8290a6; font-size: 9px; font-weight: 800; letter-spacing: .16em; }
+    .card-name { margin: 23px 0 6px; font-size: clamp(20px, 2.3vw, 25px); font-weight: 850; letter-spacing: -.045em; }
+    .card-description { margin: 0; color: #a8b2c2; font-size: 12px; line-height: 1.6; }
+    .card-bottom { margin-top: 24px; }
+    .category-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .category {
+      padding: 5px 8px; border: 1px solid rgba(255,255,255,.12);
+      border-radius: 5px; color: #c5cedb; background: rgba(255,255,255,.035);
+      font-size: 8px; font-weight: 750; letter-spacing: .1em;
+    }
+    .card-accent {
+      flex: 0 0 auto; width: 30px; height: 30px; display: grid; place-items: center;
+      border: 1px solid rgba(var(--accent-rgb),.32); border-radius: 50%;
+      color: var(--accent); font-size: 15px; line-height: 1;
+    }
+    footer {
+      width: min(var(--content), calc(100% - 64px)); min-height: 67px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      border-top: 1px solid rgba(255,255,255,.075);
+      color: #738097; font-size: 9px; font-weight: 650; letter-spacing: .12em;
+    }
+    footer strong { color: #b5c0d2; font-weight: 850; }
+    @media (max-width: 700px) {
+      .site-header { width: calc(100% - 38px); height: 70px; }
+      .header-label { font-size: 8px; letter-spacing: .13em; }
+      main { width: calc(100% - 38px); }
+      .intro { padding: 68px 0 40px; }
+      .intro::before { width: 280px; height: 280px; }
+      .intro::after { width: 360px; height: 360px; }
+      h1 { font-size: clamp(43px, 11vw, 58px); }
+      .intro-copy { max-width: 440px; font-size: 13px; }
+      .platform-grid { grid-template-columns: 1fr; gap: 12px; }
+      .platform-card { min-height: 194px; padding: 21px 22px; }
+      .card-name { margin-top: 18px; }
+      .card-bottom { margin-top: 19px; }
+      .platforms { padding-bottom: 48px; }
+      footer { width: calc(100% - 38px); padding: 18px 0; flex-direction: column; justify-content: center; text-align: center; gap: 7px; line-height: 1.6; }
+    }
+    @media (max-width: 380px) {
+      .header-label { max-width: 112px; text-align: right; line-height: 1.5; }
+      .platform-card { padding: 19px; }
+      .category { font-size: 7px; padding: 5px 6px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
 <body>
-<header><a class="brand" href="#" aria-label="REDE BR"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5 12 2l8 4.5v11L12 22l-8-4.5z"/><path d="m4 6.5 8 4.5 8-4.5M12 11v11"/></svg></span>REDE BR</a><span class="header-note">Central de entretenimento</span></header>
-<main>
-<section class="hero"><div class="eyebrow"><i class="pulse"></i> UMA REDE · QUATRO UNIVERSOS</div><h1>Seu universo.<br><span>Suas escolhas.</span></h1><p>Escolha sua plataforma e descubra um catálogo feito para você. Quatro experiências, uma identidade.</p></section>
-<div class="section-head"><h2>Escolha sua plataforma</h2><span>04 PLATAFORMAS DISPONÍVEIS</span></div>
-<section class="cards" aria-label="Plataformas">
-<a class="card db" href="#dbonline" data-provider="DBONLINE"><div class="card-top"><div class="provider-icon">DB</div><span class="number">01 / 04</span></div><div><h3>DBONLINE</h3><p>Entre no universo DBONLINE.</p><div class="card-bottom"><div class="tags"><span class="tag">FILMES</span><span class="tag">SÉRIES</span><span class="tag">NOVELAS</span></div><span class="go">↗</span></div></div></a>
-<a class="card encontre" href="#encontreaquix" data-provider="ENCONTREAQUIX"><div class="card-top"><div class="provider-icon">EA</div><span class="number">02 / 04</span></div><div><h3>ENCONTREAQUIX</h3><p>Explore filmes, séries e muito mais.</p><div class="card-bottom"><div class="tags"><span class="tag">FILMES</span><span class="tag">SÉRIES</span><span class="tag">NOVELAS</span><span class="tag">CANAIS</span></div><span class="go">↗</span></div></div></a>
-<a class="card nix" href="#nixplay" data-provider="NIXPLAY"><div class="card-top"><div class="provider-icon">NX</div><span class="number">03 / 04</span></div><div><h3>NIXPLAY</h3><p>Uma experiência NIXPLAY para explorar.</p><div class="card-bottom"><div class="tags"><span class="tag">FILMES</span><span class="tag">SÉRIES</span></div><span class="go">↗</span></div></div></a>
-<a class="card znew" href="#znewlive" data-provider="Z.NEWLive"><div class="card-top"><div class="provider-icon">ZN</div><span class="number">04 / 04</span></div><div><h3>Z.NEWLive</h3><p>Descubra o catálogo Z.NEWLive.</p><div class="card-bottom"><div class="tags"><span class="tag">FILMES</span><span class="tag">SÉRIES</span><span class="tag">NOVELAS</span></div><span class="go">↗</span></div></div></a>
-</section>
-</main>
-<footer><span><strong>REDE BR</strong> &nbsp;·&nbsp; UM LUGAR, QUATRO PLATAFORMAS</span><span>EXPERIÊNCIAS INDEPENDENTES · IDENTIDADE COMPARTILHADA</span></footer>
-<div class="notice" id="notice" role="status">A Home está em prévia. Os catálogos serão conectados na próxima etapa.</div>
-<script>const notice=document.getElementById('notice');let timer;document.querySelectorAll('[data-provider]').forEach(card=>card.addEventListener('click',e=>{e.preventDefault();notice.textContent=card.dataset.provider+' — acesso ao catálogo será conectado na próxima etapa.';notice.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>notice.classList.remove('show'),2800)}));</script>
-</body></html>
+  <header class="site-header">
+    <div class="brand" aria-label="REDE BR">
+      <span class="brand-symbol" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2.8 20 7.4v9.2L12 21.2 4 16.6V7.4z"/>
+          <path d="m4.4 7.6 7.6 4.5 7.6-4.5M12 12.1v8.6"/>
+        </svg>
+      </span>
+      <span class="brand-name">REDE BR</span>
+    </div>
+    <div class="header-label"><span class="header-dot"></span> CENTRAL DE PLATAFORMAS</div>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <div class="eyebrow"><span class="eyebrow-mark"></span> QUATRO PLATAFORMAS · UMA REDE</div>
+      <h1 id="page-title">Seu entretenimento.<br><span>Do seu jeito.</span></h1>
+      <p class="intro-copy">Um só lugar para escolher entre quatro universos de conteúdo. Selecione a plataforma que deseja explorar.</p>
+    </section>
+
+    <section class="platforms" aria-labelledby="platforms-title">
+      <div class="section-heading">
+        <h2 class="section-title" id="platforms-title">Escolha sua plataforma</h2>
+        <span class="section-caption">04 UNIVERSOS</span>
+      </div>
+
+      <div class="platform-grid">
+        <article class="platform-card dbonline" aria-label="Plataforma DBONLINE">
+          <div class="card-top">
+            <span class="platform-monogram" aria-hidden="true">DB</span>
+            <span class="card-index">PLATAFORMA 01</span>
+          </div>
+          <div>
+            <h3 class="card-name">DBONLINE</h3>
+            <p class="card-description">Seu espaço para filmes, séries e novelas.</p>
+            <div class="card-bottom">
+              <div class="category-list" aria-label="Categorias disponíveis">
+                <span class="category">FILMES</span><span class="category">SÉRIES</span><span class="category">NOVELAS</span>
+              </div>
+              <span class="card-accent" aria-hidden="true">↗</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="platform-card encontreaquix" aria-label="Plataforma ENCONTREAQUIX">
+          <div class="card-top">
+            <span class="platform-monogram" aria-hidden="true">EA</span>
+            <span class="card-index">PLATAFORMA 02</span>
+          </div>
+          <div>
+            <h3 class="card-name">ENCONTREAQUIX</h3>
+            <p class="card-description">Filmes, séries, novelas e canais ao vivo.</p>
+            <div class="card-bottom">
+              <div class="category-list" aria-label="Categorias disponíveis">
+                <span class="category">FILMES</span><span class="category">SÉRIES</span><span class="category">NOVELAS</span><span class="category">CANAIS</span>
+              </div>
+              <span class="card-accent" aria-hidden="true">↗</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="platform-card nixplay" aria-label="Plataforma NIXPLAY">
+          <div class="card-top">
+            <span class="platform-monogram" aria-hidden="true">NX</span>
+            <span class="card-index">PLATAFORMA 03</span>
+          </div>
+          <div>
+            <h3 class="card-name">NIXPLAY</h3>
+            <p class="card-description">Uma seleção de filmes e séries para explorar.</p>
+            <div class="card-bottom">
+              <div class="category-list" aria-label="Categorias disponíveis">
+                <span class="category">FILMES</span><span class="category">SÉRIES</span>
+              </div>
+              <span class="card-accent" aria-hidden="true">↗</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="platform-card znewlive" aria-label="Plataforma Z.NEWLive">
+          <div class="card-top">
+            <span class="platform-monogram" aria-hidden="true">ZN</span>
+            <span class="card-index">PLATAFORMA 04</span>
+          </div>
+          <div>
+            <h3 class="card-name">Z.NEWLive</h3>
+            <p class="card-description">Filmes, séries e novelas em um só catálogo.</p>
+            <div class="card-bottom">
+              <div class="category-list" aria-label="Categorias disponíveis">
+                <span class="category">FILMES</span><span class="category">SÉRIES</span><span class="category">NOVELAS</span>
+              </div>
+              <span class="card-accent" aria-hidden="true">↗</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span><strong>REDE BR</strong> &nbsp;·&nbsp; QUATRO PLATAFORMAS, UMA IDENTIDADE</span>
+    <span>ESCOLHA SEU UNIVERSO</span>
+  </footer>
+</body>
+</html>
