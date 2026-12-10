@@ -178,6 +178,112 @@
       color: #738097; font-size: 9px; font-weight: 650; letter-spacing: .12em;
     }
     footer strong { color: #b5c0d2; font-weight: 850; }
+    /* Interação premium dos cartões: spotlight, profundidade e seleção */
+    .platform-card {
+      cursor: pointer;
+      transform: perspective(900px) translateY(0) rotateX(0) rotateY(0);
+      transform-style: preserve-3d;
+      transition: transform .42s cubic-bezier(.2,.75,.25,1), border-color .35s ease,
+        box-shadow .4s ease, background-color .35s ease;
+      --pointer-x: 50%;
+      --pointer-y: 50%;
+    }
+    .platform-card .card-top,
+    .platform-card > div:last-child { transform: translateZ(18px); }
+    .platform-card::before {
+      opacity: .72;
+      transition: opacity .35s ease, transform .55s ease;
+    }
+    .platform-card .card-accent {
+      transition: transform .4s cubic-bezier(.2,.8,.2,1), color .3s ease,
+        background .3s ease, box-shadow .3s ease;
+    }
+    .platform-card .card-accent::after {
+      content: "";
+      position: absolute;
+      inset: -5px;
+      border: 1px solid currentColor;
+      border-radius: inherit;
+      opacity: 0;
+      transform: scale(.65);
+      transition: transform .4s ease, opacity .4s ease;
+    }
+    .platform-card .card-accent { position: relative; }
+    .platform-card .category {
+      transition: border-color .3s ease, color .3s ease, background .3s ease, transform .3s ease;
+    }
+    .platform-card:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 5px;
+    }
+    .platform-card.is-selected {
+      border-color: rgba(var(--accent-rgb),.78);
+      box-shadow: 0 0 0 1px rgba(var(--accent-rgb),.2), 0 18px 55px rgba(0,0,0,.32),
+        0 0 42px rgba(var(--accent-rgb),.18);
+    }
+    .platform-card.is-selected .card-accent {
+      color: #08111b;
+      background: var(--accent);
+      box-shadow: 0 0 25px rgba(var(--accent-rgb),.35);
+    }
+    .platform-card.is-selected .card-accent::after { opacity: .35; transform: scale(1); }
+    .platform-card.is-selected .card-index { color: var(--accent); }
+    .platform-card.is-selected .category {
+      border-color: rgba(var(--accent-rgb),.35);
+      color: #f1f5ff;
+      background: rgba(var(--accent-rgb),.09);
+    }
+    .platform-card .card-ripple {
+      position: absolute;
+      z-index: 2;
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      pointer-events: none;
+      background: rgba(var(--accent-rgb),.3);
+      transform: translate(-50%,-50%) scale(0);
+      animation: card-ripple .65s ease-out forwards;
+    }
+    @keyframes card-ripple {
+      to { transform: translate(-50%,-50%) scale(22); opacity: 0; }
+    }
+    .selection-note {
+      min-height: 22px;
+      margin: 16px 0 0;
+      color: #a9c7ff;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .13em;
+      opacity: 0;
+      transform: translateY(5px);
+      transition: opacity .3s ease, transform .3s ease;
+    }
+    .selection-note.is-visible { opacity: 1; transform: translateY(0); }
+    @media (hover: hover) and (pointer: fine) {
+      .platform-card:hover {
+        transform: perspective(900px) translateY(-8px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+        border-color: rgba(var(--accent-rgb),.52);
+        box-shadow: 0 24px 58px rgba(0,0,0,.34), 0 0 35px rgba(var(--accent-rgb),.13);
+      }
+      .platform-card:hover::before {
+        opacity: 1;
+        transform: translate(-22px,18px) scale(1.2);
+      }
+      .platform-card:hover .card-accent { transform: translate(3px,-3px) rotate(45deg); }
+      .platform-card:hover .card-accent::after { opacity: .28; transform: scale(1); }
+      .platform-card:hover .category { transform: translateY(-2px); }
+      .platform-card:hover .category:nth-child(2) { transition-delay: 25ms; }
+      .platform-card:hover .category:nth-child(3) { transition-delay: 50ms; }
+      .platform-card:hover .category:nth-child(4) { transition-delay: 75ms; }
+      .platform-card::marker { content: ""; }
+      .platform-card .spotlight {
+        position: absolute; inset: 0; z-index: -1; pointer-events: none;
+        background: radial-gradient(260px circle at var(--pointer-x) var(--pointer-y),
+          rgba(var(--accent-rgb),.14), transparent 68%);
+        opacity: 0; transition: opacity .35s ease;
+      }
+      .platform-card:hover .spotlight { opacity: 1; }
+    }
     @media (max-width: 700px) {
       .site-header { width: calc(100% - 38px); height: 70px; }
       .header-label { font-size: 8px; letter-spacing: .13em; }
@@ -237,10 +343,10 @@
       </div>
 
       <div class="platform-grid">
-        <article class="platform-card dbonline" aria-label="Plataforma DBONLINE">
+        <article class="platform-card dbonline" role="button" tabindex="0" aria-pressed="false" data-platform="DBONLINE" aria-label="Selecionar plataforma DBONLINE">
           <div class="card-top">
             <span class="platform-monogram" aria-hidden="true">DB</span>
-            <span class="card-index">PLATAFORMA 01</span>
+            <span class="card-index" data-default-label="PLATAFORMA 01">PLATAFORMA 01</span>
           </div>
           <div>
             <h3 class="card-name">DBONLINE</h3>
@@ -254,10 +360,10 @@
           </div>
         </article>
 
-        <article class="platform-card encontreaquix" aria-label="Plataforma ENCONTREAQUIX">
+        <article class="platform-card encontreaquix" role="button" tabindex="0" aria-pressed="false" data-platform="ENCONTREAQUIX" aria-label="Selecionar plataforma ENCONTREAQUIX">
           <div class="card-top">
             <span class="platform-monogram" aria-hidden="true">EA</span>
-            <span class="card-index">PLATAFORMA 02</span>
+            <span class="card-index" data-default-label="PLATAFORMA 02">PLATAFORMA 02</span>
           </div>
           <div>
             <h3 class="card-name">ENCONTREAQUIX</h3>
@@ -271,10 +377,10 @@
           </div>
         </article>
 
-        <article class="platform-card nixplay" aria-label="Plataforma NIXPLAY">
+        <article class="platform-card nixplay" role="button" tabindex="0" aria-pressed="false" data-platform="NIXPLAY" aria-label="Selecionar plataforma NIXPLAY">
           <div class="card-top">
             <span class="platform-monogram" aria-hidden="true">NX</span>
-            <span class="card-index">PLATAFORMA 03</span>
+            <span class="card-index" data-default-label="PLATAFORMA 03">PLATAFORMA 03</span>
           </div>
           <div>
             <h3 class="card-name">NIXPLAY</h3>
@@ -288,10 +394,10 @@
           </div>
         </article>
 
-        <article class="platform-card znewlive" aria-label="Plataforma Z.NEWLive">
+        <article class="platform-card znewlive" role="button" tabindex="0" aria-pressed="false" data-platform="Z.NEWLive" aria-label="Selecionar plataforma Z.NEWLive">
           <div class="card-top">
             <span class="platform-monogram" aria-hidden="true">ZN</span>
-            <span class="card-index">PLATAFORMA 04</span>
+            <span class="card-index" data-default-label="PLATAFORMA 04">PLATAFORMA 04</span>
           </div>
           <div>
             <h3 class="card-name">Z.NEWLive</h3>
@@ -353,5 +459,64 @@
       if (!reduceMotion) window.setInterval(change, 14000);
     })();
   </script>
-</body>
+
+  <script>
+    (() => {
+      const cards = [...document.querySelectorAll(".platform-card")];
+      const note = document.getElementById("selection-note");
+      if (!cards.length || !note) return;
+      let selected = null;
+      const selectCard = (card, event) => {
+        selected = selected === card ? null : card;
+        cards.forEach(item => {
+          const active = item === selected;
+          item.classList.toggle("is-selected", active);
+          item.setAttribute("aria-pressed", String(active));
+          const index = item.querySelector(".card-index");
+          const arrow = item.querySelector(".card-accent");
+          if (index) index.textContent = active ? "PLATAFORMA SELECIONADA" : index.dataset.defaultLabel;
+          if (arrow) arrow.textContent = active ? "✓" : "↗";
+        });
+        note.textContent = selected ? selected.dataset.platform + " selecionada" : "";
+        note.classList.toggle("is-visible", Boolean(selected));
+        if (event && event.clientX) {
+          const rect = card.getBoundingClientRect();
+          const ripple = document.createElement("span");
+          ripple.className = "card-ripple";
+          ripple.style.left = (event.clientX - rect.left) + "px";
+          ripple.style.top = (event.clientY - rect.top) + "px";
+          card.appendChild(ripple);
+          ripple.addEventListener("animationend", () => ripple.remove(), { once: true });
+        }
+      };
+      cards.forEach(card => {
+        const spotlight = document.createElement("span");
+        spotlight.className = "spotlight";
+        spotlight.setAttribute("aria-hidden", "true");
+        card.prepend(spotlight);
+        card.addEventListener("click", event => selectCard(card, event));
+        card.addEventListener("keydown", event => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            selectCard(card);
+          }
+        });
+        card.addEventListener("pointermove", event => {
+          if (event.pointerType !== "mouse") return;
+          const rect = card.getBoundingClientRect();
+          const x = (event.clientX - rect.left) / rect.width;
+          const y = (event.clientY - rect.top) / rect.height;
+          card.style.setProperty("--pointer-x", (x * 100) + "%");
+          card.style.setProperty("--pointer-y", (y * 100) + "%");
+          card.style.setProperty("--tilt-y", ((x - .5) * 3.2) + "deg");
+          card.style.setProperty("--tilt-x", ((.5 - y) * 3.2) + "deg");
+        });
+        card.addEventListener("pointerleave", () => {
+          card.style.setProperty("--tilt-x", "0deg");
+          card.style.setProperty("--tilt-y", "0deg");
+        });
+      });
+    })();
+  </script>
+\n</body>
 </html>
