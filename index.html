@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080b12">
+  <link rel="icon" type="image/svg+xml" href="assets/redebr-icon.svg">
+  <link rel="apple-touch-icon" href="assets/redebr-icon.svg">
   <meta name="description" content="REDE BR — escolha uma das quatro plataformas de entretenimento.">
   <title>REDE BR — Quatro plataformas. Um só lugar.</title>
   <style>
@@ -67,16 +69,8 @@
       justify-content: space-between;
       border-bottom: 1px solid rgba(255,255,255,.075);
     }
-    .brand { display: inline-flex; align-items: center; gap: 12px; }
-    .brand-symbol {
-      width: 39px; height: 39px; display: grid; place-items: center;
-      border: 1px solid rgba(139,181,255,.42);
-      border-radius: 12px;
-      background: linear-gradient(145deg, rgba(91,145,235,.25), rgba(96,76,190,.18));
-      box-shadow: 0 0 30px rgba(75,125,218,.15), inset 0 1px rgba(255,255,255,.15);
-    }
-    .brand-symbol svg { width: 22px; height: 22px; }
-    .brand-name { font-size: 16px; font-weight: 850; letter-spacing: .19em; }
+    .brand { display: inline-flex; align-items: center; gap: 0; text-decoration: none; }
+    .brand-logo { display: block; width: 190px; height: auto; filter: drop-shadow(0 0 14px rgba(35,126,255,.16)); }
     .header-label {
       display: flex; align-items: center; gap: 10px;
       color: #8592a8; font-size: 10px; font-weight: 700;
@@ -317,15 +311,9 @@
   </div>
 
   <header class="site-header">
-    <div class="brand" aria-label="REDE BR">
-      <span class="brand-symbol" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 2.8 20 7.4v9.2L12 21.2 4 16.6V7.4z"/>
-          <path d="m4.4 7.6 7.6 4.5 7.6-4.5M12 12.1v8.6"/>
-        </svg>
-      </span>
-      <span class="brand-name">REDE BR</span>
-    </div>
+    <a class="brand" href="./" aria-label="REDEBR - início">
+      <img class="brand-logo" src="assets/redebr-logo.svg" alt="REDEBR">
+    </a>
     <div class="header-label"><span class="header-dot"></span> CENTRAL DE PLATAFORMAS</div>
   </header>
 
@@ -415,7 +403,7 @@
   </main>
 
   <footer>
-    <span><strong>REDE BR</strong> &nbsp;·&nbsp; QUATRO PLATAFORMAS, UMA IDENTIDADE</span>
+    <span><strong>REDEBR</strong> &nbsp;·&nbsp; QUATRO PLATAFORMAS, UMA IDENTIDADE</span>
     <span>ESCOLHA SEU UNIVERSO</span>
   </footer>
 
