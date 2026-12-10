@@ -52,3 +52,22 @@
 @media(min-width:721px) and (max-width:1000px){
   .shelf{grid-template-columns:repeat(6,minmax(0,1fr));gap:17px 10px}
 }
+
+
+/* Catálogo por categorias no padrão BrunoPlay */
+.category-rows{display:grid;gap:34px;padding:8px 0 30px}
+.category-row{padding-bottom:26px;border-bottom:1px solid var(--line)}
+.category-row-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:15px}
+.category-row-heading h3{margin:0;font:700 20px Manrope,sans-serif;letter-spacing:-.035em;color:#edf4ff}
+.view-category{border:1px solid rgba(138,186,255,.35);border-radius:6px;padding:8px 12px;background:rgba(138,186,255,.06);color:#a9caff;font:700 10px 'DM Sans',sans-serif;cursor:pointer;white-space:nowrap;transition:.2s}
+.view-category:hover{background:rgba(138,186,255,.16);border-color:#8abaff88}
+.category-preview-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:18px 13px}
+.category-page{padding:24px 0 50px;min-height:55vh}
+.back-categories{border:0;background:transparent;color:#a9caff;font:700 11px 'DM Sans',sans-serif;padding:0;margin:0 0 24px;cursor:pointer}
+.category-page-heading{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:24px}
+.category-page-heading h2{font:800 30px Manrope;letter-spacing:-.05em;margin:7px 0 4px}
+.category-page-heading p,.category-count{color:#8797ad;font-size:10px}
+.category-count{white-space:nowrap;padding-bottom:5px}
+.category-page .pagination{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:36px}
+@media(max-width:1000px){.category-preview-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:17px 11px}}
+@media(max-width:720px){.category-rows{gap:26px;padding-top:4px}.category-row{padding-bottom:20px}.category-row-heading h3{font-size:17px}.view-category{font-size:9px;padding:7px 9px}.category-preview-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 11px}.category-page{padding:20px 0 38px}.category-page-heading h2{font-size:24px}.category-page .pagination{gap:10px}}
