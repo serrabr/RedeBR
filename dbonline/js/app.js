@@ -410,7 +410,7 @@ async function switchTab(key){
 }
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{$('#catalog').scrollIntoView({behavior:'smooth'});switchTab(b.dataset.go)}));
-$('#search').addEventListener('input',()=>{if(state.selectedCategory==='__search__')state.selectedCategory=null;applyFilters()});$('#category').addEventListener('change',()=>{if(state.tab==='filmes'||state.tab==='series'){state.selectedCategory=$('#category').value||null;state.page=1;applyFilters()}else applyFilters()});$('#sort').addEventListener('change',applyFilters);
+$('#search').addEventListener('input',()=>{state.selectedCategory=null;$('#category').value='';state.page=1;applyFilters()});$('#category').addEventListener('change',()=>{if(state.tab==='filmes'||state.tab==='series'){state.selectedCategory=$('#category').value||null;state.page=1;applyFilters()}else applyFilters()});$('#sort').addEventListener('change',applyFilters);
 $('#category-back').addEventListener('click',showShelves);
 $('#prev').addEventListener('click',()=>{state.page--;render();$('#catalog').scrollIntoView({behavior:'smooth',block:'start'})});
 $('#next').addEventListener('click',()=>{state.page++;render();$('#catalog').scrollIntoView({behavior:'smooth',block:'start'})});
