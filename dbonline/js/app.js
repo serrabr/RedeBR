@@ -407,7 +407,7 @@ function changeSeriesEpisode(direction){
  const current=episodes.findIndex(item=>item.ep===state.selectedEpisode),next=episodes[current+direction];
  if(!next)return;
  saveProgress(true);state.resumeAt=0;state.activeProgressKey=null;
- const currentSeason=Number($('#series-episodes-heading').textContent.match(/\\d+/)?.[0]);
+ const currentSeason=Number($('#series-episodes-heading').textContent.match(/\d+/)?.[0]);
  if(currentSeason!==next.season)renderSeriesEpisodes(show,next.season);
  state.selectedEpisode=next.ep;
  $('#series-episode-list').querySelectorAll('.series-episode').forEach(button=>button.classList.toggle('active',button.querySelector('.series-episode-number')?.textContent==='E'+String(next.ep.episode).padStart(2,'0')));
