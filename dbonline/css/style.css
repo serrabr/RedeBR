@@ -71,3 +71,17 @@
 .category-page .pagination{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:36px}
 @media(max-width:1000px){.category-preview-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:17px 11px}}
 @media(max-width:720px){.category-rows{gap:26px;padding-top:4px}.category-row{padding-bottom:20px}.category-row-heading h3{font-size:17px}.view-category{font-size:9px;padding:7px 9px}.category-preview-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 11px}.category-page{padding:20px 0 38px}.category-page-heading h2{font-size:24px}.category-page .pagination{gap:10px}}
+
+
+/* Chuva de logos DBONLINE */
+.logo-rain{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;contain:strict}
+.logo-rain img{position:absolute;top:-110px;left:var(--rain-x);width:var(--rain-size);height:var(--rain-size);object-fit:contain;opacity:var(--rain-opacity);filter:saturate(.78) drop-shadow(0 2px 10px rgba(105,160,235,.12));animation:logoRain var(--rain-duration) linear var(--rain-delay) infinite;will-change:transform}
+@keyframes logoRain{0%{transform:translate3d(0,-12vh,0) rotate(var(--rain-rotate))}100%{transform:translate3d(var(--rain-drift),115vh,0) rotate(calc(var(--rain-rotate) + 95deg))}}
+.topbar,main,footer{position:relative;z-index:1}
+.modal,.player-modal{z-index:20}
+@media(max-width:720px){
+ .logo-rain img{filter:saturate(.72);opacity:calc(var(--rain-opacity) * .72)}
+}
+@media(prefers-reduced-motion:reduce){
+ .logo-rain img{animation:none;top:var(--rain-y);opacity:.09}
+}
