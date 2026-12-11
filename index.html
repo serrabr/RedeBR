@@ -401,6 +401,7 @@
           </div>
         </article>
       </div>
+    <p class="selection-note" id="selection-note" aria-live="polite"></p>
     </section>
   </main>
 
@@ -416,39 +417,48 @@
       const layers = [document.getElementById("wallpaper-a"), document.getElementById("wallpaper-b")];
       if (!layers[0] || !layers[1] || !files.length) return;
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      let current = 0;
-      let active = 0;
-      let busy = false;
       const order = files.map((_, i) => i);
       for (let i = order.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [order[i], order[j]] = [order[j], order[i]];
       }
+      const optimized = file => "https://wsrv.nl/?url=" + encodeURIComponent(root + file) + "&w=1600&q=70&output=webp";
+      let current = 1, active = 0, busy = false;
+      const firstFile = files[order[0]];
       const first = new Image();
-      first.onload = () => { layers[0].style.backgroundImage = 'url("' + first.src + '")'; };
-      first.src = root + files[order[current++]];
-      const change = () => {
-        if (busy || current >= order.length) {
-          if (current >= order.length) current = 0;
-          return;
-        }
+      const activateFirst = () => {
+        layers[0].style.backgroundImage = 'url("' + first.src + '")';
+        if (!reduceMotion) window.setInterval(change, 14000);
+      };
+      first.onload = activateFirst;
+      first.onerror = () => {
+        first.onerror = null;
+        first.src = root + firstFile;
+      };
+      first.src = optimized(firstFile);
+      function change() {
+        if (busy || document.hidden) return;
+        if (current >= order.length) current = 0;
+        const file = files[order[current]];
         busy = true;
-        const nextLayer = 1 - active;
+        const next = 1 - active;
         const image = new Image();
         image.onload = () => {
-          layers[nextLayer].style.backgroundImage = 'url("' + image.src + '")';
-          layers[nextLayer].classList.add("is-active");
+          layers[next].style.backgroundImage = 'url("' + image.src + '")';
+          layers[next].classList.add("is-active");
           layers[active].classList.remove("is-active");
-          active = nextLayer;
+          active = next;
           current++;
           busy = false;
         };
-        image.onerror = () => { current++; busy = false; };
-        image.src = root + files[order[current]];
-      };
-      if (!reduceMotion) window.setInterval(change, 14000);
+        image.onerror = () => {
+          image.onerror = () => { current++; busy = false; };
+          image.src = root + file;
+        };
+        image.src = optimized(file);
+      }
     })();
-  </script>
+</script>
 
   <script>
     (() => {
