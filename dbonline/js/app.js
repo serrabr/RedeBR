@@ -344,6 +344,24 @@ function render(){
  $('#shelves-view').hidden=true;$('#category-view').hidden=false;
  $('#pagination').hidden=items.length<=PAGE_SIZE;
 }
+let detailFocusReturn=null,playerReturnFocus=null;
+function showDetailDialog(){
+ detailFocusReturn=document.activeElement;
+ const dialog=$('#detail-modal');dialog.classList.add('open');dialog.setAttribute('aria-hidden','false');
+ dialog.querySelector('.modal-close')?.focus({preventScroll:true});
+}
+function restoreFocus(element){
+ if(element&&element.isConnected){try{element.focus({preventScroll:true})}catch{element.focus()}}
+}
+function trapDialogFocus(event,dialog){
+ if(event.key!=='Tab')return;
+ const elements=[...dialog.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),video[controls],[tabindex]:not([tabindex="-1"])')]
+  .filter(element=>!element.closest('[hidden]')&&element.getAttribute('aria-hidden')!=='true');
+ if(!elements.length){event.preventDefault();return}
+ const first=elements[0],last=elements[elements.length-1];
+ if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}
+ else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
+}
 function openDetails(item){
  if(item.kind==='series'){
   if(item.catalogType==='series'||state.tab==='series'){openSeriesDetails(item);return}
@@ -353,7 +371,7 @@ function openDetails(item){
  $('#detail-image').src=item.logo||'';$('#detail-image').style.visibility=item.logo?'visible':'hidden';
  $('#detail-meta').textContent=item.group||'';$('#detail-description').textContent='Selecione reproduzir para iniciar o filme.';
  $('#season-picker').hidden=true;$('#play-button').textContent='▶ Reproduzir filme';$('#play-button').disabled=false;
- $('#detail-modal').classList.add('open');$('#detail-modal').setAttribute('aria-hidden','false');
+ showDetailDialog();
 }
 function parseSelectedEpisodes(raw,item){
  const lines=raw.replace(/^\uFEFF/,'').split(/\r?\n/),out=[],target=clean(item.name).toLocaleLowerCase('pt-BR');
@@ -400,7 +418,7 @@ function openNovelDetails(item){
  $('#detail-description').textContent='Carregando a lista de episódios da novela...';
  const picker=$('#season-picker');picker.hidden=false;$('#play-button').textContent='▶ Reproduzir episódio';$('#play-button').disabled=true;
  const select=$('#season-select');select.innerHTML='<option>Carregando temporadas...</option>';
- $('#detail-modal').classList.add('open');$('#detail-modal').setAttribute('aria-hidden','false');
+ showDetailDialog();
  ensureEpisodes(item).then(()=>{
   if(token!==state.detailLoadToken||state.selected!==item)return;
   select.innerHTML='';
@@ -523,7 +541,9 @@ function playCurrent(){
  updateEpisodeNavigation(ep);playerStatus('');
  video.pause();video.removeAttribute('src');video.load();video.src=proxiedMediaUrl(ep.url);
  if(!state.seriesDetailOpen){$('#detail-modal').classList.remove('open');$('#detail-modal').setAttribute('aria-hidden','true')}
+ playerReturnFocus=state.seriesDetailOpen?document.activeElement:detailFocusReturn;
  $('#player-modal').classList.add('open');$('#player-modal').setAttribute('aria-hidden','false');
+ $('#player-modal').querySelector('[data-player-close]')?.focus({preventScroll:true});
  const attempt=video.play();
  if(attempt&&typeof attempt.catch==='function')attempt.catch(err=>{
   const reason=err?.name==='NotAllowedError'?'O navegador bloqueou o início automático. Use os controles do vídeo ou abra externamente.':
@@ -532,8 +552,8 @@ function playCurrent(){
   playerStatus(reason,'error');
  });
 }
-function closeDetails(){ $('#detail-modal').classList.remove('open');$('#detail-modal').setAttribute('aria-hidden','true') }
-function closePlayer(){const v=$('#video');saveProgress(true);v.pause();v.removeAttribute('src');v.load();state.activeProgressKey=null;state.resumeAt=0;renderContinue();$('#player-modal').classList.remove('open');$('#player-modal').setAttribute('aria-hidden','true')}
+function closeDetails(){const dialog=$('#detail-modal');dialog.classList.remove('open');dialog.setAttribute('aria-hidden','true');restoreFocus(detailFocusReturn);detailFocusReturn=null}
+function closePlayer(){const v=$('#video');saveProgress(true);v.pause();v.removeAttribute('src');v.load();state.activeProgressKey=null;state.resumeAt=0;renderContinue();$('#player-modal').classList.remove('open');$('#player-modal').setAttribute('aria-hidden','true');restoreFocus(playerReturnFocus);playerReturnFocus=null}
 async function switchTab(key,fromHistory=false){
  if(!CONFIG[key])return;
  if(!fromHistory)rememberRoute({view:'catalog',tab:key,search:''},true);
@@ -599,7 +619,7 @@ window.addEventListener('popstate',async()=>{
  }finally{state.restoringRoute=false}
 });
 $('#external-play').addEventListener('click',()=>{if(state.activeUrl)$('#external-play').href=state.activeUrl});
-$('#detail-modal').addEventListener('keydown',e=>{if(e.key==='Escape')closeDetails()});$('#player-modal').addEventListener('keydown',e=>{if(e.key==='Escape')closePlayer()});
+$('#detail-modal').addEventListener('keydown',e=>{if(e.key==='Escape'){closeDetails();return}trapDialogFocus(e,$('#detail-modal'))});$('#player-modal').addEventListener('keydown',e=>{if(e.key==='Escape'){closePlayer();return}trapDialogFocus(e,$('#player-modal'))});
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!/input|textarea/i.test(document.activeElement.tagName)){e.preventDefault();$('#search').focus()}});
 async function init(){
  try{await switchTab('filmes')}
