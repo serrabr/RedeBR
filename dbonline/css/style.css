@@ -301,3 +301,14 @@
  #continue-section .continue-heading h2{font-size:14px}
  #continue-section .continue-grid{grid-auto-columns:minmax(205px,84%)}
 }
+
+
+/* Logo REDEBR: preservar brilho e contraste no cabeçalho mobile */
+@media(max-width:720px){
+ .topbar{isolation:isolate;background:rgba(8,11,18,.28)}
+ .topbar .brand,.topbar .brand-logo{position:relative;z-index:3;opacity:1!important}
+ .topbar .brand-logo{
+  filter:brightness(1.2) contrast(1.08) saturate(1.12)
+   drop-shadow(0 0 14px rgba(35,126,255,.2))!important;
+ }
+}
