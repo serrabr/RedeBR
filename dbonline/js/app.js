@@ -13,6 +13,30 @@ const shelf=$('#shelf'),loading=$('#loading'),error=$('#error'),empty=$('#empty'
 function setLoading(show){loading.hidden=!show;error.hidden=true;}
 const format=n=>Number(n||0).toLocaleString('pt-BR');
 const clean=s=>(s||'').replace(/\s+/g,' ').trim();
+
+const STREAMING_LOGOS=["a_e.png","action.png","agromais.png","amc.png","animal_planet.png","anime_onegai.png","apple_tv.png","arte1.png","axn.png","babytv.png","bandnews_tv.png","bandsports.png","bbc_news.png","belas_artes_a_la_carte.png","bis.png","bloomberg.png","canal_brasil.png","canal_rural.png","cartoon_network.png","cartoonito.png","cazetv.png","cinemax.png","claro_tv.png","cnn_brasil.png","cnn_international.png","combate.png","crunchyroll.png","cult.png","curta.png","dazn.png","discovery_channel.png","discovery_home_health.png","discovery_kids.png","discovery_science.png","discovery_theater.png","discovery_turbo.png","discovery_world.png","disney.png","disney_channel.png","disney_junior.png","dw.png","e_entertainment.png","encerrados_na_tv_paga_no_brasil.png","espn.png","espn_2.png","espn_3.png","espn_4.png","espn_5.png","espn_6.png","f1_tv.png","fashiontv.png","fast.png","film_arts.png","food_network.png","france_24.png","fun.png","fx.png","globonews.png","globoplay.png","gloob.png","gnt.png","hbo.png","hbo2.png","hbo_family.png","hbo_plus.png","hbo_pop.png","hbo_signature.png","hbo_xtreme.png","hgtv.png","history.png","history_2.png","hulu_internacional.png","id.png","integrado_ao_disney_no_brasil.png","jovem_pan_news.png","kick.png","kocowa.png","lg_channels_gratuito.png","lifetime.png","looke.png","max.png","megapix.png","mercado_play.png","modo_viagem.png","mtv.png","mtv_00s.png","mtv_live.png","mubi.png","multishow.png","music_box_brazil.png","national_geographic.png","nba_league_pass.png","netflix.png","nfl_game_pass.png","nick_jr.png","nickelodeon.png","nosso_futebol.png","nsports.png","off.png","oldflix.png","paramount.png","paramount_network.png","peacock.png","pipoca.png","plex.png","pluto_tv_gratuito.png","premiere.png","premium.png","prime_video.png","rai_italia.png","record_news.png","runtime.png","sabor_arte.png","samsung_tv_plus_gratuito.png","sic_noticias.png","sky.png","sony_channel.png","sony_movies.png","space.png","sportv.png","sportv_2.png","sportv_3.png","star_channel.png","studio_universal.png","tcm.png","telecine.png","terra_viva.png","tiktok_live.png","tlc.png","tnt.png","tnt_novelas.png","tnt_series.png","touch.png","trovo.png","tv5monde.png","tv_ra_tim_bum.png","twitch.png","ufc_fight_pass.png","universal_tv.png","usa_network.png","viki.png","viva.png","vivo_play.png","vix.png","warner_channel.png","woohoo.png","youtube_gaming.png","youtube_live.png","zapping.png","zoomoo_kids.png"];
+function startLogoRain(){
+ const layer=$('#logo-rain');if(!layer)return;
+ const mobile=window.matchMedia('(max-width:720px)').matches;
+ const amount=mobile?14:30;
+ const shuffled=[...STREAMING_LOGOS].sort(()=>Math.random()-.5).slice(0,amount);
+ const fragment=document.createDocumentFragment();
+ shuffled.forEach((name,index)=>{
+  const img=document.createElement('img');img.src='https://raw.githubusercontent.com/serrabr/CatalogoBR/main/logos_streaming/'+name;img.alt='';img.decoding='async';img.draggable=false;
+  const size=(mobile?25:32)+Math.random()*(mobile?22:38);
+  img.style.setProperty('--rain-x',(Math.random()*96)+'vw');
+  img.style.setProperty('--rain-size',size.toFixed(0)+'px');
+  img.style.setProperty('--rain-opacity',(0.13+Math.random()*.13).toFixed(2));
+  img.style.setProperty('--rain-duration',(17+Math.random()*25).toFixed(1)+'s');
+  img.style.setProperty('--rain-delay',(-Math.random()*42).toFixed(1)+'s');
+  img.style.setProperty('--rain-rotate',(Math.random()*70-35).toFixed(0)+'deg');
+  img.style.setProperty('--rain-drift',(Math.random()*100-50).toFixed(0)+'px');
+  if(window.matchMedia('(prefers-reduced-motion:reduce)').matches)img.style.setProperty('--rain-y',(Math.random()*90)+'vh');
+  fragment.append(img);
+ });
+ layer.replaceChildren(fragment);
+}
+startLogoRain();
 const attrPatterns=new Map();
 function attr(line,name){
  let re=attrPatterns.get(name);
