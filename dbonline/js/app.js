@@ -177,7 +177,7 @@ function renderShelves(){
   view.addEventListener('click',()=>openCategory(group.search?'__search__':group.all?'__all__':group.name));
   header.append(title,view);
   const preview=document.createElement('div');preview.className='category-preview-grid';
-  const mobilePreviewLimit=window.matchMedia('(max-width: 720px)').matches&&(state.tab==='filmes'||state.tab==='series')?2:8;
+  const mobilePreviewLimit=window.matchMedia('(max-width: 720px)').matches&&(state.tab==='filmes'||state.tab==='series')?6:8;
   group.items.slice(0,mobilePreviewLimit).forEach(item=>preview.append(createCard(item)));
   section.append(header,preview);rows.append(section);
  }
