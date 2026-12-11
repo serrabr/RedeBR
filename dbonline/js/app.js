@@ -368,7 +368,7 @@ function proxiedMediaUrl(original){
 function playCurrent(){
  const ep=state.selectedEpisode;if(!ep?.url)return;
  const video=$('#video');
- if(!state.activeProgressKey)state.activeProgressKey=progressKey(state.selected,ep);
+ if(!(state.resumeAt>0&&state.activeProgressKey))state.activeProgressKey=progressKey(state.selected,ep);
  state.lastProgressWrite=0;
  state.activeUrl=ep.url;
  $('#player-title').textContent=(state.selected?.name||'DBONLINE')+(ep.episode?' · '+ep.display:'');
@@ -419,8 +419,8 @@ $('#play-button').addEventListener('click',playCurrent);document.querySelectorAl
 const video=$('#video');
 video.addEventListener('loadedmetadata',()=>{if(state.resumeAt>0){try{video.currentTime=Math.min(state.resumeAt,Math.max(0,video.duration-2))}catch{}state.resumeAt=0}});
 video.addEventListener('timeupdate',()=>saveProgress(false));
-video.addEventListener('pause',()=>saveProgress(true));
 video.addEventListener('ended',()=>{if(state.activeProgressKey)removeProgress(state.activeProgressKey);state.activeProgressKey=null;state.resumeAt=0});
+window.addEventListener('pagehide',()=>saveProgress(true));
 video.addEventListener('playing',()=>playerStatus('Reprodução iniciada.','success'));
 video.addEventListener('loadedmetadata',()=>playerStatus('Vídeo carregado. Preparando reprodução…'));
 video.addEventListener('waiting',()=>playerStatus('Aguardando dados do servidor…'));
