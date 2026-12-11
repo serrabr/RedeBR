@@ -18,7 +18,7 @@ const STREAMING_LOGOS=["a_e.png","action.png","agromais.png","amc.png","animal_p
 function startLogoRain(){
  const layer=$('#logo-rain');if(!layer)return;
  const mobile=window.matchMedia('(max-width:720px)').matches;
- const amount=mobile?14:30;
+ const amount=mobile?8:16;
  const shuffled=[...STREAMING_LOGOS].sort(()=>Math.random()-.5).slice(0,amount);
  const fragment=document.createDocumentFragment();
  shuffled.forEach((name,index)=>{
@@ -44,6 +44,7 @@ function startWallpaperRotation(){
  const layers=[$('#wallpaper-a'),$('#wallpaper-b')];
  if(!stage||!layers[0]||!layers[1]||!WALLPAPERS.length)return;
  const root='https://raw.githubusercontent.com/serrabr/CatalogoBR/main/wallpapers/';
+ const optimizedUrl=name=>'https://wsrv.nl/?url='+encodeURIComponent(root+name)+'&w=1920&q=72&output=webp';
  const reduceMotion=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
  const order=[...WALLPAPERS];
  for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
@@ -53,22 +54,24 @@ function startWallpaperRotation(){
   busy=true;
   const next=1-active;
   const image=new Image();
+  let fallbackTried=false;
   image.onload=()=>{
    layers[next].style.backgroundImage='url("'+image.src+'")';
    layers[next].classList.add('is-active');
    layers[active].classList.remove('is-active');
    active=next;busy=false;
   };
-  image.onerror=()=>{busy=false};
-  image.src=root+order[current++%order.length];
+  image.onerror=()=>{if(!fallbackTried){fallbackTried=true;image.src=root+order[(current-1)%order.length];}else{busy=false}};
+  image.src=optimizedUrl(order[current++%order.length]);
  };
  const first=new Image();
+ let firstFallbackTried=false;
  first.onload=()=>{
   layers[0].style.backgroundImage='url("'+first.src+'")';
   if(!reduceMotion)window.setInterval(showNext,14000);
  };
- first.onerror=()=>{if(!reduceMotion)window.setInterval(showNext,14000)};
- first.src=root+order[current++];
+ first.onerror=()=>{if(!firstFallbackTried){firstFallbackTried=true;first.src=root+order[(current-1)%order.length];}else if(!reduceMotion)window.setInterval(showNext,14000)};
+ first.src=optimizedUrl(order[current++]);
 }
 
 startWallpaperRotation();
