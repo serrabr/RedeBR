@@ -582,10 +582,11 @@ function playCurrent(){
   playerStatus(reason,'error');
   if(err?.name==='NotSupportedError'){
    try{
-    const diagnostic=await fetch(proxiedMediaUrl(ep.url),{method:'HEAD',cache:'no-store'});
+    const diagnostic=await fetch(proxiedMediaUrl(ep.url),{method:'GET',headers:{Range:'bytes=0-1'},cache:'no-store'});
     const type=diagnostic.headers.get('X-Proxy-Upstream-Type')||diagnostic.headers.get('Content-Type')||'não informado';
     const finalHost=diagnostic.headers.get('X-Proxy-Final-Host')||'não informado';
-    playerStatus('Diagnóstico do servidor: HTTP '+diagnostic.status+' · tipo '+type+' · destino '+finalHost+'. Envie esta mensagem para análise.','error');
+    await diagnostic.body?.cancel();
+    playerStatus('Diagnóstico do servidor (GET com teste de trecho): HTTP '+diagnostic.status+' · tipo '+type+' · destino '+finalHost+'.','error');
    }catch{
     playerStatus('O navegador não conseguiu consultar o Worker para diagnóstico. Verifique se ele está publicado e se o acesso está liberado.','error');
    }
