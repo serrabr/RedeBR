@@ -37,6 +37,41 @@ function startLogoRain(){
  layer.replaceChildren(fragment);
 }
 startLogoRain();
+
+const WALLPAPERS=["1495699-popular-4k-movie-wallpapers-3840x2160-pictures.jpg","1495700-gorgerous-4k-movie-wallpapers-3840x2160-for-android.jpg","1495701-beautiful-4k-movie-wallpapers-2700x1519-for-windows.jpg","1495702-top-4k-movie-wallpapers-3123x1757-for-computer.jpg","1495703-free-4k-movie-wallpapers-2880x1800-for-samsung.jpg","1495704-amazing-4k-movie-wallpapers-3840x2160-large-resolution.jpg","1495705-large-4k-movie-wallpapers-2880x1800.jpg","1495706-download-4k-movie-wallpapers-3840x2160-for-android-40.jpg","1495707-free-download-4k-movie-wallpapers-3158x2123-for-windows-10.jpg","1495708-4k-movie-wallpapers-3840x2160-laptop.jpg","1495709-download-free-4k-movie-wallpapers-3840x2160-desktop.jpg","1495711-popular-4k-movie-wallpapers-2560x1600-for-retina.jpg","1495712-4k-movie-wallpapers-3840x2160-for-windows-10.jpg","1495713-4k-movie-wallpapers-3840x2160-for-android-40.jpg","1495714-4k-movie-wallpapers-2880x1800-for-meizu.jpg","1495715-widescreen-4k-movie-wallpapers-3840x2160-htc.jpg","1495716-4k-movie-wallpapers-3840x2160-windows-xp.jpg","1495717-4k-movie-wallpapers-3840x2160-full-hd.jpg","1495718-top-4k-movie-wallpapers-3840x2160.jpg","1495719-4k-movie-wallpapers-3840x2160-computer.jpg","1495720-4k-movie-wallpapers-3840x2160-macbook.jpg","1495721-download-free-4k-movie-wallpapers-3840x2160-for-retina.jpg","1495722-4k-movie-wallpapers-3840x2160-for-4k.jpg","1495723-4k-movie-wallpapers-2880x1800-for-mobile.jpg","1495724-gorgerous-4k-movie-wallpapers-2126x1196-screen.jpg","1495725-download-4k-movie-wallpapers-3840x2160-mac.jpg","1495726-4k-movie-wallpapers-3840x2160-windows-10.jpg","1495727-download-4k-movie-wallpapers-3840x2160-for-meizu.jpg","1495729-cool-4k-movie-wallpapers-3840x2160-windows.jpg","1495730-free-download-4k-movie-wallpapers-3840x2160-for-iphone-7.jpg","1495731-beautiful-4k-movie-wallpapers-3840x2160.jpg","1495732-most-popular-4k-movie-wallpapers-3840x2160-for-computer.jpg","1495733-4k-movie-wallpapers-2880x1800-for-tablet.jpg","1495734-download-free-4k-movie-wallpapers-3840x2160-macbook.jpg","1495735-popular-4k-movie-wallpapers-3840x2160-for-meizu.jpg","1495736-free-download-4k-movie-wallpapers-3840x2160-picture.jpg","1495737-new-4k-movie-wallpapers-3840x2160.jpg","1495738-4k-movie-wallpapers-3840x2160-iphone.jpg","1495739-4k-movie-wallpapers-3562x1913-720p.jpg","1495740-beautiful-4k-movie-wallpapers-3840x2160-images.jpg","1495741-4k-movie-wallpapers-3840x2160-for-windows-10.jpg","1495742-beautiful-4k-movie-wallpapers-1920x1080-photo.jpg","1495743-cool-4k-movie-wallpapers-3840x2160-iphone.jpg","1495744-free-download-4k-movie-wallpapers-3840x2160-for-macbook.jpg","1495745-4k-movie-wallpapers-3840x2160-for-iphone-6.jpg","1495746-4k-movie-wallpapers-2093x1178-for-android-50.jpg","1495747-4k-movie-wallpapers-3840x2160-windows.jpg","1495748-4k-movie-wallpapers-3840x2160-desktop.jpg","1495749-beautiful-4k-movie-wallpapers-3840x2160.jpg","1495750-widescreen-4k-movie-wallpapers-1920x1080-for-iphone-7.jpg","1495751-gorgerous-4k-movie-wallpapers-3840x2160-for-meizu.jpg","1495752-best-4k-movie-wallpapers-3840x2160.jpg","1495753-4k-movie-wallpapers-3840x2160-for-samsung.jpg","1495754-free-download-4k-movie-wallpapers-1920x1080-full-hd.jpg","1495755-vertical-4k-movie-wallpapers-1920x1200.jpg","1495756-gorgerous-4k-movie-wallpapers-3452x2158-windows-10.jpg","1495757-cool-4k-movie-wallpapers-1920x1200-for-phones.jpg","1495759-4k-movie-wallpapers-3840x2160-free-download.jpg","1495760-large-4k-movie-wallpapers-3840x2160-for-computer.jpg","1495761-most-popular-4k-movie-wallpapers-3840x2160-hd-for-mobile.jpg","1495762-free-download-4k-movie-wallpapers-3840x2160.jpg","1495763-widescreen-4k-movie-wallpapers-1920x1080.jpg","1495764-full-size-4k-movie-wallpapers-3840x2160.jpg","1495765-download-free-4k-movie-wallpapers-3840x2160-hd-1080p.jpg","1495766-4k-movie-wallpapers-3840x2160-for-iphone-5s.jpg","966943-best-letter-c-wallpapers-1920x1080-for-ipad-pro.jpg"];
+function startWallpaperRotation(){
+ const stage=$('#wallpaper-stage');
+ const layers=[$('#wallpaper-a'),$('#wallpaper-b')];
+ if(!stage||!layers[0]||!layers[1]||!WALLPAPERS.length)return;
+ const root='https://raw.githubusercontent.com/serrabr/CatalogoBR/main/wallpapers/';
+ const reduceMotion=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const order=[...WALLPAPERS];
+ for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+ let current=0,active=0,busy=false;
+ const showNext=()=>{
+  if(busy)return;
+  busy=true;
+  const next=1-active;
+  const image=new Image();
+  image.onload=()=>{
+   layers[next].style.backgroundImage='url("'+image.src+'")';
+   layers[next].classList.add('is-active');
+   layers[active].classList.remove('is-active');
+   active=next;busy=false;
+  };
+  image.onerror=()=>{busy=false};
+  image.src=root+order[current++%order.length];
+ };
+ const first=new Image();
+ first.onload=()=>{
+  layers[0].style.backgroundImage='url("'+first.src+'")';
+  if(!reduceMotion)window.setInterval(showNext,14000);
+ };
+ first.onerror=()=>{if(!reduceMotion)window.setInterval(showNext,14000)};
+ first.src=root+order[current++];
+}
+
+startWallpaperRotation();
 const attrPatterns=new Map();
 function attr(line,name){
  let re=attrPatterns.get(name);
