@@ -547,12 +547,14 @@ function mediaErrorMessage(video){
  if(code===4)return 'O navegador não conseguiu abrir este endereço/formato. Tente abrir o vídeo externamente.';
  return 'Não foi possível iniciar a reprodução neste navegador. Tente abrir externamente.';
 }
-const PLAYER_PROXY='https://dbonline-player.serrabrkalli.workers.dev';
+const PLAYER_PROXY='https://encontreaquix-player.serrabrkalli.workers.dev';
 function proxiedMediaUrl(original){
  try{
   const source=new URL(original);
-  if(source.protocol!=='http:'||source.hostname!=='dbonline.tech-cdn.top')return original;
-  if(!/^\/(?:movie|series)\//.test(source.pathname))return original;
+  if(source.protocol!=='http:'||source.hostname!=='feliznatalxp.live')return original;
+  const isVod=/^\/(?:movie|series)\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+\.(?:mp4|mkv)$/i.test(source.pathname);
+  const isChannel=/^\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+\/[0-9]+\.ts$/i.test(source.pathname);
+  if(!isVod&&!isChannel)return original;
   return PLAYER_PROXY+source.pathname+source.search;
  }catch{return original}
 }
