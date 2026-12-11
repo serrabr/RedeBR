@@ -342,7 +342,8 @@ function render(){
  const pages=Math.max(1,Math.ceil(items.length/PAGE_SIZE));state.page=Math.min(Math.max(1,state.page),pages);
  const start=(state.page-1)*PAGE_SIZE;
  shelf.innerHTML='';items.slice(start,start+PAGE_SIZE).forEach(item=>shelf.append(createCard(item)));
- const title=category==='__search__'?'Resultados da busca':category==='__all__'?(state.tab==='filmes'?'Todos os filmes':'Todas as séries'):(category||'Todos os títulos');
+ const defaultTitle=state.tab==='filmes'?'Todos os filmes':state.tab==='novelas'?'Todas as novelas':'Todas as séries';
+ const title=category==='__search__'?'Resultados da busca':category==='__all__'?defaultTitle:(category||defaultTitle);
  $('#category-title').textContent=title;
  $('#category-status').textContent=format(items.length)+(state.tab==='filmes'?' filmes':state.tab==='novelas'?' novelas':' séries')+' · '+PAGE_SIZE+' por página';
  $('#category-count').textContent=format(items.length)+' títulos';
