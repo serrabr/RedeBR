@@ -191,10 +191,10 @@ function posterMarkup(item){
  const poster=document.createElement('div');poster.className='poster';if(item.kind==='channel')poster.classList.add('channel-poster');
  if(item.logo){
   const img=document.createElement('img');img.src=item.kind==='channel'?'https://wsrv.nl/?url='+encodeURIComponent(item.logo)+'&w=420&q=78&output=webp':item.logo;img.alt=item.name||'Pôster';img.loading='lazy';img.decoding='async';
-  img.onerror=()=>{img.remove();if(!poster.querySelector('.poster-fallback')){const fallback=document.createElement('div');fallback.className='poster-fallback';fallback.textContent=item.name||'DBONLINE';poster.prepend(fallback)}};
+  img.onerror=()=>{img.remove();if(!poster.querySelector('.poster-fallback')){const fallback=document.createElement('div');fallback.className='poster-fallback';fallback.textContent=item.name||'ENCONTREAQUIX';poster.prepend(fallback)}};
   poster.append(img);
  }else{
-  const fallback=document.createElement('div');fallback.className='poster-fallback';fallback.textContent=item.name||'DBONLINE';poster.append(fallback);
+  const fallback=document.createElement('div');fallback.className='poster-fallback';fallback.textContent=item.name||'ENCONTREAQUIX';poster.append(fallback);
  }
  const badge=document.createElement('span');badge.className='poster-badge';badge.textContent=item.kind==='channel'?'AO VIVO':item.kind==='movie'?'FILME':item.catalogType==='novelas'?'NOVELA':'SÉRIE';poster.append(badge);
  const play=document.createElement('span');play.className='poster-play';play.setAttribute('aria-hidden','true');play.textContent='▶';poster.append(play);
@@ -387,7 +387,7 @@ function openDetails(item,fromHistory=false){
  if(item.kind==='series'){
   openSeriesDetails(item,fromHistory);return;
  }
- if(!fromHistory){const returnRoute=history.state?.dbonline||{view:'catalog',tab:state.tab,search:clean($('#search').value)};rememberRoute({view:'detail-modal',tab:state.tab,name:item.name,returnRoute},false);}
+ if(!fromHistory){const returnRoute=history.state?.encontreaquix||{view:'catalog',tab:state.tab,search:clean($('#search').value)};rememberRoute({view:'detail-modal',tab:state.tab,name:item.name,returnRoute},false);}
  state.selected=item;state.selectedEpisode=item;$('#detail-title').textContent=item.name;$('#detail-type').textContent='FILME';
  $('#detail-image').src=item.logo||'';$('#detail-image').style.visibility=item.logo?'visible':'hidden';
  $('#detail-meta').textContent=item.group||'';$('#detail-description').textContent='Selecione reproduzir para iniciar o filme.';
@@ -431,7 +431,7 @@ async function ensureEpisodes(item){
  try{return await task}finally{delete item._episodesPromise}
 }
 function openNovelDetails(item,fromHistory=false){
- if(!fromHistory){const returnRoute=history.state?.dbonline||{view:'catalog',tab:state.tab,search:clean($('#search').value)};rememberRoute({view:'detail-modal',tab:state.tab,name:item.name,returnRoute},false);}
+ if(!fromHistory){const returnRoute=history.state?.encontreaquix||{view:'catalog',tab:state.tab,search:clean($('#search').value)};rememberRoute({view:'detail-modal',tab:state.tab,name:item.name,returnRoute},false);}
  const token=++state.detailLoadToken;
  state.selected=item;state.selectedEpisode=null;
  $('#detail-title').textContent=item.name;$('#detail-type').textContent='NOVELA';
@@ -462,7 +462,7 @@ async function openSeriesDetails(item,fromHistory=false){
  const image=$('#series-detail-image');image.src=item.logo||'';image.style.display=item.logo?'block':'none';image.alt=item.name||'';
  const isNovel=item.catalogType==='novelas';
  $('#series-back').textContent=isNovel?'← Todas as novelas':'← Todas as séries';
- $('#series-detail-eyebrow').textContent=isNovel?'DBONLINE • NOVELAS':'DBONLINE • SÉRIES';
+ $('#series-detail-eyebrow').textContent=isNovel?'ENCONTREAQUIX • NOVELAS':'ENCONTREAQUIX • SÉRIES';
  $('#series-detail-description').textContent=isNovel?'Escolha uma temporada e selecione o capítulo para assistir.':'Escolha uma temporada e selecione o episódio para assistir.';
  $('#series-detail-title').textContent=item.name;
  $('#series-detail-meta').textContent=item.episodes+' episódios · '+(item.seasonCount||item.seasonNumbers?.length||0)+' temporadas · '+(isNovel?'Novela':(item.group||'Série'));
@@ -563,13 +563,13 @@ function playCurrent(){
  if(state.activeProgressKey&&state.activeProgressKey!==nextKey)saveProgress(true);
  if(state.activeProgressKey!==nextKey)state.resumeAt=0;
  state.activeProgressKey=nextKey;state.lastProgressWrite=0;state.activeUrl=ep.url;
- $('#player-title').textContent=(state.selected?.name||'DBONLINE')+(ep.episode?' · '+(ep.display||('Episódio '+ep.episode)):'');
+ $('#player-title').textContent=(state.selected?.name||'ENCONTREAQUIX')+(ep.episode?' · '+(ep.display||('Episódio '+ep.episode)):'');
  const external=$('#external-play');external.href=ep.url;external.hidden=false;
  updateEpisodeNavigation(ep);playerStatus('');
  video.pause();video.removeAttribute('src');video.load();video.src=proxiedMediaUrl(ep.url);
- if(!state.seriesDetailOpen){const route=history.state?.dbonline;if(route?.view==='detail-modal')rememberRoute(route.returnRoute||{view:'catalog',tab:state.tab},true);$('#detail-modal').classList.remove('open');$('#detail-modal').setAttribute('aria-hidden','true')}
+ if(!state.seriesDetailOpen){const route=history.state?.encontreaquix;if(route?.view==='detail-modal')rememberRoute(route.returnRoute||{view:'catalog',tab:state.tab},true);$('#detail-modal').classList.remove('open');$('#detail-modal').setAttribute('aria-hidden','true')}
  playerReturnFocus=state.seriesDetailOpen?document.activeElement:detailFocusReturn;
- playerHistoryRoute=history.state?.dbonline||{view:'catalog',tab:state.tab,search:clean($('#search').value)};
+ playerHistoryRoute=history.state?.encontreaquix||{view:'catalog',tab:state.tab,search:clean($('#search').value)};
  $('#player-modal').classList.add('open');$('#player-modal').setAttribute('aria-hidden','false');
  $('#player-modal').querySelector('[data-player-close]')?.focus({preventScroll:true});
  const attempt=video.play();
@@ -634,13 +634,13 @@ video.addEventListener('error',()=>{clearPlayerStallTimer();playerStatus(mediaEr
 
 window.addEventListener('popstate',async()=>{
  if($('#player-modal').classList.contains('open')){
-  const route=playerHistoryRoute||history.state?.dbonline||{view:'catalog',tab:state.tab};
+  const route=playerHistoryRoute||history.state?.encontreaquix||{view:'catalog',tab:state.tab};
   closePlayer();
   try{history.pushState({...history.state,encontreaquix:route},'',location.href)}catch{}
   return;
  }
  state.restoringRoute=true;
- const route=history.state?.dbonline||{view:'catalog',tab:'filmes'};
+ const route=history.state?.encontreaquix||{view:'catalog',tab:'filmes'};
  try{
   if(route.view==='series-detail'){
    const tab=CONFIG[route.tab]?route.tab:'series';
