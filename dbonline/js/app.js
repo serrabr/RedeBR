@@ -56,7 +56,8 @@ async function loadCatalog(key){
   const res=await fetch(base+part.arquivo,{cache:'default'});
   if(!res.ok)throw new Error('Falha ao abrir '+part.arquivo+' (HTTP '+res.status+').');
   const raw=await res.text();
-  const entries=await parseM3U(raw,CONFIG[key].kind);
+  let entries=await parseM3U(raw,CONFIG[key].kind);
+  if(key==='filmes')entries=entries.filter(item=>!/(^|[^a-z0-9])4k([^a-z0-9]|$)/i.test(clean(item.group)));
   all.push(...entries);
  };
  // Mostra os primeiros títulos assim que a primeira parte fica pronta.
@@ -72,7 +73,8 @@ async function loadCatalog(key){
    return {part,raw:await res.text()};
   }));
   for(const item of downloaded){
-   const entries=await parseM3U(item.raw,CONFIG[key].kind);
+   let entries=await parseM3U(item.raw,CONFIG[key].kind);
+   if(key==='filmes')entries=entries.filter(entry=>!/(^|[^a-z0-9])4k([^a-z0-9]|$)/i.test(clean(entry.group)));
    all.push(...entries);
   }
   publish();
@@ -88,13 +90,36 @@ function groupEpisodes(entries){
   if(!show.seasons.has(ep.season))show.seasons.set(ep.season,[]);
   show.seasons.get(ep.season).push(ep);
  }
- return [...map.values()].map(show=>({...show,seasons:[...show.seasons.entries()].sort((a,b)=>a[0]-b[0]).map(([season,episodes])=>({season,episodes:episodes.sort((a,b)=>a.episode-b.episode)}))})).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
-}
-function setLoading(show){loading.hidden=!show;error.hidden=true;}
-function categoriesFor(key){
+ return [...map.values()].map(show=>({...show,seasons:[...show.seasons.entries()].sort((a,b)=>a[0]-b[function categoriesFor(key){
  const groups=new Set(state.items[key].map(x=>clean(x.group)||'Sem categoria'));
- if(key==='series'){
-  const order=[
+ const orderByTab={
+  filmes:[
+   'Cinema',
+   'Filmes | Lançamentos',
+   'Filmes | Ação',
+   'Filmes | Comédia',
+   'Filmes | Terror',
+   'Filmes | Animação',
+   'Filmes | Suspense',
+   'Filmes | Ficção',
+   'Filmes | Aventura',
+   'Filmes | Drama',
+   'Filmes | Romance',
+   'Filmes | Infantis',
+   'Filmes | Família',
+   'Filmes | Fantasia',
+   'Filmes | Crime',
+   'Filmes | Nacionais',
+   'Filmes | Oscar 2025',
+   'Filmes | Oscar 2024',
+   'Filmes | Guerra',
+   'Filmes | Religiosos',
+   'Filmes | Legendados',
+   'Filmes | Doramas Curtos',
+   'Filmes | Faroeste',
+   'Filmes | Natalino'
+  ],
+  series:[
    'Séries | Netflix',
    'Séries | Apple TV+',
    'Séries | Max',
@@ -120,10 +145,17 @@ function categoriesFor(key){
    'Séries | Portuguesas',
    'Séries | Indianas',
    'Séries | Outras Produtoras'
-  ];
-  const rank=new Map(order.map((name,index)=>[name,index]));
-  return [...groups].sort((a,b)=>{
-   const ai=rank.has(a)?rank.get(a):order.length;
+  ]
+ };
+ const order=orderByTab[key];
+ if(!order)return [...groups].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+ const rank=new Map(order.map((name,index)=>[name,index]));
+ return [...groups].sort((a,b)=>{
+  const ai=rank.has(a)?rank.get(a):order.length;
+  const bi=rank.has(b)?rank.get(b):order.length;
+  return ai-bi||(a==='Sem categoria'?1:b==='Sem categoria'?-1:a.localeCompare(b,'pt-BR'));
+ });
+};
    const bi=rank.has(b)?rank.get(b):order.length;
    return ai-bi||(a==='Sem categoria'?1:b==='Sem categoria'?-1:a.localeCompare(b,'pt-BR'));
   });
