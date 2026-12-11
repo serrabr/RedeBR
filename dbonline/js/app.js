@@ -7,8 +7,9 @@ const CONFIG={
  novelas:{folder:'SERIES',index:'seriesNovela_index.json',label:'Novelas',kind:'series'}
 };
 const PAGE_SIZE=30;
-const state={tab:'filmes',loaded:{},loading:{},items:{filmes:[],series:[],novelas:[]},filtered:[],page:1,selectedCategory:null,selected:null,selectedEpisode:null,activeUrl:null,resumeAt:0,activeProgressKey:null,lastProgressWrite:0,seriesDetailOpen:false,detailScrollY:0,detailLoadToken:0};
+const state={tab:'filmes',loaded:{},loading:{},items:{filmes:[],series:[],novelas:[]},filtered:[],page:1,selectedCategory:null,selected:null,selectedEpisode:null,activeUrl:null,resumeAt:0,activeProgressKey:null,lastProgressWrite:0,seriesDetailOpen:false,detailScrollY:0,detailLoadToken:0,restoringRoute:false};
 const $=s=>document.querySelector(s);
+function rememberRoute(route,replace=false){if(state.restoringRoute)return;try{const data={...(history.state||{}),dbonline:route};history[replace?'replaceState':'pushState'](data,'',location.href)}catch{}}
 const shelf=$('#shelf'),loading=$('#loading'),error=$('#error'),empty=$('#empty');
 function setLoading(show){loading.hidden=!show;error.hidden=true;}
 const format=n=>Number(n||0).toLocaleString('pt-BR');
@@ -260,6 +261,7 @@ function sortItems(items){
 }
 function renderShelves(){
  renderContinue();
+ rememberRoute({view:'catalog',tab:state.tab,search:clean($('#search').value)},true);
  const rows=$('#category-rows');rows.innerHTML='';
  const term=clean($('#search').value).toLocaleLowerCase('pt-BR');
  let groups=[];
@@ -291,12 +293,15 @@ function renderShelves(){
 }
 function openCategory(name){
  state.selectedCategory=name;state.page=1;
+ rememberRoute({view:'category',tab:state.tab,category:name,page:1,search:clean($('#search').value)});
  $('#shelves-view').hidden=true;$('#category-view').hidden=false;
  $('#category').value=(name==='__all__'||name==='__search__')?'':name;
  render();
 }
 function showShelves(){
+ if(history.state?.dbonline?.view==='category'){history.back();return}
  state.selectedCategory=null;state.page=1;
+ rememberRoute({view:'catalog',tab:state.tab,search:clean($('#search').value)},true);
  $('#category').value='';
  $('#category-view').hidden=true;$('#shelves-view').hidden=false;
  renderShelves();
@@ -313,8 +318,10 @@ function applyFilters(){
  state.filtered=list;state.page=1;render();
 }
 function render(){
+ renderContinue();
  const query=clean($('#search').value).toLocaleLowerCase('pt-BR');
  const category=state.selectedCategory;
+ rememberRoute({view:'category',tab:state.tab,category,page:state.page,search:clean($('#search').value)},true);
  let items=state.items[state.tab].filter(x=>{
   const categoryMatch=category===null||category==='__all__'||category==='__search__'||(clean(x.group)||'Sem categoria')===category;
   const queryMatch=!query||x.name.toLocaleLowerCase('pt-BR').includes(query)||clean(x.group).toLocaleLowerCase('pt-BR').includes(query);
@@ -407,7 +414,8 @@ function openNovelDetails(item){
   $('#detail-description').textContent=error.message;
  });
 }
-async function openSeriesDetails(item){
+async function openSeriesDetails(item,fromHistory=false){
+ if(!fromHistory)rememberRoute({view:'series-detail',tab:state.tab,name:item.name},false);
  const token=++state.detailLoadToken;
  state.selected=item;state.selectedEpisode=null;state.seriesDetailOpen=true;state.detailScrollY=window.scrollY;
  $('#catalog').hidden=true;$('#series-detail-view').hidden=false;
@@ -450,8 +458,9 @@ function renderSeriesEpisodes(show,season){
  });
  state.selectedEpisode=data?.episodes?.[0]||null;list.firstElementChild?.classList.add('active');
 }
-function closeSeriesDetails(){
+function closeSeriesDetails(fromHistory=false){
  if(!state.seriesDetailOpen)return;
+ if(!fromHistory&&history.state?.dbonline?.view==='series-detail'){history.back();return}
  state.detailLoadToken++;
  $('#series-detail-view').hidden=true;$('#catalog').hidden=false;state.seriesDetailOpen=false;
  window.scrollTo({top:state.detailScrollY||0,behavior:'auto'});
@@ -525,10 +534,11 @@ function playCurrent(){
 }
 function closeDetails(){ $('#detail-modal').classList.remove('open');$('#detail-modal').setAttribute('aria-hidden','true') }
 function closePlayer(){const v=$('#video');saveProgress(true);v.pause();v.removeAttribute('src');v.load();state.activeProgressKey=null;state.resumeAt=0;renderContinue();$('#player-modal').classList.remove('open');$('#player-modal').setAttribute('aria-hidden','true')}
-async function switchTab(key){
+async function switchTab(key,fromHistory=false){
  if(!CONFIG[key])return;
+ if(!fromHistory)rememberRoute({view:'catalog',tab:key,search:''},true);
  state.tab=key;state.selectedCategory=null;
- document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===key));
+ document.querySelectorAll('.tab').forEach(t=>{const active=t.dataset.tab===key;t.classList.toggle('active',active);t.setAttribute('aria-pressed',String(active))});
  updateFilterVisibility(key);
  $('#search').value='';$('#category').value='';
  setLoading(true);shelf.innerHTML='';$('#category-rows').innerHTML='';$('#category').value='';
@@ -562,6 +572,32 @@ video.addEventListener('playing',()=>playerStatus(''));
 video.addEventListener('stalled',()=>playerStatus('A transferência foi interrompida. Se continuar, abra externamente.','error'));
 video.addEventListener('error',()=>playerStatus(mediaErrorMessage(video),'error'));
 
+window.addEventListener('popstate',async()=>{
+ state.restoringRoute=true;
+ const route=history.state?.dbonline||{view:'catalog',tab:'filmes'};
+ try{
+  if(route.view==='series-detail'){
+   const tab=CONFIG[route.tab]?route.tab:'series';
+   await switchTab(tab,true);
+   const item=state.items[tab].find(entry=>entry.name===route.name);
+   if(item)await openSeriesDetails(item,true);
+   else closeSeriesDetails(true);
+  }else{
+   closeSeriesDetails(true);closeDetails();
+   const tab=CONFIG[route.tab]?route.tab:'filmes';
+   await switchTab(tab,true);
+   $('#search').value=route.search||'';
+   state.page=route.page||1;
+   if(route.view==='category'){
+    state.selectedCategory=route.category??null;
+    render();
+   }else{
+    state.selectedCategory=null;
+    if(tab==='novelas')applyFilters();else renderShelves();
+   }
+  }
+ }finally{state.restoringRoute=false}
+});
 $('#external-play').addEventListener('click',()=>{if(state.activeUrl)$('#external-play').href=state.activeUrl});
 $('#detail-modal').addEventListener('keydown',e=>{if(e.key==='Escape')closeDetails()});$('#player-modal').addEventListener('keydown',e=>{if(e.key==='Escape')closePlayer()});
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!/input|textarea/i.test(document.activeElement.tagName)){e.preventDefault();$('#search').focus()}});
@@ -569,5 +605,5 @@ async function init(){
  try{await switchTab('filmes')}
  catch(e){loading.hidden=true;error.hidden=false;$('#error-message').textContent=e.message}
 }
-init();
+init().then(()=>rememberRoute({view:'catalog',tab:state.tab,search:''},true));
 })();
