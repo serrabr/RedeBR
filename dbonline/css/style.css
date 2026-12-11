@@ -73,24 +73,10 @@
 @media(max-width:720px){.category-rows{gap:26px;padding-top:4px}.category-row{padding-bottom:20px}.category-row-heading h3{font-size:17px}.view-category{font-size:9px;padding:7px 9px}.category-preview-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 11px}.category-page{padding:20px 0 38px}.category-page-heading h2{font-size:24px}.category-page .pagination{gap:10px}}
 
 
-/* Chuva de logos DBONLINE */
-.logo-rain{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;contain:strict}
-.logo-rain img{position:absolute;top:-110px;left:var(--rain-x);width:var(--rain-size);height:var(--rain-size);object-fit:contain;opacity:var(--rain-opacity);filter:none;animation:logoRain var(--rain-duration) linear var(--rain-delay) infinite}
-@keyframes logoRain{0%{transform:translate3d(0,-12vh,0) rotate(var(--rain-rotate))}100%{transform:translate3d(var(--rain-drift),115vh,0) rotate(calc(var(--rain-rotate) + 95deg))}}
-.topbar,main,footer{position:relative;z-index:1}
-.modal,.player-modal{z-index:20}
-@media(max-width:720px){
- .logo-rain img{filter:saturate(.72);opacity:calc(var(--rain-opacity) * .72)}
-}
-@media(prefers-reduced-motion:reduce){
- .logo-rain img{animation:none;top:var(--rain-y);opacity:.09}
-}
-
 /* Wallpapers cinematográficos: mesma rotação da página inicial REDEBR */
 .wallpaper-stage{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:#080b12}
 .wallpaper-layer{position:absolute;inset:-2%;background-position:center;background-size:cover;background-repeat:no-repeat;opacity:0;transform:none;filter:saturate(.78) contrast(1.04);transition:opacity 1.8s ease}
 .wallpaper-layer.is-active{opacity:.38}
 .wallpaper-stage::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,8,15,.72) 0%,rgba(5,8,15,.54) 38%,rgba(5,8,15,.78) 100%),linear-gradient(90deg,rgba(5,8,15,.42),transparent 48%,rgba(5,8,15,.36))}
-.logo-rain{z-index:1}
 .topbar,main,footer{z-index:2}
 @media(prefers-reduced-motion:reduce){.wallpaper-layer{transition:none;transform:none}}
