@@ -371,11 +371,12 @@ function trapDialogFocus(event,dialog){
  if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}
  else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
 }
-function openDetails(item){
+function openDetails(item,fromHistory=false){
  if(item.kind==='series'){
-  if(item.catalogType==='series'||state.tab==='series'){openSeriesDetails(item);return}
-  openNovelDetails(item);return;
+  if(item.catalogType==='series'||(!item.catalogType&&state.tab==='series')){openSeriesDetails(item,fromHistory);return}
+  openNovelDetails(item,fromHistory);return;
  }
+ if(!fromHistory)rememberRoute({view:'detail-modal',tab:state.tab,name:item.name},false);
  state.selected=item;state.selectedEpisode=item;$('#detail-title').textContent=item.name;$('#detail-type').textContent='FILME';
  $('#detail-image').src=item.logo||'';$('#detail-image').style.visibility=item.logo?'visible':'hidden';
  $('#detail-meta').textContent=item.group||'';$('#detail-description').textContent='Selecione reproduzir para iniciar o filme.';
@@ -418,7 +419,8 @@ async function ensureEpisodes(item){
  item._episodesPromise=task;
  try{return await task}finally{delete item._episodesPromise}
 }
-function openNovelDetails(item){
+function openNovelDetails(item,fromHistory=false){
+ if(!fromHistory)rememberRoute({view:'detail-modal',tab:state.tab,name:item.name},false);
  const token=++state.detailLoadToken;
  state.selected=item;state.selectedEpisode=null;
  $('#detail-title').textContent=item.name;$('#detail-type').textContent='NOVELA';
@@ -561,7 +563,10 @@ function playCurrent(){
   playerStatus(reason,'error');
  });
 }
-function closeDetails(){const dialog=$('#detail-modal');dialog.classList.remove('open');dialog.setAttribute('aria-hidden','true');restoreFocus(detailFocusReturn);detailFocusReturn=null}
+function closeDetails(fromHistory=false){
+ if(!fromHistory&&history.state?.dbonline?.view==='detail-modal'){history.back();return}
+ const dialog=$('#detail-modal');dialog.classList.remove('open');dialog.setAttribute('aria-hidden','true');restoreFocus(detailFocusReturn);detailFocusReturn=null
+}
 function closePlayer(){const v=$('#video');saveProgress(true);v.pause();v.removeAttribute('src');v.load();state.activeProgressKey=null;state.resumeAt=0;renderContinue();$('#player-modal').classList.remove('open');$('#player-modal').setAttribute('aria-hidden','true');restoreFocus(playerReturnFocus);playerReturnFocus=null}
 async function switchTab(key,fromHistory=false){
  if(!CONFIG[key])return;
@@ -611,8 +616,15 @@ window.addEventListener('popstate',async()=>{
    const item=state.items[tab].find(entry=>entry.name===route.name);
    if(item)await openSeriesDetails(item,true);
    else closeSeriesDetails(true);
+  }else if(route.view==='detail-modal'){
+   closeSeriesDetails(true);
+   const tab=CONFIG[route.tab]?route.tab:'filmes';
+   await switchTab(tab,true);
+   const item=state.items[tab].find(entry=>entry.name===route.name);
+   if(item)openDetails(item,true);
+   else closeDetails(true);
   }else{
-   closeSeriesDetails(true);closeDetails();
+   closeSeriesDetails(true);closeDetails(true);
    const tab=CONFIG[route.tab]?route.tab:'filmes';
    await switchTab(tab,true);
    $('#search').value=route.search||'';
