@@ -376,7 +376,7 @@ function openDetails(item,fromHistory=false){
   if(item.catalogType==='series'||(!item.catalogType&&state.tab==='series')){openSeriesDetails(item,fromHistory);return}
   openNovelDetails(item,fromHistory);return;
  }
- if(!fromHistory)rememberRoute({view:'detail-modal',tab:state.tab,name:item.name},false);
+ if(!fromHistory)const returnRoute=history.state?.dbonline||{view:'catalog',tab:state.tab,search:clean($('#search').value)};rememberRoute({view:'detail-modal',tab:state.tab,name:item.name,returnRoute},false);
  state.selected=item;state.selectedEpisode=item;$('#detail-title').textContent=item.name;$('#detail-type').textContent='FILME';
  $('#detail-image').src=item.logo||'';$('#detail-image').style.visibility=item.logo?'visible':'hidden';
  $('#detail-meta').textContent=item.group||'';$('#detail-description').textContent='Selecione reproduzir para iniciar o filme.';
@@ -420,7 +420,7 @@ async function ensureEpisodes(item){
  try{return await task}finally{delete item._episodesPromise}
 }
 function openNovelDetails(item,fromHistory=false){
- if(!fromHistory)rememberRoute({view:'detail-modal',tab:state.tab,name:item.name},false);
+ if(!fromHistory)const returnRoute=history.state?.dbonline||{view:'catalog',tab:state.tab,search:clean($('#search').value)};rememberRoute({view:'detail-modal',tab:state.tab,name:item.name,returnRoute},false);
  const token=++state.detailLoadToken;
  state.selected=item;state.selectedEpisode=null;
  $('#detail-title').textContent=item.name;$('#detail-type').textContent='NOVELA';
@@ -552,7 +552,7 @@ function playCurrent(){
  const external=$('#external-play');external.href=ep.url;external.hidden=false;
  updateEpisodeNavigation(ep);playerStatus('');
  video.pause();video.removeAttribute('src');video.load();video.src=proxiedMediaUrl(ep.url);
- if(!state.seriesDetailOpen){$('#detail-modal').classList.remove('open');$('#detail-modal').setAttribute('aria-hidden','true')}
+ if(!state.seriesDetailOpen){const route=history.state?.dbonline;if(route?.view==='detail-modal')rememberRoute(route.returnRoute||{view:'catalog',tab:state.tab},true);$('#detail-modal').classList.remove('open');$('#detail-modal').setAttribute('aria-hidden','true')}
  playerReturnFocus=state.seriesDetailOpen?document.activeElement:detailFocusReturn;
  $('#player-modal').classList.add('open');$('#player-modal').setAttribute('aria-hidden','false');
  $('#player-modal').querySelector('[data-player-close]')?.focus({preventScroll:true});
