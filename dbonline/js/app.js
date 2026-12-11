@@ -7,7 +7,7 @@ const CONFIG={
  novelas:{folder:'SERIES',index:'seriesNovela_index.json',label:'Novelas',kind:'series'}
 };
 const PAGE_SIZE=30;
-const state={tab:'filmes',loaded:{},items:{filmes:[],series:[],novelas:[]},filtered:[],page:1,selectedCategory:null,selected:null,selectedEpisode:null,activeUrl:null};
+const state={tab:'filmes',loaded:{},items:{filmes:[],series:[],novelas:[]},filtered:[],page:1,selectedCategory:null,selected:null,selectedEpisode:null,activeUrl:null,resumeAt:0,activeProgressKey:null,lastProgressWrite:0};
 const $=s=>document.querySelector(s);
 const shelf=$('#shelf'),loading=$('#loading'),error=$('#error'),empty=$('#empty');
 function setLoading(show){loading.hidden=!show;error.hidden=true;}
@@ -191,11 +191,65 @@ function createCard(item){
  card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openDetails(item)}});
  return card;
 }
+const CONTINUE_STORAGE_KEY='dbonline_continue_v1';
+function readContinue(){
+ try{const value=JSON.parse(localStorage.getItem(CONTINUE_STORAGE_KEY)||'[]');return Array.isArray(value)?value:[]}catch{return []}
+}
+function writeContinue(entries){
+ try{localStorage.setItem(CONTINUE_STORAGE_KEY,JSON.stringify(entries.slice(0,30)))}catch{}
+}
+function progressKey(item,ep){
+ return [item.kind,clean(item.name).toLocaleLowerCase('pt-BR'),ep?.season||0,ep?.episode||0].join('::');
+}
+function saveProgress(force=false){
+ const video=$('#video'),item=state.selected,ep=state.selectedEpisode;
+ if(!item||!ep?.url||!state.activeProgressKey||!Number.isFinite(video.duration)||video.duration<=0||video.currentTime<2)return;
+ const now=Date.now();if(!force&&now-state.lastProgressWrite<5000)return;
+ state.lastProgressWrite=now;
+ const remaining=video.duration-video.currentTime;
+ if(video.ended||remaining<=60||video.currentTime/video.duration>=.96){removeProgress(state.activeProgressKey,false);return}
+ const entry={key:state.activeProgressKey,name:item.name,kind:item.kind,group:item.group||'',logo:item.logo||'',url:ep.url,display:ep.display||item.name,season:ep.season||0,episode:ep.episode||0,currentTime:video.currentTime,duration:video.duration,updatedAt:now};
+ const entries=readContinue().filter(x=>x.key!==entry.key);entries.unshift(entry);writeContinue(entries);
+}
+function removeProgress(key,refresh=true){
+ writeContinue(readContinue().filter(x=>x.key!==key));
+ if(refresh&&state.tab!=='novelas'&&state.selectedCategory===null)renderShelves();
+}
+function renderContinue(){
+ const section=$('#continue-section'),grid=$('#continue-grid');if(!section||!grid)return;
+ const entries=readContinue().filter(x=>x&&x.url&&x.name&&x.duration>0&&x.currentTime>0);
+ grid.innerHTML='';
+ if(!entries.length){section.hidden=true;return}
+ section.hidden=false;
+ entries.slice(0,8).forEach(entry=>{
+  const card=document.createElement('article');card.className='continue-card';card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-label','Continuar '+entry.name);
+  const poster=document.createElement('div');poster.className='continue-poster';
+  if(entry.logo){const img=document.createElement('img');img.src=entry.logo;img.alt='';img.loading='lazy';img.decoding='async';poster.append(img)}
+  else{const fallback=document.createElement('div');fallback.className='poster-fallback';fallback.textContent=entry.name;poster.append(fallback)}
+  const play=document.createElement('span');play.className='continue-play';play.textContent='▶';poster.append(play);
+  const remove=document.createElement('button');remove.type='button';remove.className='continue-remove';remove.textContent='×';remove.title='Remover de Continuar assistindo';remove.setAttribute('aria-label','Remover '+entry.name+' de Continuar assistindo');
+  remove.addEventListener('click',event=>{event.stopPropagation();removeProgress(entry.key)});
+  const info=document.createElement('div');info.className='continue-info';
+  const title=document.createElement('div');title.className='continue-title';title.textContent=entry.name;
+  const detail=document.createElement('div');detail.className='continue-detail';detail.textContent=entry.kind==='movie'?'Filme':('T'+String(entry.season||1).padStart(2,'0')+' · '+(entry.display||('Episódio '+entry.episode)));
+  const track=document.createElement('div');track.className='continue-progress';const fill=document.createElement('i');fill.style.width=Math.max(2,Math.min(100,entry.currentTime/entry.duration*100))+'%';track.append(fill);
+  const time=document.createElement('div');time.className='continue-time';const left=Math.max(0,Math.ceil((entry.duration-entry.currentTime)/60));time.textContent=left+' min restantes';
+  info.append(title,detail,track,time);card.append(poster,remove,info);
+  const resume=()=>{
+   const ep={name:entry.name,display:entry.display,logo:entry.logo,group:entry.group,url:entry.url,season:entry.season,episode:entry.episode,kind:entry.kind};
+   const item=entry.kind==='movie'?{name:entry.name,display:entry.display,logo:entry.logo,group:entry.group,kind:'movie',url:entry.url}:{name:entry.name,logo:entry.logo,group:entry.group,kind:'series',episodes:1,seasons:[{season:entry.season||1,episodes:[ep]}]};
+   state.selected=item;state.selectedEpisode=ep;state.resumeAt=entry.currentTime;state.activeProgressKey=entry.key;playCurrent();
+  };
+  card.addEventListener('click',resume);card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();resume()}});
+  grid.append(card);
+ });
+}
 function sortItems(items){
  const sort=$('#sort').value;
  return [...items].sort((a,b)=>sort==='za'?b.name.localeCompare(a.name,'pt-BR'):a.name.localeCompare(b.name,'pt-BR'));
 }
 function renderShelves(){
+ renderContinue();
  const rows=$('#category-rows');rows.innerHTML='';
  const term=clean($('#search').value).toLocaleLowerCase('pt-BR');
  let groups=[];
@@ -314,6 +368,8 @@ function proxiedMediaUrl(original){
 function playCurrent(){
  const ep=state.selectedEpisode;if(!ep?.url)return;
  const video=$('#video');
+ if(!state.activeProgressKey)state.activeProgressKey=progressKey(state.selected,ep);
+ state.lastProgressWrite=0;
  state.activeUrl=ep.url;
  $('#player-title').textContent=(state.selected?.name||'DBONLINE')+(ep.episode?' · '+ep.display:'');
  const external=$('#external-play');
@@ -333,7 +389,7 @@ function playCurrent(){
  });
 }
 function closeDetails(){ $('#detail-modal').classList.remove('open');$('#detail-modal').setAttribute('aria-hidden','true') }
-function closePlayer(){const v=$('#video');v.pause();v.removeAttribute('src');v.load();$('#player-modal').classList.remove('open');$('#player-modal').setAttribute('aria-hidden','true')}
+function closePlayer(){const v=$('#video');saveProgress(true);v.pause();v.removeAttribute('src');v.load();state.activeProgressKey=null;state.resumeAt=0;renderContinue();$('#player-modal').classList.remove('open');$('#player-modal').setAttribute('aria-hidden','true')}
 async function switchTab(key){
  if(!CONFIG[key])return;
  state.tab=key;state.selectedCategory=null;
@@ -361,6 +417,10 @@ $('#next').addEventListener('click',()=>{state.page++;render();$('#catalog').scr
 $('#retry').addEventListener('click',()=>{state.loaded[state.tab]=false;switchTab(state.tab)});
 $('#play-button').addEventListener('click',playCurrent);document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeDetails));document.querySelectorAll('[data-player-close]').forEach(b=>b.addEventListener('click',closePlayer));
 const video=$('#video');
+video.addEventListener('loadedmetadata',()=>{if(state.resumeAt>0){try{video.currentTime=Math.min(state.resumeAt,Math.max(0,video.duration-2))}catch{}state.resumeAt=0}});
+video.addEventListener('timeupdate',()=>saveProgress(false));
+video.addEventListener('pause',()=>saveProgress(true));
+video.addEventListener('ended',()=>{if(state.activeProgressKey)removeProgress(state.activeProgressKey);state.activeProgressKey=null;state.resumeAt=0});
 video.addEventListener('playing',()=>playerStatus('Reprodução iniciada.','success'));
 video.addEventListener('loadedmetadata',()=>playerStatus('Vídeo carregado. Preparando reprodução…'));
 video.addEventListener('waiting',()=>playerStatus('Aguardando dados do servidor…'));
