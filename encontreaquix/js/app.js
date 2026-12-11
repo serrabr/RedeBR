@@ -576,10 +576,20 @@ function playCurrent(){
  $('#player-modal').querySelector('[data-player-close]')?.focus({preventScroll:true});
  const attempt=video.play();
  if(attempt&&typeof attempt.catch==='function')attempt.catch(err=>{
-  const reason=err?.name==='NotAllowedError'?'O navegador bloqueou o início automático. Use os controles do vídeo ou abra externamente.':
-   err?.name==='NotSupportedError'?'Este navegador não aceitou o formato ou endereço do vídeo. Tente abrir externamente.':
+  let reason=err?.name==='NotAllowedError'?'O navegador bloqueou o início automático. Use os controles do vídeo ou abra externamente.':
+   err?.name==='NotSupportedError'?'O navegador recusou o formato ou endereço. Verificando a resposta do servidor...':
    'Não foi possível iniciar a reprodução. Verifique a conexão ou abra o endereço original.';
   playerStatus(reason,'error');
+  if(err?.name==='NotSupportedError'){
+   try{
+    const diagnostic=await fetch(proxiedMediaUrl(ep.url),{method:'HEAD',cache:'no-store'});
+    const type=diagnostic.headers.get('X-Proxy-Upstream-Type')||diagnostic.headers.get('Content-Type')||'não informado';
+    const finalHost=diagnostic.headers.get('X-Proxy-Final-Host')||'não informado';
+    playerStatus('Diagnóstico do servidor: HTTP '+diagnostic.status+' · tipo '+type+' · destino '+finalHost+'. Envie esta mensagem para análise.','error');
+   }catch{
+    playerStatus('O navegador não conseguiu consultar o Worker para diagnóstico. Verifique se ele está publicado e se o acesso está liberado.','error');
+   }
+  }
  });
 }
 function closeDetails(fromHistory=false){
