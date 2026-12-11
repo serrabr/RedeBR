@@ -496,6 +496,8 @@
         card.prepend(spotlight);
         card.addEventListener("click", event => selectCard(card, event));
         card.addEventListener("keydown", event => {
+          // Links mantêm a ativação nativa por Enter; artigos simulam botões.
+          if (card.tagName === "A") return;
           if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
             selectCard(card);
