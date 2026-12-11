@@ -7,7 +7,7 @@ const CONFIG={
  novelas:{folder:'SERIES',index:'seriesNovela_index.json',label:'Novelas',kind:'series'}
 };
 const PAGE_SIZE=30;
-const state={tab:'filmes',loaded:{},items:{filmes:[],series:[],novelas:[]},filtered:[],page:1,selectedCategory:null,selected:null,selectedEpisode:null,activeUrl:null,resumeAt:0,activeProgressKey:null,lastProgressWrite:0,seriesDetailOpen:false,detailScrollY:0};
+const state={tab:'filmes',loaded:{},loading:{},items:{filmes:[],series:[],novelas:[]},filtered:[],page:1,selectedCategory:null,selected:null,selectedEpisode:null,activeUrl:null,resumeAt:0,activeProgressKey:null,lastProgressWrite:0,seriesDetailOpen:false,detailScrollY:0,detailLoadToken:0};
 const $=s=>document.querySelector(s);
 const shelf=$('#shelf'),loading=$('#loading'),error=$('#error'),empty=$('#empty');
 function setLoading(show){loading.hidden=!show;error.hidden=true;}
@@ -75,61 +75,71 @@ async function parseM3U(text,kind){
 }
 async function getIndex(key){
  const cfg=CONFIG[key],base=SOURCE+cfg.folder+'/';
- const response=await fetch(base+cfg.index,{cache:'no-cache'});if(!response.ok)throw new Error('Índice '+cfg.index+' não encontrado (HTTP '+response.status+').');
- const index=await response.json();if(!Array.isArray(index.partes)||!index.partes.length)throw new Error('O índice não contém a lista de partes.');
+ if(key==='series'||key==='novelas'){
+  const catalogFile=key==='series'?'series_catalog_index.json':'novelas_catalog_index.json';
+  const catalogResponse=await fetch(base+catalogFile+'?v=20261211-lazy-1',{cache:'no-cache'});
+  if(catalogResponse.ok){
+   const catalog=await catalogResponse.json();
+   if(catalog.version!==1||!Array.isArray(catalog.items))throw new Error('O índice leve de '+cfg.label+' está inválido.');
+   return {base,catalog};
+  }
+  if(catalogResponse.status!==404)throw new Error('Falha ao abrir '+catalogFile+' (HTTP '+catalogResponse.status+').');
+ }
+ const response=await fetch(base+cfg.index,{cache:'no-cache'});
+ if(!response.ok)throw new Error('Índice '+cfg.index+' não encontrado (HTTP '+response.status+').');
+ const index=await response.json();
+ if(!Array.isArray(index.partes)||!index.partes.length)throw new Error('O índice não contém a lista de partes.');
  return {base,index};
 }
 async function loadCatalog(key){
  if(state.loaded[key])return;
- const {base,index}=await getIndex(key);
- const all=[];
- const publish=()=>{
-  state.items[key]=key==='filmes'?all.slice():groupEpisodes(all);
-  if(state.tab===key){
-   loading.hidden=true;
-   refreshFilters();
-   applyFilters();
+ if(state.loading[key])return state.loading[key];
+ const task=(async()=>{
+  const {base,index,catalog}=await getIndex(key);
+  if(catalog){
+   state.items[key]=catalog.items.map(item=>({...item,kind:'series',catalogType:key,seasons:[],episodesLoaded:false}));
+   if(state.tab===key){loading.hidden=true;refreshFilters();applyFilters()}
+   return;
   }
- };
- const readPart=async part=>{
-  const res=await fetch(base+part.arquivo,{cache:'default'});
-  if(!res.ok)throw new Error('Falha ao abrir '+part.arquivo+' (HTTP '+res.status+').');
-  const raw=await res.text();
-  let entries=await parseM3U(raw,CONFIG[key].kind);
-  if(key==='filmes')entries=entries.filter(item=>!/(^|[^a-z0-9])4k([^a-z0-9]|$)/i.test(clean(item.group)));
-  all.push(...entries);
- };
- // Mostra os primeiros títulos assim que a primeira parte fica pronta.
- await readPart(index.partes[0]);
- publish();
- // As demais partes são baixadas em pequenos grupos para reduzir o tempo total
- // sem abrir dezenas de conexões simultâneas.
- for(let start=1;start<index.partes.length;start+=3){
-  const batch=index.partes.slice(start,start+3);
-  const downloaded=await Promise.all(batch.map(async part=>{
+  const movies=[],grouped=new Map();
+  const publish=()=>{
+   state.items[key]=key==='filmes'?movies.slice():materializeGroupedItems(grouped,key);
+   if(state.tab===key){loading.hidden=true;refreshFilters();applyFilters()}
+  };
+  const readPart=async part=>{
    const res=await fetch(base+part.arquivo,{cache:'default'});
    if(!res.ok)throw new Error('Falha ao abrir '+part.arquivo+' (HTTP '+res.status+').');
-   return {part,raw:await res.text()};
-  }));
-  for(const item of downloaded){
-   let entries=await parseM3U(item.raw,CONFIG[key].kind);
-   if(key==='filmes')entries=entries.filter(entry=>!/(^|[^a-z0-9])4k([^a-z0-9]|$)/i.test(clean(entry.group)));
-   all.push(...entries);
+   const entries=await parseM3U(await res.text(),CONFIG[key].kind);
+   if(key==='filmes')movies.push(...entries.filter(item=>!/(^|[^a-z0-9])4k([^a-z0-9]|$)/i.test(clean(item.group))));
+   else addGroupedEpisodes(grouped,entries,key);
+  };
+  await readPart(index.partes[0]);publish();
+  for(let start=1;start<index.partes.length;start+=3){
+   await Promise.all(index.partes.slice(start,start+3).map(readPart));
+   publish();
   }
-  publish();
- }
- state.loaded[key]=true;
+ })();
+ state.loading[key]=task;
+ try{await task;state.loaded[key]=true}
+ finally{if(state.loading[key]===task)delete state.loading[key]}
 }
-function groupEpisodes(entries){
- const map=new Map();
+function addGroupedEpisodes(map,entries,catalogType='series'){
  for(const ep of entries){
-  const key=clean(ep.name||ep.display).toLocaleLowerCase('pt-BR');
-  if(!map.has(key))map.set(key,{name:ep.name||ep.display,display:ep.name||ep.display,logo:ep.logo,group:ep.group,kind:'series',seasons:new Map(),episodes:0});
-  const show=map.get(key);show.episodes++;if(!show.logo&&ep.logo)show.logo=ep.logo;
+  const name=ep.name||ep.display,key=clean(name).toLocaleLowerCase('pt-BR');
+  if(!map.has(key))map.set(key,{name,display:name,logo:ep.logo,group:ep.group,kind:'series',catalogType,seasons:new Map(),episodes:0});
+  const show=map.get(key);show.episodes++;if(!show.logo&&ep.logo)show.logo=ep.logo;if(!show.group&&ep.group)show.group=ep.group;
   if(!show.seasons.has(ep.season))show.seasons.set(ep.season,[]);
   show.seasons.get(ep.season).push(ep);
  }
- return [...map.values()].map(show=>({...show,seasons:[...show.seasons.entries()].sort((a,b)=>a[0]-b[0]).map(([season,episodes])=>({season,episodes:episodes.sort((a,b)=>a.episode-b.episode)}))})).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+}
+function materializeGroupedItems(map,catalogType='series'){
+ return [...map.values()].map(show=>({
+  ...show,catalogType:show.catalogType||catalogType,seasonCount:show.seasons.size,
+  seasons:[...show.seasons.entries()].sort((a,b)=>a[0]-b[0]).map(([season,episodes])=>({season,episodes:episodes.sort((a,b)=>a.episode-b.episode)}))
+ })).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+}
+function groupEpisodes(entries,catalogType='series'){
+ const map=new Map();addGroupedEpisodes(map,entries,catalogType);return materializeGroupedItems(map,catalogType);
 }
 function categoriesFor(key){
  const groups=new Set(state.items[key].map(x=>clean(x.group)||'Sem categoria'));
@@ -178,7 +188,7 @@ function posterMarkup(item){
  }else{
   const fallback=document.createElement('div');fallback.className='poster-fallback';fallback.textContent=item.name||'DBONLINE';poster.append(fallback);
  }
- const badge=document.createElement('span');badge.className='poster-badge';badge.textContent=item.kind==='movie'?'FILME':'SÉRIE';poster.append(badge);
+ const badge=document.createElement('span');badge.className='poster-badge';badge.textContent=item.kind==='movie'?'FILME':item.catalogType==='novelas'?'NOVELA':'SÉRIE';poster.append(badge);
  const play=document.createElement('span');play.className='poster-play';play.setAttribute('aria-hidden','true');play.textContent='▶';poster.append(play);
  return poster;
 }
@@ -186,7 +196,7 @@ function createCard(item){
  const card=document.createElement('article');card.className='media-card';card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-label','Abrir '+item.name);
  card.append(posterMarkup(item));
  const title=document.createElement('div');title.className='media-title';title.textContent=item.name;card.append(title);
- const sub=document.createElement('div');sub.className='media-sub';sub.textContent=item.kind==='movie'?(item.group||'Filme'):(item.episodes+' episódios · '+item.seasons.length+' temporadas');card.append(sub);
+ const sub=document.createElement('div');sub.className='media-sub';sub.textContent=item.kind==='movie'?(item.group||'Filme'):(item.episodes+' episódios · '+(item.seasonCount||item.seasons?.length||0)+' temporadas');card.append(sub);
  card.addEventListener('click',()=>openDetails(item));
  card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openDetails(item)}});
  return card;
@@ -199,7 +209,7 @@ function writeContinue(entries){
  try{localStorage.setItem(CONTINUE_STORAGE_KEY,JSON.stringify(entries.slice(0,30)))}catch{}
 }
 function progressKey(item,ep){
- return [item.kind,clean(item.name).toLocaleLowerCase('pt-BR'),ep?.season||0,ep?.episode||0].join('::');
+ return [item.catalogType||item.kind,clean(item.name).toLocaleLowerCase('pt-BR'),ep?.season||0,ep?.episode||0].join('::');
 }
 function saveProgress(force=false){
  const video=$('#video'),item=state.selected,ep=state.selectedEpisode;
@@ -208,7 +218,7 @@ function saveProgress(force=false){
  state.lastProgressWrite=now;
  const remaining=video.duration-video.currentTime;
  if(video.ended||remaining<=60||video.currentTime/video.duration>=.96){removeProgress(state.activeProgressKey,false);return}
- const entry={key:state.activeProgressKey,name:item.name,kind:item.kind,group:item.group||'',logo:item.logo||'',url:ep.url,display:ep.display||item.name,season:ep.season||0,episode:ep.episode||0,currentTime:video.currentTime,duration:video.duration,updatedAt:now};
+ const entry={key:state.activeProgressKey,name:item.name,kind:item.kind,catalogType:item.catalogType||item.kind,group:item.group||'',logo:item.logo||'',url:ep.url,display:ep.display||item.name,season:ep.season||0,episode:ep.episode||0,currentTime:video.currentTime,duration:video.duration,updatedAt:now};
  const entries=readContinue().filter(x=>x.key!==entry.key);entries.unshift(entry);writeContinue(entries);
 }
 function removeProgress(key,refresh=true){
@@ -231,13 +241,13 @@ function renderContinue(){
   remove.addEventListener('click',event=>{event.stopPropagation();removeProgress(entry.key)});
   const info=document.createElement('div');info.className='continue-info';
   const title=document.createElement('div');title.className='continue-title';title.textContent=entry.name;
-  const detail=document.createElement('div');detail.className='continue-detail';detail.textContent=entry.kind==='movie'?'Filme':('T'+String(entry.season||1).padStart(2,'0')+' · '+(entry.display||('Episódio '+entry.episode)));
+  const detail=document.createElement('div');detail.className='continue-detail';detail.textContent=entry.kind==='movie'?'Filme':(entry.catalogType==='novelas'?'Novela':'Série')+' · T'+String(entry.season||1).padStart(2,'0')+' · '+(entry.display||('Episódio '+entry.episode));
   const track=document.createElement('div');track.className='continue-progress';const fill=document.createElement('i');fill.style.width=Math.max(2,Math.min(100,entry.currentTime/entry.duration*100))+'%';track.append(fill);
   const time=document.createElement('div');time.className='continue-time';const left=Math.max(0,Math.ceil((entry.duration-entry.currentTime)/60));time.textContent=left+' min restantes';
   info.append(title,detail,track,time);card.append(poster,remove,info);
   const resume=()=>{
    const ep={name:entry.name,display:entry.display,logo:entry.logo,group:entry.group,url:entry.url,season:entry.season,episode:entry.episode,kind:entry.kind};
-   const item=entry.kind==='movie'?{name:entry.name,display:entry.display,logo:entry.logo,group:entry.group,kind:'movie',url:entry.url}:{name:entry.name,logo:entry.logo,group:entry.group,kind:'series',episodes:1,seasons:[{season:entry.season||1,episodes:[ep]}]};
+   const item=entry.kind==='movie'?{name:entry.name,display:entry.display,logo:entry.logo,group:entry.group,kind:'movie',url:entry.url}:{name:entry.name,logo:entry.logo,group:entry.group,kind:'series',catalogType:entry.catalogType||'series',episodes:1,seasonCount:1,episodesLoaded:true,seasons:[{season:entry.season||1,episodes:[ep]}]};
    state.selected=item;state.selectedEpisode=ep;state.resumeAt=entry.currentTime;state.activeProgressKey=entry.key;playCurrent();
   };
   card.addEventListener('click',resume);card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();resume()}});
@@ -318,7 +328,7 @@ function render(){
  shelf.innerHTML='';items.slice(start,start+PAGE_SIZE).forEach(item=>shelf.append(createCard(item)));
  const title=category==='__search__'?'Resultados da busca':category==='__all__'?(state.tab==='filmes'?'Todos os filmes':'Todas as séries'):(category||'Todos os títulos');
  $('#category-title').textContent=title;
- $('#category-status').textContent=format(items.length)+(state.tab==='filmes'?' filmes':' séries')+' · '+PAGE_SIZE+' por página';
+ $('#category-status').textContent=format(items.length)+(state.tab==='filmes'?' filmes':state.tab==='novelas'?' novelas':' séries')+' · '+PAGE_SIZE+' por página';
  $('#category-count').textContent=format(items.length)+' títulos';
  $('#page-label').textContent='Página '+state.page+' de '+pages;
  $('#prev').disabled=state.page<=1;$('#next').disabled=state.page>=pages;
@@ -329,16 +339,8 @@ function render(){
 }
 function openDetails(item){
  if(item.kind==='series'){
-  if(state.tab==='series'){openSeriesDetails(item);return}
-  state.selected=item;state.selectedEpisode=null;$('#detail-title').textContent=item.name;$('#detail-type').textContent='NOVELA';
-  $('#detail-image').src=item.logo||'';$('#detail-image').style.visibility=item.logo?'visible':'hidden';
-  $('#detail-meta').textContent=item.episodes+' episódios · '+item.seasons.length+' temporadas';
-  $('#detail-description').textContent='Escolha a temporada e o episódio que deseja assistir.';
-  const picker=$('#season-picker');picker.hidden=false;$('#play-button').textContent='▶ Reproduzir episódio';
-  const select=$('#season-select');select.innerHTML='';
-  item.seasons.forEach(s=>{const option=document.createElement('option');option.value=s.season;option.textContent='Temporada '+String(s.season).padStart(2,'0');select.append(option)});
-  select.onchange=()=>renderEpisodes(item,Number(select.value));renderEpisodes(item,item.seasons[0]?.season);
-  $('#detail-modal').classList.add('open');$('#detail-modal').setAttribute('aria-hidden','false');return;
+  if(item.catalogType==='series'||state.tab==='series'){openSeriesDetails(item);return}
+  openNovelDetails(item);return;
  }
  state.selected=item;state.selectedEpisode=item;$('#detail-title').textContent=item.name;$('#detail-type').textContent='FILME';
  $('#detail-image').src=item.logo||'';$('#detail-image').style.visibility=item.logo?'visible':'hidden';
@@ -346,20 +348,90 @@ function openDetails(item){
  $('#season-picker').hidden=true;$('#play-button').textContent='▶ Reproduzir filme';$('#play-button').disabled=false;
  $('#detail-modal').classList.add('open');$('#detail-modal').setAttribute('aria-hidden','false');
 }
-function openSeriesDetails(item){
+function parseSelectedEpisodes(raw,item){
+ const lines=raw.replace(/^\uFEFF/,'').split(/\r?\n/),out=[],target=clean(item.name).toLocaleLowerCase('pt-BR');
+ for(let i=0;i<lines.length;i++){
+  const line=lines[i];if(!line.startsWith('#EXTINF:'))continue;
+  const comma=line.indexOf(','),display=clean(comma>=0?line.slice(comma+1):attr(line,'tvg-name'));
+  const tvgName=clean(attr(line,'tvg-name')||display),name=titleBase(tvgName);
+  let urlLine=i+1;while(urlLine<lines.length&&(!lines[urlLine].trim()||lines[urlLine].startsWith('#')))urlLine++;
+  if(urlLine>=lines.length)continue;
+  const url=lines[urlLine].trim();i=urlLine;
+  if(name.toLocaleLowerCase('pt-BR')!==target)continue;
+  const match=(display+' '+tvgName).match(/S(\d{1,3})E(\d{1,4})/i)||(display+' '+tvgName).match(/(\d{1,2})x(\d{1,3})/i);
+  out.push({name,display,logo:attr(line,'tvg-logo'),group:attr(line,'group-title'),url,season:match?Number(match[1]):1,episode:match?Number(match[2]):0,kind:'series'});
+ }
+ return out;
+}
+async function ensureEpisodes(item){
+ if(item.episodesLoaded===true||(Array.isArray(item.seasons)&&item.seasons.length&&Array.isArray(item.seasons[0].episodes))){item.episodesLoaded=true;return item}
+ if(item._episodesPromise)return item._episodesPromise;
+ if(!Array.isArray(item.parts)||!item.parts.length)throw new Error('Não foi possível localizar os arquivos desta série no catálogo.');
+ const key=item.catalogType||'series',base=SOURCE+CONFIG[key].folder+'/';
+ const task=(async()=>{
+  const seasons=new Map();
+  for(const file of item.parts){
+   const response=await fetch(base+file,{cache:'default'});
+   if(!response.ok)throw new Error('Falha ao abrir os episódios (HTTP '+response.status+').');
+   const episodes=parseSelectedEpisodes(await response.text(),item);
+   for(const ep of episodes){if(!seasons.has(ep.season))seasons.set(ep.season,[]);seasons.get(ep.season).push(ep)}
+  }
+  if(!seasons.size)throw new Error('Não encontrei os episódios desta série nos arquivos do catálogo.');
+  item.seasons=[...seasons.entries()].sort((a,b)=>a[0]-b[0]).map(([season,episodes])=>({season,episodes:episodes.sort((a,b)=>a.episode-b.episode)}));
+  item.seasonCount=item.seasons.length;item.episodesLoaded=true;
+  return item;
+ })();
+ item._episodesPromise=task;
+ try{return await task}finally{delete item._episodesPromise}
+}
+function openNovelDetails(item){
+ const token=++state.detailLoadToken;
+ state.selected=item;state.selectedEpisode=null;
+ $('#detail-title').textContent=item.name;$('#detail-type').textContent='NOVELA';
+ $('#detail-image').src=item.logo||'';$('#detail-image').style.visibility=item.logo?'visible':'hidden';
+ $('#detail-meta').textContent=item.episodes+' episódios · '+(item.seasonCount||item.seasonNumbers?.length||0)+' temporadas';
+ $('#detail-description').textContent='Carregando a lista de episódios da novela...';
+ const picker=$('#season-picker');picker.hidden=false;$('#play-button').textContent='▶ Reproduzir episódio';$('#play-button').disabled=true;
+ const select=$('#season-select');select.innerHTML='<option>Carregando temporadas...</option>';
+ $('#detail-modal').classList.add('open');$('#detail-modal').setAttribute('aria-hidden','false');
+ ensureEpisodes(item).then(()=>{
+  if(token!==state.detailLoadToken||state.selected!==item)return;
+  select.innerHTML='';
+  item.seasons.forEach(season=>{const option=document.createElement('option');option.value=season.season;option.textContent='Temporada '+String(season.season).padStart(2,'0');select.append(option)});
+  select.onchange=()=>renderEpisodes(item,Number(select.value));
+  $('#detail-description').textContent='Escolha a temporada e o episódio que deseja assistir.';
+  renderEpisodes(item,item.seasons[0]?.season);
+ }).catch(error=>{
+  if(token!==state.detailLoadToken||state.selected!==item)return;
+  select.innerHTML='<option>Não foi possível carregar</option>';
+  $('#detail-description').textContent=error.message;
+ });
+}
+async function openSeriesDetails(item){
+ const token=++state.detailLoadToken;
  state.selected=item;state.selectedEpisode=null;state.seriesDetailOpen=true;state.detailScrollY=window.scrollY;
  $('#catalog').hidden=true;$('#series-detail-view').hidden=false;
  const image=$('#series-detail-image');image.src=item.logo||'';image.style.display=item.logo?'block':'none';image.alt=item.name||'';
  $('#series-detail-title').textContent=item.name;
- $('#series-detail-meta').textContent=item.episodes+' episódios · '+item.seasons.length+' temporadas · '+(item.group||'Série');
- const seasons=$('#series-season-list');seasons.innerHTML='';
- item.seasons.forEach((season,index)=>{
-  const button=document.createElement('button');button.type='button';button.className='series-season-button';button.textContent='Temporada '+String(season.season).padStart(2,'0');
-  button.addEventListener('click',()=>renderSeriesEpisodes(item,season.season));seasons.append(button);
-  if(index===0)button.classList.add('active');
- });
- renderSeriesEpisodes(item,item.seasons[0]?.season);
- window.scrollTo({top:0,behavior:'instant'});
+ $('#series-detail-meta').textContent=item.episodes+' episódios · '+(item.seasonCount||item.seasonNumbers?.length||0)+' temporadas · '+(item.group||'Série');
+ const seasons=$('#series-season-list');seasons.innerHTML='<span class="series-loading">Carregando temporadas...</span>';
+ $('#series-episodes-heading').textContent='Preparando episódios';$('#series-episode-count').textContent='';
+ $('#series-episode-list').innerHTML='<p class="series-loading">Buscando apenas os arquivos necessários para esta série...</p>';
+ window.scrollTo({top:0,behavior:'auto'});
+ try{
+  await ensureEpisodes(item);
+  if(token!==state.detailLoadToken||!state.seriesDetailOpen||state.selected!==item)return;
+  seasons.innerHTML='';
+  item.seasons.forEach((season,index)=>{
+   const button=document.createElement('button');button.type='button';button.className='series-season-button';button.textContent='Temporada '+String(season.season).padStart(2,'0');
+   button.addEventListener('click',()=>renderSeriesEpisodes(item,season.season));seasons.append(button);
+   if(index===0)button.classList.add('active');
+  });
+  renderSeriesEpisodes(item,item.seasons[0]?.season);
+ }catch(error){
+  if(token!==state.detailLoadToken||!state.seriesDetailOpen||state.selected!==item)return;
+  seasons.innerHTML='';$('#series-episodes-heading').textContent='Falha ao carregar';$('#series-episode-list').textContent=error.message;
+ }
 }
 function renderSeriesEpisodes(show,season){
  const data=show.seasons.find(s=>s.season===season),list=$('#series-episode-list');list.innerHTML='';state.selectedEpisode=null;
@@ -380,8 +452,9 @@ function renderSeriesEpisodes(show,season){
 }
 function closeSeriesDetails(){
  if(!state.seriesDetailOpen)return;
+ state.detailLoadToken++;
  $('#series-detail-view').hidden=true;$('#catalog').hidden=false;state.seriesDetailOpen=false;
- window.scrollTo({top:state.detailScrollY||0,behavior:'instant'});
+ window.scrollTo({top:state.detailScrollY||0,behavior:'auto'});
 }
 function renderEpisodes(show,season){
  const data=show.seasons.find(s=>s.season===season);const list=$('#episode-list');list.innerHTML='';state.selectedEpisode=null;
