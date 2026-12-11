@@ -91,7 +91,45 @@ function groupEpisodes(entries){
  return [...map.values()].map(show=>({...show,seasons:[...show.seasons.entries()].sort((a,b)=>a[0]-b[0]).map(([season,episodes])=>({season,episodes:episodes.sort((a,b)=>a.episode-b.episode)}))})).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
 }
 function setLoading(show){loading.hidden=!show;error.hidden=true;}
-function categoriesFor(key){const groups=new Set(state.items[key].map(x=>clean(x.group)||'Sem categoria'));return [...groups].sort((a,b)=>a.localeCompare(b,'pt-BR'));}
+function categoriesFor(key){
+ const groups=new Set(state.items[key].map(x=>clean(x.group)||'Sem categoria'));
+ if(key==='series'){
+  const order=[
+   'Séries | Netflix',
+   'Séries | Apple TV+',
+   'Séries | Max',
+   'Séries | Amazon Prime Video',
+   'Séries | Disney+',
+   'Séries | Globoplay',
+   'Séries | Novelas',
+   'Séries | Brasil Paralelo',
+   'Séries | Doramas',
+   'Séries | Paramount+',
+   'Séries | Discovery+',
+   'Séries | AMC+',
+   'Séries | Star+',
+   'Séries | Crunchyroll',
+   'Séries | Lionsgate+',
+   'Séries | SBT',
+   'Séries | Pluto TV',
+   'Séries | Funimation',
+   'Séries | Claro Video',
+   'Séries | Turcas',
+   'Séries | Mexicanas',
+   'Séries | DirecTV',
+   'Séries | Portuguesas',
+   'Séries | Indianas',
+   'Séries | Outras Produtoras'
+  ];
+  const rank=new Map(order.map((name,index)=>[name,index]));
+  return [...groups].sort((a,b)=>{
+   const ai=rank.has(a)?rank.get(a):order.length;
+   const bi=rank.has(b)?rank.get(b):order.length;
+   return ai-bi||(a==='Sem categoria'?1:b==='Sem categoria'?-1:a.localeCompare(b,'pt-BR'));
+  });
+ }
+ return [...groups].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+}
 function updateFilterVisibility(key){
  const hide=key==='novelas';
  $('#category-filter').hidden=hide;
