@@ -544,6 +544,7 @@ function proxiedMediaUrl(original){
 function playCurrent(){
  const ep=state.selectedEpisode;if(!ep?.url)return;
  const video=$('#video'),nextKey=progressKey(state.selected,ep);
+ clearPlayerStallTimer();
  if(state.activeProgressKey&&state.activeProgressKey!==nextKey)saveProgress(true);
  if(state.activeProgressKey!==nextKey)state.resumeAt=0;
  state.activeProgressKey=nextKey;state.lastProgressWrite=0;state.activeUrl=ep.url;
@@ -568,7 +569,7 @@ function closeDetails(fromHistory=false){
  state.detailLoadToken++;
  const dialog=$('#detail-modal');dialog.classList.remove('open');dialog.setAttribute('aria-hidden','true');restoreFocus(detailFocusReturn);detailFocusReturn=null
 }
-function closePlayer(){const v=$('#video');saveProgress(true);v.pause();v.removeAttribute('src');v.load();state.activeProgressKey=null;state.resumeAt=0;renderContinue();$('#player-modal').classList.remove('open');$('#player-modal').setAttribute('aria-hidden','true');restoreFocus(playerReturnFocus);playerReturnFocus=null}
+function closePlayer(){const v=$('#video');saveProgress(true);v.pause();clearPlayerStallTimer();v.removeAttribute('src');v.load();state.activeProgressKey=null;state.resumeAt=0;playerStatus('');renderContinue();$('#player-modal').classList.remove('open');$('#player-modal').setAttribute('aria-hidden','true');restoreFocus(playerReturnFocus);playerReturnFocus=null}
 async function switchTab(key,fromHistory=false){
  if(!CONFIG[key])return;
  if(!fromHistory)rememberRoute({view:'catalog',tab:key,search:''},true);
@@ -597,15 +598,23 @@ $('#next').addEventListener('click',()=>{state.page++;render();$('#catalog').scr
 $('#retry').addEventListener('click',()=>{state.loaded[state.tab]=false;switchTab(state.tab)});
 $('#play-button').addEventListener('click',playCurrent);$('#episode-prev').addEventListener('click',()=>changeSeriesEpisode(-1));$('#episode-next').addEventListener('click',()=>changeSeriesEpisode(1));$('#series-back').addEventListener('click',closeSeriesDetails);document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeDetails));document.querySelectorAll('[data-player-close]').forEach(b=>b.addEventListener('click',closePlayer));
 const video=$('#video');
+let playerStallTimer=null;
+function clearPlayerStallTimer(){
+ if(playerStallTimer!==null){window.clearTimeout(playerStallTimer);playerStallTimer=null}
+}
 video.addEventListener('loadedmetadata',()=>{if(state.resumeAt>0){try{video.currentTime=Math.min(state.resumeAt,Math.max(0,video.duration-2))}catch{}state.resumeAt=0}});
 video.addEventListener('timeupdate',()=>saveProgress(false));
-video.addEventListener('ended',()=>{if(state.activeProgressKey)removeProgress(state.activeProgressKey);state.activeProgressKey=null;state.resumeAt=0});
+video.addEventListener('ended',()=>{clearPlayerStallTimer();if(state.activeProgressKey)removeProgress(state.activeProgressKey);state.activeProgressKey=null;state.resumeAt=0});
 window.addEventListener('pagehide',()=>saveProgress(true));
-video.addEventListener('playing',()=>playerStatus(''));
-
-
-video.addEventListener('stalled',()=>playerStatus('A transferência foi interrompida. Se continuar, abra externamente.','error'));
-video.addEventListener('error',()=>playerStatus(mediaErrorMessage(video),'error'));
+video.addEventListener('playing',()=>{clearPlayerStallTimer();playerStatus('')});
+video.addEventListener('canplay',()=>{clearPlayerStallTimer();playerStatus('')});
+video.addEventListener('stalled',()=>{
+ clearPlayerStallTimer();
+ playerStallTimer=window.setTimeout(()=>{
+  if(!video.paused&&video.readyState<HTMLMediaElement.HAVE_FUTURE_DATA)playerStatus('A transferência continua sem avançar. Verifique a conexão ou abra o endereço original.','error');
+ },9000);
+});
+video.addEventListener('error',()=>{clearPlayerStallTimer();playerStatus(mediaErrorMessage(video),'error')});
 
 window.addEventListener('popstate',async()=>{
  state.restoringRoute=true;
