@@ -7,9 +7,10 @@
 <meta name="description" content="DBONLINE — catálogo de filmes, séries e novelas.">
 <title>DBONLINE — Seu próximo play começa aqui</title>
 <link rel="icon" href="../assets/redebr-icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/style.css?v=20261211-mobile-zoom-fix">
+<link rel="stylesheet" href="css/style.css?v=20261211-site-audit-1">
 </head>
 <body>
+<a class="skip-link" href="#catalog">Pular para o catálogo</a>
 <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
 <div class="wallpaper-stage" id="wallpaper-stage" aria-hidden="true"><div class="wallpaper-layer is-active" id="wallpaper-a"></div><div class="wallpaper-layer" id="wallpaper-b"></div></div>
 <header class="topbar">
@@ -19,23 +20,24 @@
 <main>
 
   <section class="catalog" id="catalog">
-    <nav class="tabs" aria-label="Tipo de conteúdo">
+    <nav class="tabs" aria-label="Tipo de conteúdo" role="group">
       <button class="tab active" data-tab="filmes"><span class="tab-label">Filmes</span></button>
       <button class="tab" data-tab="series"><span class="tab-label">Séries</span></button>
       <button class="tab" data-tab="novelas"><span class="tab-label">Novelas</span></button>
     </nav>
     <div class="filters">
-      <label class="searchbox"><span>⌕</span><input id="search" type="search" placeholder="Buscar título..." autocomplete="off"><kbd>/</kbd></label>
+      <label class="searchbox"><span aria-hidden="true">⌕</span><input id="search" type="search" aria-label="Buscar filmes, séries ou novelas" placeholder="Buscar título..." autocomplete="off"><kbd>/</kbd></label>
       <label class="filter-select" id="category-filter"><span>GÊNERO / CATEGORIA</span><select id="category"><option value="">Todas as categorias</option></select></label>
       <label class="filter-select" id="sort-filter"><span>ORDEM</span><select id="sort"><option value="az">Nome: A–Z</option><option value="za">Nome: Z–A</option></select></label>
-      <div class="result-count" id="result-count">Preparando catálogo...</div>
+      <div class="result-count" id="result-count" role="status" aria-live="polite">Preparando catálogo...</div>
     </div>
     <div id="loading" class="loading-panel" aria-label="Carregando catálogo"><div class="loading-track" aria-hidden="true"><i></i></div></div>
     <div id="error" class="error-panel" hidden><strong>Não foi possível carregar esta lista.</strong><span id="error-message"></span><button id="retry">Tentar novamente</button></div>
-    <div id="shelves-view"><section id="continue-section" class="continue-section" hidden><div class="continue-heading"><div><span class="eyebrow">SEU HISTÓRICO</span><h2>Continuar assistindo</h2></div><span class="continue-note">Continue de onde parou</span></div><div id="continue-grid" class="continue-grid"></div></section><div id="category-rows" class="category-rows"></div></div>
+    <section id="continue-section" class="continue-section" hidden><div class="continue-heading"><div><span class="eyebrow">SEU HISTÓRICO</span><h2>Continuar assistindo</h2></div><span class="continue-note">Continue de onde parou</span></div><div id="continue-grid" class="continue-grid"></div></section>
+    <div id="shelves-view"><div id="category-rows" class="category-rows"></div></div>
     <div id="category-view" class="category-page" hidden>
       <button class="back-categories" id="category-back" type="button">← Voltar às categorias</button>
-      <div class="category-page-heading"><div><span class="eyebrow">CATÁLOGO POR CATEGORIA</span><h2 id="category-title">Categoria</h2><p id="category-status"></p></div><span id="category-count" class="category-count"></span></div>
+      <div class="category-page-heading"><div><span class="eyebrow">CATÁLOGO POR CATEGORIA</span><h2 id="category-title">Categoria</h2><p id="category-status" role="status" aria-live="polite"></p></div><span id="category-count" class="category-count"></span></div>
       <div id="shelf" class="shelf"></div>
       <div id="empty" class="empty-state" hidden><span>⌕</span><strong>Nenhum título encontrado</strong><p>Tente outro nome ou remova os filtros.</p></div>
       <div class="pagination" id="pagination"><button id="prev" disabled>← Anterior</button><span id="page-label">Página 1</span><button id="next" disabled>Próxima →</button></div>
@@ -52,6 +54,6 @@
 </main>
 <footer><a class="footer-brand" href="../">REDE<span>BR</span></a><span>DBONLINE · UM CATÁLOGO DA REDEBR</span><a href="#catalog">VOLTAR AO CATÁLOGO ↑</a></footer>
 <div class="modal" id="detail-modal" aria-hidden="true"><div class="modal-backdrop" data-close></div><section class="detail-panel" role="dialog" aria-modal="true" aria-labelledby="detail-title"><button class="modal-close" data-close aria-label="Fechar">×</button><div class="detail-poster"><img id="detail-image" alt=""></div><div class="detail-content"><div class="eyebrow"><span></span><span id="detail-type">DBONLINE</span></div><h2 id="detail-title"></h2><p id="detail-meta"></p><p id="detail-description">Selecione um episódio para iniciar a reprodução.</p><div id="season-picker" class="season-picker" hidden><label>TEMPORADA <select id="season-select"></select></label><div id="episode-list" class="episode-list"></div></div><button id="play-button" class="primary-action">▶ Reproduzir</button></div></section></div>
-<div class="player-modal" id="player-modal" aria-hidden="true"><div class="player-backdrop" data-player-close></div><section class="player-panel" role="dialog" aria-modal="true" aria-label="Player DBONLINE"><div class="player-head"><strong id="player-title">Reproduzindo</strong><div class="player-head-actions"><div id="episode-navigation" class="episode-navigation" hidden><button id="episode-prev" type="button" aria-label="Episódio anterior">‹ Anterior</button><span id="episode-position"></span><button id="episode-next" type="button" aria-label="Próximo episódio">Próximo ›</button></div><button data-player-close aria-label="Fechar player">×</button></div></div><video id="video" controls playsinline crossorigin="anonymous" preload="metadata"></video><div id="player-status" class="player-status" role="status" aria-live="polite" hidden></div><div class="player-foot"><p class="player-help"><span class="player-help-icon">↗</span><span><strong>Problemas para reproduzir?</strong><small>Se o navegador bloquear a conexão, abra o endereço original diretamente.</small></span></p><a id="external-play" class="external-play" href="#" target="_blank" rel="noopener noreferrer">Abrir externamente <span>↗</span></a></div></section></div>
-<script src="js/app.js?v=20261211-series-player-v2" defer></script>
+<div class="player-modal" id="player-modal" aria-hidden="true"><div class="player-backdrop" data-player-close></div><section class="player-panel" role="dialog" aria-modal="true" aria-label="Player DBONLINE"><div class="player-head"><strong id="player-title">Reproduzindo</strong><div class="player-head-actions"><div id="episode-navigation" class="episode-navigation" hidden><button id="episode-prev" type="button" aria-label="Episódio anterior">‹ Anterior</button><span id="episode-position"></span><button id="episode-next" type="button" aria-label="Próximo episódio">Próximo ›</button></div><button data-player-close aria-label="Fechar player">×</button></div></div><video id="video" controls playsinline crossorigin="anonymous" preload="metadata" aria-label="Reprodutor de vídeo DBONLINE"></video><div id="player-status" class="player-status" role="status" aria-live="polite" hidden></div><div class="player-foot"><p class="player-help"><span class="player-help-icon">↗</span><span><strong>Problemas para reproduzir?</strong><small>Se o navegador bloquear a conexão, abra o endereço original diretamente.</small></span></p><a id="external-play" class="external-play" href="#" target="_blank" rel="noopener noreferrer">Abrir externamente <span>↗</span></a></div></section></div>
+<script src="js/app.js?v=20261211-site-audit-1" defer></script>
 </body></html>
