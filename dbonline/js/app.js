@@ -90,61 +90,24 @@ function groupEpisodes(entries){
   if(!show.seasons.has(ep.season))show.seasons.set(ep.season,[]);
   show.seasons.get(ep.season).push(ep);
  }
- return [...map.values()].map(show=>({...show,seasons:[...show.seasons.entries()].sort((a,b)=>a[0]-b[function categoriesFor(key){
+ return [...map.values()].map(show=>({...show,seasons:[...show.seasons.entries()].sort((a,b)=>a[0]-b[0]).map(([season,episodes])=>({season,episodes:episodes.sort((a,b)=>a.episode-b.episode)}))})).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+}
+function categoriesFor(key){
  const groups=new Set(state.items[key].map(x=>clean(x.group)||'Sem categoria'));
  const orderByTab={
   filmes:[
-   'Cinema',
-   'Filmes | Lançamentos',
-   'Filmes | Ação',
-   'Filmes | Comédia',
-   'Filmes | Terror',
-   'Filmes | Animação',
-   'Filmes | Suspense',
-   'Filmes | Ficção',
-   'Filmes | Aventura',
-   'Filmes | Drama',
-   'Filmes | Romance',
-   'Filmes | Infantis',
-   'Filmes | Família',
-   'Filmes | Fantasia',
-   'Filmes | Crime',
-   'Filmes | Nacionais',
-   'Filmes | Oscar 2025',
-   'Filmes | Oscar 2024',
-   'Filmes | Guerra',
-   'Filmes | Religiosos',
-   'Filmes | Legendados',
-   'Filmes | Doramas Curtos',
-   'Filmes | Faroeste',
-   'Filmes | Natalino'
+   'Cinema','Filmes | Lançamentos','Filmes | Ação','Filmes | Comédia','Filmes | Terror',
+   'Filmes | Animação','Filmes | Suspense','Filmes | Ficção','Filmes | Aventura','Filmes | Drama',
+   'Filmes | Romance','Filmes | Infantis','Filmes | Família','Filmes | Fantasia','Filmes | Crime',
+   'Filmes | Nacionais','Filmes | Oscar 2025','Filmes | Oscar 2024','Filmes | Guerra',
+   'Filmes | Religiosos','Filmes | Legendados','Filmes | Doramas Curtos','Filmes | Faroeste','Filmes | Natalino'
   ],
   series:[
-   'Séries | Netflix',
-   'Séries | Apple TV+',
-   'Séries | Max',
-   'Séries | Amazon Prime Video',
-   'Séries | Disney+',
-   'Séries | Globoplay',
-   'Séries | Novelas',
-   'Séries | Brasil Paralelo',
-   'Séries | Doramas',
-   'Séries | Paramount+',
-   'Séries | Discovery+',
-   'Séries | AMC+',
-   'Séries | Star+',
-   'Séries | Crunchyroll',
-   'Séries | Lionsgate+',
-   'Séries | SBT',
-   'Séries | Pluto TV',
-   'Séries | Funimation',
-   'Séries | Claro Video',
-   'Séries | Turcas',
-   'Séries | Mexicanas',
-   'Séries | DirecTV',
-   'Séries | Portuguesas',
-   'Séries | Indianas',
-   'Séries | Outras Produtoras'
+   'Séries | Netflix','Séries | Apple TV+','Séries | Max','Séries | Amazon Prime Video','Séries | Disney+',
+   'Séries | Globoplay','Séries | Novelas','Séries | Brasil Paralelo','Séries | Doramas','Séries | Paramount+',
+   'Séries | Discovery+','Séries | AMC+','Séries | Star+','Séries | Crunchyroll','Séries | Lionsgate+',
+   'Séries | SBT','Séries | Pluto TV','Séries | Funimation','Séries | Claro Video','Séries | Turcas',
+   'Séries | Mexicanas','Séries | DirecTV','Séries | Portuguesas','Séries | Indianas','Séries | Outras Produtoras'
   ]
  };
  const order=orderByTab[key];
@@ -155,12 +118,6 @@ function groupEpisodes(entries){
   const bi=rank.has(b)?rank.get(b):order.length;
   return ai-bi||(a==='Sem categoria'?1:b==='Sem categoria'?-1:a.localeCompare(b,'pt-BR'));
  });
-};
-   const bi=rank.has(b)?rank.get(b):order.length;
-   return ai-bi||(a==='Sem categoria'?1:b==='Sem categoria'?-1:a.localeCompare(b,'pt-BR'));
-  });
- }
- return [...groups].sort((a,b)=>a.localeCompare(b,'pt-BR'));
 }
 function updateFilterVisibility(key){
  const hide=key==='novelas';
