@@ -373,10 +373,10 @@ function renderSeriesEpisodes(show,season){
   const source=document.createElement('small');source.textContent='1 opção de reprodução';info.append(title,source);
   const number=document.createElement('span');number.className='series-episode-number';number.textContent='E'+String(ep.episode).padStart(2,'0');
   button.append(info,number);
-  button.addEventListener('click',()=>{state.selectedEpisode=ep;list.querySelectorAll('.series-episode').forEach(x=>x.classList.remove('active'));button.classList.add('active');$('#series-play-button').disabled=false});
+  button.addEventListener('click',()=>{state.selectedEpisode=ep;list.querySelectorAll('.series-episode').forEach(x=>x.classList.remove('active'));button.classList.add('active');playCurrent()});
   list.append(button);
  });
- state.selectedEpisode=data?.episodes?.[0]||null;list.firstElementChild?.classList.add('active');$('#series-play-button').disabled=!state.selectedEpisode;
+ state.selectedEpisode=data?.episodes?.[0]||null;list.firstElementChild?.classList.add('active');
 }
 function closeSeriesDetails(){
  if(!state.seriesDetailOpen)return;
@@ -390,7 +390,28 @@ function renderEpisodes(show,season){
 }
 function playerStatus(message,type='info'){
  const box=$('#player-status');if(!box)return;
- box.textContent=message;box.className='player-status'+(type==='error'?' is-error':type==='success'?' is-success':'');
+ if(type!=='error'){box.hidden=true;box.textContent='';box.className='player-status';return}
+ box.textContent=message;box.className='player-status is-error';box.hidden=false;
+}
+function updateEpisodeNavigation(ep){
+ const nav=$('#episode-navigation'),show=state.selected?.kind==='series'&&Array.isArray(state.selected.seasons);
+ nav.hidden=!show;if(!show)return;
+ const episodes=state.selected.seasons.flatMap(season=>season.episodes||[]);
+ const index=episodes.findIndex(item=>item===ep);
+ $('#episode-prev').disabled=index<=0;$('#episode-next').disabled=index<0||index>=episodes.length-1;
+ $('#episode-position').textContent=index>=0?(index+1)+' / '+episodes.length:'';
+}
+function changeSeriesEpisode(direction){
+ const show=state.selected;if(show?.kind!=='series')return;
+ const episodes=show.seasons.flatMap(season=>(season.episodes||[]).map(ep=>({season:season.season,ep})));
+ const current=episodes.findIndex(item=>item.ep===state.selectedEpisode),next=episodes[current+direction];
+ if(!next)return;
+ saveProgress(true);state.resumeAt=0;state.activeProgressKey=null;
+ const currentSeason=Number($('#series-episodes-heading').textContent.match(/\\d+/)?.[0]);
+ if(currentSeason!==next.season)renderSeriesEpisodes(show,next.season);
+ state.selectedEpisode=next.ep;
+ $('#series-episode-list').querySelectorAll('.series-episode').forEach(button=>button.classList.toggle('active',button.querySelector('.series-episode-number')?.textContent==='E'+String(next.ep.episode).padStart(2,'0')));
+ playCurrent();
 }
 function mediaErrorMessage(video){
  const code=video.error?.code;
@@ -411,24 +432,21 @@ function proxiedMediaUrl(original){
 }
 function playCurrent(){
  const ep=state.selectedEpisode;if(!ep?.url)return;
- const video=$('#video');
- if(!(state.resumeAt>0&&state.activeProgressKey))state.activeProgressKey=progressKey(state.selected,ep);
- state.lastProgressWrite=0;
- state.activeUrl=ep.url;
- $('#player-title').textContent=(state.selected?.name||'DBONLINE')+(ep.episode?' · '+ep.display:'');
- const external=$('#external-play');
- external.href=ep.url;
- external.hidden=false;
- playerStatus('Conectando ao servidor de vídeo… Se não iniciar, use “Abrir externamente”.');
- video.pause();video.removeAttribute('src');video.load();
- video.src=proxiedMediaUrl(ep.url);
- $('#detail-modal').classList.remove('open');$('#detail-modal').setAttribute('aria-hidden','true');
+ const video=$('#video'),nextKey=progressKey(state.selected,ep);
+ if(state.activeProgressKey&&state.activeProgressKey!==nextKey)saveProgress(true);
+ if(state.activeProgressKey!==nextKey)state.resumeAt=0;
+ state.activeProgressKey=nextKey;state.lastProgressWrite=0;state.activeUrl=ep.url;
+ $('#player-title').textContent=(state.selected?.name||'DBONLINE')+(ep.episode?' · '+(ep.display||('Episódio '+ep.episode)):'');
+ const external=$('#external-play');external.href=ep.url;external.hidden=false;
+ updateEpisodeNavigation(ep);playerStatus('');
+ video.pause();video.removeAttribute('src');video.load();video.src=proxiedMediaUrl(ep.url);
+ if(!state.seriesDetailOpen){$('#detail-modal').classList.remove('open');$('#detail-modal').setAttribute('aria-hidden','true')}
  $('#player-modal').classList.add('open');$('#player-modal').setAttribute('aria-hidden','false');
  const attempt=video.play();
  if(attempt&&typeof attempt.catch==='function')attempt.catch(err=>{
-  const reason=err?.name==='NotAllowedError'?'O navegador bloqueou o início automático. Pressione Reproduzir no próprio vídeo ou abra externamente.':
-   err?.name==='NotSupportedError'?'Este navegador não aceitou o formato/endereço do vídeo. Use “Abrir externamente”.':
-   'O navegador não conseguiu iniciar o vídeo. Use “Abrir externamente”.';
+  const reason=err?.name==='NotAllowedError'?'O navegador bloqueou o início automático. Use os controles do vídeo ou abra externamente.':
+   err?.name==='NotSupportedError'?'Este navegador não aceitou o formato ou endereço do vídeo. Tente abrir externamente.':
+   'Não foi possível iniciar a reprodução. Verifique a conexão ou abra o endereço original.';
   playerStatus(reason,'error');
  });
 }
@@ -459,18 +477,18 @@ $('#category-back').addEventListener('click',showShelves);
 $('#prev').addEventListener('click',()=>{state.page--;render();$('#catalog').scrollIntoView({behavior:'smooth',block:'start'})});
 $('#next').addEventListener('click',()=>{state.page++;render();$('#catalog').scrollIntoView({behavior:'smooth',block:'start'})});
 $('#retry').addEventListener('click',()=>{state.loaded[state.tab]=false;switchTab(state.tab)});
-$('#play-button').addEventListener('click',playCurrent);$('#series-play-button').addEventListener('click',playCurrent);$('#series-back').addEventListener('click',closeSeriesDetails);document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeDetails));document.querySelectorAll('[data-player-close]').forEach(b=>b.addEventListener('click',closePlayer));
+$('#play-button').addEventListener('click',playCurrent);$('#episode-prev').addEventListener('click',()=>changeSeriesEpisode(-1));$('#episode-next').addEventListener('click',()=>changeSeriesEpisode(1));$('#series-back').addEventListener('click',closeSeriesDetails);document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeDetails));document.querySelectorAll('[data-player-close]').forEach(b=>b.addEventListener('click',closePlayer));
 const video=$('#video');
 video.addEventListener('loadedmetadata',()=>{if(state.resumeAt>0){try{video.currentTime=Math.min(state.resumeAt,Math.max(0,video.duration-2))}catch{}state.resumeAt=0}});
 video.addEventListener('timeupdate',()=>saveProgress(false));
 video.addEventListener('ended',()=>{if(state.activeProgressKey)removeProgress(state.activeProgressKey);state.activeProgressKey=null;state.resumeAt=0});
 window.addEventListener('pagehide',()=>saveProgress(true));
-video.addEventListener('playing',()=>playerStatus('Reprodução iniciada.','success'));
-video.addEventListener('loadedmetadata',()=>playerStatus('Vídeo carregado. Preparando reprodução…'));
-video.addEventListener('waiting',()=>playerStatus('Aguardando dados do servidor…'));
+video.addEventListener('playing',()=>playerStatus(''));
+
+
 video.addEventListener('stalled',()=>playerStatus('A transferência foi interrompida. Se continuar, abra externamente.','error'));
 video.addEventListener('error',()=>playerStatus(mediaErrorMessage(video),'error'));
-video.addEventListener('abort',()=>{if(state.activeUrl)playerStatus('Carregamento interrompido.','error')});
+
 $('#external-play').addEventListener('click',()=>{if(state.activeUrl)$('#external-play').href=state.activeUrl});
 $('#detail-modal').addEventListener('keydown',e=>{if(e.key==='Escape')closeDetails()});$('#player-modal').addEventListener('keydown',e=>{if(e.key==='Escape')closePlayer()});
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!/input|textarea/i.test(document.activeElement.tagName)){e.preventDefault();$('#search').focus()}});
