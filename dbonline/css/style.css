@@ -85,3 +85,12 @@
 @media(prefers-reduced-motion:reduce){
  .logo-rain img{animation:none;top:var(--rain-y);opacity:.09}
 }
+
+/* Wallpapers cinematográficos: mesma rotação da página inicial REDEBR */
+.wallpaper-stage{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:#080b12}
+.wallpaper-layer{position:absolute;inset:-2%;background-position:center;background-size:cover;background-repeat:no-repeat;opacity:0;transform:scale(1.055);filter:saturate(.78) contrast(1.06);transition:opacity 2s ease,transform 14s ease;will-change:opacity,transform}
+.wallpaper-layer.is-active{opacity:.42;transform:scale(1)}
+.wallpaper-stage::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,8,15,.72) 0%,rgba(5,8,15,.54) 38%,rgba(5,8,15,.78) 100%),linear-gradient(90deg,rgba(5,8,15,.42),transparent 48%,rgba(5,8,15,.36))}
+.logo-rain{z-index:1}
+.topbar,main,footer{z-index:2}
+@media(prefers-reduced-motion:reduce){.wallpaper-layer{transition:none;transform:none}}
