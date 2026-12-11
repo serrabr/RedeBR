@@ -10,6 +10,7 @@ const PAGE_SIZE=30;
 const state={tab:'filmes',loaded:{},items:{filmes:[],series:[],novelas:[]},filtered:[],page:1,selectedCategory:null,selected:null,selectedEpisode:null,activeUrl:null};
 const $=s=>document.querySelector(s);
 const shelf=$('#shelf'),loading=$('#loading'),error=$('#error'),empty=$('#empty');
+function setLoading(show){loading.hidden=!show;error.hidden=true;}
 const format=n=>Number(n||0).toLocaleString('pt-BR');
 const clean=s=>(s||'').replace(/\s+/g,' ').trim();
 const attrPatterns=new Map();
