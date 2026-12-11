@@ -376,7 +376,7 @@ function openDetails(item,fromHistory=false){
   if(item.catalogType==='series'||(!item.catalogType&&state.tab==='series')){openSeriesDetails(item,fromHistory);return}
   openNovelDetails(item,fromHistory);return;
  }
- if(!fromHistory)const returnRoute=history.state?.dbonline||{view:'catalog',tab:state.tab,search:clean($('#search').value)};rememberRoute({view:'detail-modal',tab:state.tab,name:item.name,returnRoute},false);
+ if(!fromHistory){const returnRoute=history.state?.dbonline||{view:'catalog',tab:state.tab,search:clean($('#search').value)};rememberRoute({view:'detail-modal',tab:state.tab,name:item.name,returnRoute},false);}
  state.selected=item;state.selectedEpisode=item;$('#detail-title').textContent=item.name;$('#detail-type').textContent='FILME';
  $('#detail-image').src=item.logo||'';$('#detail-image').style.visibility=item.logo?'visible':'hidden';
  $('#detail-meta').textContent=item.group||'';$('#detail-description').textContent='Selecione reproduzir para iniciar o filme.';
@@ -420,7 +420,7 @@ async function ensureEpisodes(item){
  try{return await task}finally{delete item._episodesPromise}
 }
 function openNovelDetails(item,fromHistory=false){
- if(!fromHistory)const returnRoute=history.state?.dbonline||{view:'catalog',tab:state.tab,search:clean($('#search').value)};rememberRoute({view:'detail-modal',tab:state.tab,name:item.name,returnRoute},false);
+ if(!fromHistory){const returnRoute=history.state?.dbonline||{view:'catalog',tab:state.tab,search:clean($('#search').value)};rememberRoute({view:'detail-modal',tab:state.tab,name:item.name,returnRoute},false);}
  const token=++state.detailLoadToken;
  state.selected=item;state.selectedEpisode=null;
  $('#detail-title').textContent=item.name;$('#detail-type').textContent='NOVELA';
