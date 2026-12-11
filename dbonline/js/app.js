@@ -565,6 +565,7 @@ function playCurrent(){
 }
 function closeDetails(fromHistory=false){
  if(!fromHistory&&history.state?.dbonline?.view==='detail-modal'){history.back();return}
+ state.detailLoadToken++;
  const dialog=$('#detail-modal');dialog.classList.remove('open');dialog.setAttribute('aria-hidden','true');restoreFocus(detailFocusReturn);detailFocusReturn=null
 }
 function closePlayer(){const v=$('#video');saveProgress(true);v.pause();v.removeAttribute('src');v.load();state.activeProgressKey=null;state.resumeAt=0;renderContinue();$('#player-modal').classList.remove('open');$('#player-modal').setAttribute('aria-hidden','true');restoreFocus(playerReturnFocus);playerReturnFocus=null}
