@@ -121,3 +121,59 @@
  .filter-select select{width:100%;min-width:0;max-width:none}
  .result-count{flex:1 1 100%}
 }
+
+
+/* Continuar assistindo: dimensões compactas replicadas do BrunoPlay */
+.continue-section{
+ margin:38px clamp(20px,6vw,96px) 0;
+ padding:22px;
+ border:1px solid rgba(255,255,255,.08);
+ border-radius:17px;
+ border-bottom:1px solid rgba(255,255,255,.08);
+ background:linear-gradient(110deg,rgba(138,186,255,.075),rgba(255,255,255,.018) 55%,transparent);
+}
+.continue-heading{margin-bottom:16px}
+.continue-heading h2{font:700 23px Outfit, sans-serif;letter-spacing:-.02em}
+.continue-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.continue-card{
+ display:flex;align-items:center;gap:12px;min-width:0;
+ height:100%;padding:9px 34px 9px 9px;
+ border:1px solid var(--line);border-radius:10px;
+ background:#11151e;color:var(--text);text-align:left;
+}
+.continue-card:hover{background:#151b23;border-color:#8abaff88}
+.continue-poster{
+ position:relative;flex:0 0 54px;width:54px;height:81px;
+ aspect-ratio:2/3;overflow:hidden;border-radius:6px;
+ background:#171c26;border:1px solid #ffffff18;box-shadow:none;
+}
+.continue-poster img{width:100%;height:100%;object-fit:cover;display:block}
+.continue-play{display:none}
+.continue-info{
+ display:flex;flex:1;min-width:0;flex-direction:column;gap:6px;
+ padding:0;
+}
+.continue-title{
+ font:600 13px Outfit,sans-serif;line-height:1.35;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.continue-detail,.continue-time{margin:0;font-size:10px;color:var(--muted)}
+.continue-progress{height:4px;margin-top:0;border-radius:99px;background:#343b46;overflow:hidden}
+.continue-progress i{background:#8abaff;box-shadow:none}
+.continue-remove{
+ position:absolute;top:5px;right:5px;z-index:2;
+ width:25px;height:25px;padding:0;display:grid;place-items:center;
+ border:1px solid rgba(255,255,255,.16);border-radius:50%;
+ background:#252b36;color:#fff;font:600 19px/1 Arial,sans-serif;
+}
+.continue-remove:hover{background:#a83d49;border-color:#e50924}
+@media(max-width:900px){.continue-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){
+ .continue-section{margin:24px 14px 0;padding:14px}
+ .continue-heading h2{font-size:20px}
+ .continue-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .continue-card{gap:8px;padding:7px 32px 7px 7px}
+ .continue-poster{flex-basis:43px;width:43px;height:64.5px}
+ .continue-title{font-size:11px}
+ .continue-detail,.continue-time{font-size:9px}
+}
