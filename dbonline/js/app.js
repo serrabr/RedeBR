@@ -204,7 +204,16 @@ function createCard(item){
 }
 const CONTINUE_STORAGE_KEY='dbonline_continue_v1';
 function readContinue(){
- try{const value=JSON.parse(localStorage.getItem(CONTINUE_STORAGE_KEY)||'[]');return Array.isArray(value)?value:[]}catch{return []}
+ try{
+  const value=JSON.parse(localStorage.getItem(CONTINUE_STORAGE_KEY)||'[]');
+  if(!Array.isArray(value))return [];
+  return value.map(entry=>{
+   if(!entry||entry.kind!=='series'||entry.catalogType)return entry;
+   const catalogType=/novela/i.test(entry.group||'')?'novelas':'series';
+   const key=[catalogType,clean(entry.name).toLocaleLowerCase('pt-BR'),entry.season||0,entry.episode||0].join('::');
+   return {...entry,catalogType,key};
+  });
+ }catch{return []}
 }
 function writeContinue(entries){
  try{localStorage.setItem(CONTINUE_STORAGE_KEY,JSON.stringify(entries.slice(0,30)))}catch{}
@@ -224,7 +233,7 @@ function saveProgress(force=false){
 }
 function removeProgress(key,refresh=true){
  writeContinue(readContinue().filter(x=>x.key!==key));
- if(refresh&&state.tab!=='novelas'&&state.selectedCategory===null)renderShelves();
+ if(refresh)renderContinue();
 }
 function renderContinue(){
  const section=$('#continue-section'),grid=$('#continue-grid');if(!section||!grid)return;
