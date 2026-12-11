@@ -353,7 +353,7 @@ function render(){
  $('#shelves-view').hidden=true;$('#category-view').hidden=false;
  $('#pagination').hidden=items.length<=PAGE_SIZE;
 }
-let detailFocusReturn=null,playerReturnFocus=null;
+let detailFocusReturn=null,playerReturnFocus=null,playerHistoryRoute=null;
 function showDetailDialog(){
  detailFocusReturn=document.activeElement;
  const dialog=$('#detail-modal');dialog.classList.add('open');dialog.setAttribute('aria-hidden','false');
@@ -554,6 +554,7 @@ function playCurrent(){
  video.pause();video.removeAttribute('src');video.load();video.src=proxiedMediaUrl(ep.url);
  if(!state.seriesDetailOpen){const route=history.state?.dbonline;if(route?.view==='detail-modal')rememberRoute(route.returnRoute||{view:'catalog',tab:state.tab},true);$('#detail-modal').classList.remove('open');$('#detail-modal').setAttribute('aria-hidden','true')}
  playerReturnFocus=state.seriesDetailOpen?document.activeElement:detailFocusReturn;
+ playerHistoryRoute=history.state?.dbonline||{view:'catalog',tab:state.tab,search:clean($('#search').value)};
  $('#player-modal').classList.add('open');$('#player-modal').setAttribute('aria-hidden','false');
  $('#player-modal').querySelector('[data-player-close]')?.focus({preventScroll:true});
  const attempt=video.play();
@@ -569,7 +570,7 @@ function closeDetails(fromHistory=false){
  state.detailLoadToken++;
  const dialog=$('#detail-modal');dialog.classList.remove('open');dialog.setAttribute('aria-hidden','true');restoreFocus(detailFocusReturn);detailFocusReturn=null
 }
-function closePlayer(){const v=$('#video');saveProgress(true);v.pause();clearPlayerStallTimer();v.removeAttribute('src');v.load();state.activeProgressKey=null;state.resumeAt=0;playerStatus('');renderContinue();$('#player-modal').classList.remove('open');$('#player-modal').setAttribute('aria-hidden','true');restoreFocus(playerReturnFocus);playerReturnFocus=null}
+function closePlayer(){const v=$('#video');saveProgress(true);v.pause();clearPlayerStallTimer();v.removeAttribute('src');v.load();state.activeProgressKey=null;state.resumeAt=0;playerStatus('');renderContinue();$('#player-modal').classList.remove('open');$('#player-modal').setAttribute('aria-hidden','true');restoreFocus(playerReturnFocus);playerReturnFocus=null;playerHistoryRoute=null}
 async function switchTab(key,fromHistory=false){
  if(!CONFIG[key])return;
  if(!fromHistory)rememberRoute({view:'catalog',tab:key,search:''},true);
@@ -617,6 +618,12 @@ video.addEventListener('stalled',()=>{
 video.addEventListener('error',()=>{clearPlayerStallTimer();playerStatus(mediaErrorMessage(video),'error')});
 
 window.addEventListener('popstate',async()=>{
+ if($('#player-modal').classList.contains('open')){
+  const route=playerHistoryRoute||history.state?.dbonline||{view:'catalog',tab:state.tab};
+  closePlayer();
+  try{history.pushState({...history.state,dbonline:route},'',location.href)}catch{}
+  return;
+ }
  state.restoringRoute=true;
  const route=history.state?.dbonline||{view:'catalog',tab:'filmes'};
  try{
