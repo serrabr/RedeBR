@@ -7,7 +7,7 @@
 <meta name="description" content="DBONLINE — catálogo de filmes, séries e novelas.">
 <title>DBONLINE — Seu próximo play começa aqui</title>
 <link rel="icon" href="../assets/redebr-icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/style.css?v=20261211-logo-mobile">
+<link rel="stylesheet" href="css/style.css?v=20261211-series-page-v1">
 </head>
 <body>
 <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -41,9 +41,17 @@
       <div class="pagination" id="pagination"><button id="prev" disabled>← Anterior</button><span id="page-label">Página 1</span><button id="next" disabled>Próxima →</button></div>
     </div>
   </section>
+  <section id="series-detail-view" class="series-detail-view" hidden>
+    <button class="series-detail-back" id="series-back" type="button">← Todas as séries</button>
+    <div class="series-detail-hero"><div class="series-detail-poster"><img id="series-detail-image" alt=""></div><div class="series-detail-copy"><span class="eyebrow">DBONLINE • SÉRIES</span><h1 id="series-detail-title"></h1><p class="series-detail-meta" id="series-detail-meta"></p><p class="series-detail-description">Escolha uma temporada e selecione o episódio para assistir.</p></div></div>
+    <section class="episode-guide"><div class="episode-guide-heading"><span class="eyebrow">GUIA DE EPISÓDIOS</span><h2>Temporadas e episódios</h2></div>
+      <div class="series-detail-layout"><aside class="season-sidebar"><h3>Temporadas</h3><div id="series-season-list" class="series-season-list"></div></aside>
+      <div class="episodes-area"><div class="episodes-area-heading"><h3 id="series-episodes-heading">Episódios</h3><span id="series-episode-count"></span></div><div id="series-episode-list" class="series-episode-list"></div><button id="series-play-button" class="primary-action" type="button" disabled>▶ Reproduzir episódio selecionado</button></div></div>
+    </section>
+  </section>
 </main>
 <footer><a class="footer-brand" href="../">REDE<span>BR</span></a><span>DBONLINE · UM CATÁLOGO DA REDEBR</span><a href="#catalog">VOLTAR AO CATÁLOGO ↑</a></footer>
 <div class="modal" id="detail-modal" aria-hidden="true"><div class="modal-backdrop" data-close></div><section class="detail-panel" role="dialog" aria-modal="true" aria-labelledby="detail-title"><button class="modal-close" data-close aria-label="Fechar">×</button><div class="detail-poster"><img id="detail-image" alt=""></div><div class="detail-content"><div class="eyebrow"><span></span><span id="detail-type">DBONLINE</span></div><h2 id="detail-title"></h2><p id="detail-meta"></p><p id="detail-description">Selecione um episódio para iniciar a reprodução.</p><div id="season-picker" class="season-picker" hidden><label>TEMPORADA <select id="season-select"></select></label><div id="episode-list" class="episode-list"></div></div><button id="play-button" class="primary-action">▶ Reproduzir</button></div></section></div>
 <div class="player-modal" id="player-modal" aria-hidden="true"><div class="player-backdrop" data-player-close></div><section class="player-panel" role="dialog" aria-modal="true" aria-label="Player DBONLINE"><div class="player-head"><strong id="player-title">Reproduzindo</strong><button data-player-close aria-label="Fechar player">×</button></div><video id="video" controls playsinline crossorigin="anonymous" preload="metadata"></video><div id="player-status" class="player-status" role="status" aria-live="polite">Selecione um título para reproduzir.</div><div class="player-foot"><span>Se o navegador bloquear a conexão, abra o endereço original diretamente.</span><a id="external-play" class="external-play" href="#" target="_blank" rel="noopener noreferrer">Abrir externamente ↗</a></div></section></div>
-<script src="js/app.js?v=20261211-continuar-layout" defer></script>
+<script src="js/app.js?v=20261211-series-page-v1" defer></script>
 </body></html>
