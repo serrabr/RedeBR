@@ -575,7 +575,7 @@ function playCurrent(){
  $('#player-modal').classList.add('open');$('#player-modal').setAttribute('aria-hidden','false');
  $('#player-modal').querySelector('[data-player-close]')?.focus({preventScroll:true});
  const attempt=video.play();
- if(attempt&&typeof attempt.catch==='function')attempt.catch(err=>{
+ if(attempt&&typeof attempt.catch==='function')attempt.catch(async err=>{
   let reason=err?.name==='NotAllowedError'?'O navegador bloqueou o início automático. Use os controles do vídeo ou abra externamente.':
    err?.name==='NotSupportedError'?'O navegador recusou o formato ou endereço. Verificando a resposta do servidor...':
    'Não foi possível iniciar a reprodução. Verifique a conexão ou abra o endereço original.';
