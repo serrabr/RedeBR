@@ -328,12 +328,22 @@ function render(){
  $('#pagination').hidden=items.length<=PAGE_SIZE;
 }
 function openDetails(item){
- if(state.tab==='series'&&item.kind==='series'){openSeriesDetails(item);return}
- state.selected=item;state.selectedEpisode=item;
- $('#detail-title').textContent=item.name;$('#detail-type').textContent=state.tab==='filmes'?'FILME':'NOVELA';
+ if(item.kind==='series'){
+  if(state.tab==='series'){openSeriesDetails(item);return}
+  state.selected=item;state.selectedEpisode=null;$('#detail-title').textContent=item.name;$('#detail-type').textContent='NOVELA';
+  $('#detail-image').src=item.logo||'';$('#detail-image').style.visibility=item.logo?'visible':'hidden';
+  $('#detail-meta').textContent=item.episodes+' episódios · '+item.seasons.length+' temporadas';
+  $('#detail-description').textContent='Escolha a temporada e o episódio que deseja assistir.';
+  const picker=$('#season-picker');picker.hidden=false;$('#play-button').textContent='▶ Reproduzir episódio';
+  const select=$('#season-select');select.innerHTML='';
+  item.seasons.forEach(s=>{const option=document.createElement('option');option.value=s.season;option.textContent='Temporada '+String(s.season).padStart(2,'0');select.append(option)});
+  select.onchange=()=>renderEpisodes(item,Number(select.value));renderEpisodes(item,item.seasons[0]?.season);
+  $('#detail-modal').classList.add('open');$('#detail-modal').setAttribute('aria-hidden','false');return;
+ }
+ state.selected=item;state.selectedEpisode=item;$('#detail-title').textContent=item.name;$('#detail-type').textContent='FILME';
  $('#detail-image').src=item.logo||'';$('#detail-image').style.visibility=item.logo?'visible':'hidden';
- $('#detail-meta').textContent=item.group||'';$('#detail-description').textContent='Selecione reproduzir para iniciar o conteúdo.';
- $('#season-picker').hidden=true;$('#play-button').textContent='▶ Reproduzir';$('#play-button').disabled=false;
+ $('#detail-meta').textContent=item.group||'';$('#detail-description').textContent='Selecione reproduzir para iniciar o filme.';
+ $('#season-picker').hidden=true;$('#play-button').textContent='▶ Reproduzir filme';$('#play-button').disabled=false;
  $('#detail-modal').classList.add('open');$('#detail-modal').setAttribute('aria-hidden','false');
 }
 function openSeriesDetails(item){
