@@ -371,3 +371,26 @@
  .player-help small{font-size:10px}
  .player-foot .external-play{width:100%}
 }
+
+
+/* Mobile: impedir zoom automático ao focar busca e seletores.
+   Mantém o zoom manual por gesto disponível ao usuário. */
+@media(max-width:720px){
+ html{
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+ }
+ input,select,textarea{
+  font-size:16px!important;
+ }
+ .searchbox input{
+  font-size:16px!important;
+ }
+ .filter-select select,
+ .season-picker select{
+  font-size:16px!important;
+ }
+ button,a{
+  touch-action:manipulation;
+ }
+}
