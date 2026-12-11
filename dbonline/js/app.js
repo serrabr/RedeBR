@@ -170,10 +170,11 @@ function categoriesFor(key){
  });
 }
 function updateFilterVisibility(key){
- const hide=key==='novelas';
- $('#category-filter').hidden=hide;
- $('#sort-filter').hidden=hide;
- if(hide){$('#category').value='';$('#sort').value='az'}
+ const hideCategory=key==='novelas';
+ $('#category-filter').hidden=hideCategory;
+ $('#sort-filter').hidden=false;
+ if(hideCategory)$('#category').value='';
+ $('#sort').value='az';
 }
 function refreshFilters(){
  const select=$('#category'),old=select.value;select.innerHTML='<option value="">Todas as categorias</option>';
@@ -277,6 +278,9 @@ function renderShelves(){
  if(term){
   const matches=sortItems(state.items[state.tab].filter(x=>x.name.toLocaleLowerCase('pt-BR').includes(term)||clean(x.group).toLocaleLowerCase('pt-BR').includes(term)));
   if(matches.length)groups.push({name:'Resultados da busca',items:matches,search:true});
+ }else if(state.tab==='novelas'){
+  const all=sortItems(state.items.novelas);
+  if(all.length)groups.push({name:'Todas as novelas',items:all,all:true});
  }else{
   groups=categoriesFor(state.tab).map(name=>({name,items:sortItems(state.items[state.tab].filter(x=>(clean(x.group)||'Sem categoria')===name))})).filter(g=>g.items.length);
   const all=sortItems(state.items[state.tab]);
@@ -290,7 +294,7 @@ function renderShelves(){
   view.addEventListener('click',()=>openCategory(group.search?'__search__':group.all?'__all__':group.name));
   header.append(title,view);
   const preview=document.createElement('div');preview.className='category-preview-grid';
-  const mobilePreviewLimit=window.matchMedia('(max-width: 720px)').matches&&(state.tab==='filmes'||state.tab==='series')?6:8;
+  const mobilePreviewLimit=window.matchMedia('(max-width: 720px)').matches?6:8;
   group.items.slice(0,mobilePreviewLimit).forEach(item=>preview.append(createCard(item)));
   section.append(header,preview);rows.append(section);
  }
@@ -316,15 +320,11 @@ function showShelves(){
  renderShelves();
 }
 function applyFilters(){
- if(state.tab==='filmes'||state.tab==='series'){
+ if(state.tab==='filmes'||state.tab==='series'||state.tab==='novelas'){
   if($('#category').value&&!state.selectedCategory)state.selectedCategory=$('#category').value;
   if(state.selectedCategory!==null)render();else renderShelves();
   return;
  }
- const query=clean($('#search').value).toLocaleLowerCase('pt-BR'),category=$('#category').value,sort=$('#sort').value;
- let list=state.items[state.tab].filter(x=>(!category||x.group===category)&&(!query||x.name.toLocaleLowerCase('pt-BR').includes(query)||clean(x.group).toLocaleLowerCase('pt-BR').includes(query)));
- list.sort((a,b)=>sort==='za'?b.name.localeCompare(a.name,'pt-BR'):a.name.localeCompare(b.name,'pt-BR'));
- state.filtered=list;state.page=1;render();
 }
 function render(){
  renderContinue();
@@ -374,8 +374,7 @@ function trapDialogFocus(event,dialog){
 }
 function openDetails(item,fromHistory=false){
  if(item.kind==='series'){
-  if(item.catalogType==='series'||(!item.catalogType&&state.tab==='series')){openSeriesDetails(item,fromHistory);return}
-  openNovelDetails(item,fromHistory);return;
+  openSeriesDetails(item,fromHistory);return;
  }
  if(!fromHistory){const returnRoute=history.state?.dbonline||{view:'catalog',tab:state.tab,search:clean($('#search').value)};rememberRoute({view:'detail-modal',tab:state.tab,name:item.name,returnRoute},false);}
  state.selected=item;state.selectedEpisode=item;$('#detail-title').textContent=item.name;$('#detail-type').textContent='FILME';
@@ -450,11 +449,15 @@ async function openSeriesDetails(item,fromHistory=false){
  state.selected=item;state.selectedEpisode=null;state.seriesDetailOpen=true;state.detailScrollY=window.scrollY;
  $('#catalog').hidden=true;$('#series-detail-view').hidden=false;
  const image=$('#series-detail-image');image.src=item.logo||'';image.style.display=item.logo?'block':'none';image.alt=item.name||'';
+ const isNovel=item.catalogType==='novelas';
+ $('#series-detail-back').textContent=isNovel?'← Todas as novelas':'← Todas as séries';
+ $('#series-detail-eyebrow').textContent=isNovel?'DBONLINE • NOVELAS':'DBONLINE • SÉRIES';
+ $('#series-detail-description').textContent=isNovel?'Escolha uma temporada e selecione o capítulo para assistir.':'Escolha uma temporada e selecione o episódio para assistir.';
  $('#series-detail-title').textContent=item.name;
- $('#series-detail-meta').textContent=item.episodes+' episódios · '+(item.seasonCount||item.seasonNumbers?.length||0)+' temporadas · '+(item.group||'Série');
+ $('#series-detail-meta').textContent=item.episodes+' episódios · '+(item.seasonCount||item.seasonNumbers?.length||0)+' temporadas · '+(isNovel?'Novela':(item.group||'Série'));
  const seasons=$('#series-season-list');seasons.innerHTML='<span class="series-loading">Carregando temporadas...</span>';
  $('#series-episodes-heading').textContent='Preparando episódios';$('#series-episode-count').textContent='';
- $('#series-episode-list').innerHTML='<p class="series-loading">Buscando apenas os arquivos necessários para esta série...</p>';
+ $('#series-episode-list').innerHTML='<p class="series-loading">Buscando apenas os arquivos necessários para '+(isNovel?'esta novela...':'esta série...')+'</p>';
  window.scrollTo({top:0,behavior:'auto'});
  try{
   await ensureEpisodes(item);
@@ -580,7 +583,7 @@ async function switchTab(key,fromHistory=false){
  updateFilterVisibility(key);
  $('#search').value='';$('#category').value='';
  setLoading(true);shelf.innerHTML='';$('#category-rows').innerHTML='';$('#category').value='';
- $('#shelves-view').hidden=key==='novelas';$('#category-view').hidden=key!=='novelas';
+ $('#shelves-view').hidden=false;$('#category-view').hidden=true;
  if(state.loaded[key]){
   loading.hidden=true;refreshFilters();applyFilters();return;
  }
