@@ -177,7 +177,8 @@ function renderShelves(){
   view.addEventListener('click',()=>openCategory(group.search?'__search__':group.all?'__all__':group.name));
   header.append(title,view);
   const preview=document.createElement('div');preview.className='category-preview-grid';
-  group.items.slice(0,8).forEach(item=>preview.append(createCard(item)));
+  const mobilePreviewLimit=window.matchMedia('(max-width: 720px)').matches&&(state.tab==='filmes'||state.tab==='series')?2:8;
+  group.items.slice(0,mobilePreviewLimit).forEach(item=>preview.append(createCard(item)));
   section.append(header,preview);rows.append(section);
  }
  $('#result-count').textContent=format(state.items[state.tab].length)+' títulos';
