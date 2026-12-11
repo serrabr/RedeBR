@@ -7,7 +7,7 @@ const CONFIG={
  novelas:{folder:'SERIES',index:'seriesNovela_index.json',label:'Novelas',kind:'series'}
 };
 const PAGE_SIZE=30;
-const state={tab:'filmes',loaded:{},items:{filmes:[],series:[],novelas:[]},filtered:[],page:1,selectedCategory:null,selected:null,selectedEpisode:null,activeUrl:null,resumeAt:0,activeProgressKey:null,lastProgressWrite:0};
+const state={tab:'filmes',loaded:{},items:{filmes:[],series:[],novelas:[]},filtered:[],page:1,selectedCategory:null,selected:null,selectedEpisode:null,activeUrl:null,resumeAt:0,activeProgressKey:null,lastProgressWrite:0,seriesDetailOpen:false,detailScrollY:0};
 const $=s=>document.querySelector(s);
 const shelf=$('#shelf'),loading=$('#loading'),error=$('#error'),empty=$('#empty');
 function setLoading(show){loading.hidden=!show;error.hidden=true;}
@@ -328,16 +328,50 @@ function render(){
  $('#pagination').hidden=items.length<=PAGE_SIZE;
 }
 function openDetails(item){
- state.selected=item;state.selectedEpisode=null;$('#detail-title').textContent=item.name;$('#detail-type').textContent=state.tab==='filmes'?'FILME':state.tab==='series'?'SÉRIE':'NOVELA';
+ if(state.tab==='series'&&item.kind==='series'){openSeriesDetails(item);return}
+ state.selected=item;state.selectedEpisode=item;
+ $('#detail-title').textContent=item.name;$('#detail-type').textContent=state.tab==='filmes'?'FILME':'NOVELA';
  $('#detail-image').src=item.logo||'';$('#detail-image').style.visibility=item.logo?'visible':'hidden';
- $('#detail-meta').textContent=item.kind==='movie'?item.group:(item.episodes+' episódios · '+item.seasons.length+' temporadas');
- $('#detail-description').textContent=item.kind==='movie'?'Selecione reproduzir para iniciar o filme.':'Escolha a temporada e o episódio que deseja assistir.';
- const picker=$('#season-picker');picker.hidden=item.kind==='movie';$('#play-button').textContent=item.kind==='movie'?'▶ Reproduzir filme':'▶ Reproduzir episódio';
- if(item.kind==='movie'){state.selectedEpisode=item;$('#play-button').disabled=false}else{
-  const select=$('#season-select');select.innerHTML='';item.seasons.forEach(s=>{const o=document.createElement('option');o.value=s.season;o.textContent='Temporada '+String(s.season).padStart(2,'0');select.append(o)});
-  select.onchange=()=>renderEpisodes(item,Number(select.value));renderEpisodes(item,item.seasons[0]?.season);
- }
+ $('#detail-meta').textContent=item.group||'';$('#detail-description').textContent='Selecione reproduzir para iniciar o conteúdo.';
+ $('#season-picker').hidden=true;$('#play-button').textContent='▶ Reproduzir';$('#play-button').disabled=false;
  $('#detail-modal').classList.add('open');$('#detail-modal').setAttribute('aria-hidden','false');
+}
+function openSeriesDetails(item){
+ state.selected=item;state.selectedEpisode=null;state.seriesDetailOpen=true;state.detailScrollY=window.scrollY;
+ $('#catalog').hidden=true;$('#series-detail-view').hidden=false;
+ const image=$('#series-detail-image');image.src=item.logo||'';image.style.display=item.logo?'block':'none';image.alt=item.name||'';
+ $('#series-detail-title').textContent=item.name;
+ $('#series-detail-meta').textContent=item.episodes+' episódios · '+item.seasons.length+' temporadas · '+(item.group||'Série');
+ const seasons=$('#series-season-list');seasons.innerHTML='';
+ item.seasons.forEach((season,index)=>{
+  const button=document.createElement('button');button.type='button';button.className='series-season-button';button.textContent='Temporada '+String(season.season).padStart(2,'0');
+  button.addEventListener('click',()=>renderSeriesEpisodes(item,season.season));seasons.append(button);
+  if(index===0)button.classList.add('active');
+ });
+ renderSeriesEpisodes(item,item.seasons[0]?.season);
+ window.scrollTo({top:0,behavior:'instant'});
+}
+function renderSeriesEpisodes(show,season){
+ const data=show.seasons.find(s=>s.season===season),list=$('#series-episode-list');list.innerHTML='';state.selectedEpisode=null;
+ $('#series-episodes-heading').textContent='Temporada '+String(season||1).padStart(2,'0');
+ $('#series-episode-count').textContent=format(data?.episodes?.length||0)+' episódios';
+ $('#series-season-list').querySelectorAll('.series-season-button').forEach(button=>button.classList.toggle('active',button.textContent==='Temporada '+String(season).padStart(2,'0')));
+ (data?.episodes||[]).forEach(ep=>{
+  const button=document.createElement('button');button.type='button';button.className='series-episode';
+  const info=document.createElement('span');info.className='series-episode-info';
+  const title=document.createElement('strong');title.textContent=ep.display||('Episódio '+ep.episode);
+  const source=document.createElement('small');source.textContent='1 opção de reprodução';info.append(title,source);
+  const number=document.createElement('span');number.className='series-episode-number';number.textContent='E'+String(ep.episode).padStart(2,'0');
+  button.append(info,number);
+  button.addEventListener('click',()=>{state.selectedEpisode=ep;list.querySelectorAll('.series-episode').forEach(x=>x.classList.remove('active'));button.classList.add('active');$('#series-play-button').disabled=false});
+  list.append(button);
+ });
+ state.selectedEpisode=data?.episodes?.[0]||null;list.firstElementChild?.classList.add('active');$('#series-play-button').disabled=!state.selectedEpisode;
+}
+function closeSeriesDetails(){
+ if(!state.seriesDetailOpen)return;
+ $('#series-detail-view').hidden=true;$('#catalog').hidden=false;state.seriesDetailOpen=false;
+ window.scrollTo({top:state.detailScrollY||0,behavior:'instant'});
 }
 function renderEpisodes(show,season){
  const data=show.seasons.find(s=>s.season===season);const list=$('#episode-list');list.innerHTML='';state.selectedEpisode=null;
@@ -415,7 +449,7 @@ $('#category-back').addEventListener('click',showShelves);
 $('#prev').addEventListener('click',()=>{state.page--;render();$('#catalog').scrollIntoView({behavior:'smooth',block:'start'})});
 $('#next').addEventListener('click',()=>{state.page++;render();$('#catalog').scrollIntoView({behavior:'smooth',block:'start'})});
 $('#retry').addEventListener('click',()=>{state.loaded[state.tab]=false;switchTab(state.tab)});
-$('#play-button').addEventListener('click',playCurrent);document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeDetails));document.querySelectorAll('[data-player-close]').forEach(b=>b.addEventListener('click',closePlayer));
+$('#play-button').addEventListener('click',playCurrent);$('#series-play-button').addEventListener('click',playCurrent);$('#series-back').addEventListener('click',closeSeriesDetails);document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeDetails));document.querySelectorAll('[data-player-close]').forEach(b=>b.addEventListener('click',closePlayer));
 const video=$('#video');
 video.addEventListener('loadedmetadata',()=>{if(state.resumeAt>0){try{video.currentTime=Math.min(state.resumeAt,Math.max(0,video.duration-2))}catch{}state.resumeAt=0}});
 video.addEventListener('timeupdate',()=>saveProgress(false));
