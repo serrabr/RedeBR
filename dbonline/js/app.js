@@ -373,7 +373,7 @@ function renderSeriesEpisodes(show,season){
   const source=document.createElement('small');source.textContent='1 opção de reprodução';info.append(title,source);
   const number=document.createElement('span');number.className='series-episode-number';number.textContent='E'+String(ep.episode).padStart(2,'0');
   button.append(info,number);
-  button.addEventListener('click',()=>{state.selectedEpisode=ep;list.querySelectorAll('.series-episode').forEach(x=>x.classList.remove('active'));button.classList.add('active');playCurrent()});
+  button.addEventListener('click',()=>{saveProgress(true);state.resumeAt=0;state.activeProgressKey=null;state.selectedEpisode=ep;list.querySelectorAll('.series-episode').forEach(x=>x.classList.remove('active'));button.classList.add('active');playCurrent()});
   list.append(button);
  });
  state.selectedEpisode=data?.episodes?.[0]||null;list.firstElementChild?.classList.add('active');
@@ -394,7 +394,7 @@ function playerStatus(message,type='info'){
  box.textContent=message;box.className='player-status is-error';box.hidden=false;
 }
 function updateEpisodeNavigation(ep){
- const nav=$('#episode-navigation'),show=state.selected?.kind==='series'&&Array.isArray(state.selected.seasons);
+ const nav=$('#episode-navigation'),show=state.seriesDetailOpen&&state.selected?.kind==='series'&&Array.isArray(state.selected.seasons);
  nav.hidden=!show;if(!show)return;
  const episodes=state.selected.seasons.flatMap(season=>season.episodes||[]);
  const index=episodes.findIndex(item=>item===ep);
