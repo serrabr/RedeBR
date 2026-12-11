@@ -78,7 +78,7 @@
 .wallpaper-layer{position:absolute;inset:-2%;background-position:center;background-size:cover;background-repeat:no-repeat;opacity:0;transform:none;filter:saturate(.78) contrast(1.04);transition:opacity 1.8s ease}
 .wallpaper-layer.is-active{opacity:.38}
 .wallpaper-stage::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,8,15,.72) 0%,rgba(5,8,15,.54) 38%,rgba(5,8,15,.78) 100%),linear-gradient(90deg,rgba(5,8,15,.42),transparent 48%,rgba(5,8,15,.36))}
-.topbar,main,footer{z-index:2}
+.topbar,main,footer{position:relative;z-index:2}
 @media(prefers-reduced-motion:reduce){.wallpaper-layer{transition:none;transform:none}}
 
 
