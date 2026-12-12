@@ -608,6 +608,17 @@ function scheduleChannelStartCheck(token){
   }
  },16000);
 }
+function inspectHlsSegmentFormat(payload){
+ if(!payload)return null;
+ const bytes=payload instanceof Uint8Array?payload:new Uint8Array(payload);
+ if(bytes.length>=8){
+  const box=String.fromCharCode(bytes[4],bytes[5],bytes[6],bytes[7]);
+  if(['ftyp','styp','moof','moov','sidx'].includes(box))return 'fMP4';
+ }
+ if(bytes.length>=377&&bytes[0]===0x47&&bytes[188]===0x47&&bytes[376]===0x47)return 'MPEG-TS';
+ if(bytes.length>=1&&bytes[0]===0x47)return 'MPEG-TS';
+ return null;
+}
 function hevcCodecSupported(codec){
  const MediaSourceClass=window.MediaSource||window.WebKitMediaSource;
  if(!MediaSourceClass?.isTypeSupported||!codec)return false;
@@ -671,6 +682,14 @@ async function startMediaPlayback(video,url,isChannel){
       if(error?.name==='NotAllowedError'){clearChannelStartTimer();playerStatus('O navegador bloqueou a reprodução automática. Toque em reproduzir para continuar.','error');}
       else autoAdvanceChannel('Não foi possível iniciar o fluxo HLS.',token);
      });
+    });
+    instance.on(Hls.Events.FRAG_LOADED,(_event,data)=>{
+     if(!isCurrent()||channelHls!==instance||!(/dragon\\s*ball\\s*super/i.test(state.selected?.name||'')))return;
+     const format=inspectHlsSegmentFormat(data?.payload);
+     if(!format)return;
+     const label=format==='fMP4'?'fMP4 (fragmentos MP4)':'MPEG-TS (transporte .ts)';
+     const meta=$('#channel-current-meta');
+     if(meta)meta.textContent=(state.selected?.group||'Canal ao vivo')+' · Diagnóstico: '+label;
     });
     instance.on(Hls.Events.FRAG_PARSING_INIT_SEGMENT,(_event,data)=>{
      const videoCodec=data?.tracks?.video?.codec||data?.tracks?.video?.metadata?.codec;
