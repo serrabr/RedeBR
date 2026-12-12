@@ -398,7 +398,7 @@ function trapDialogFocus(event,dialog){
  if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}
  else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
 }
-function openChannel(item){state.selected=item;state.selectedEpisode=item;state.seriesDetailOpen=false;state.resumeAt=0;state.activeProgressKey=null;renderChannelsView();playCurrent()}
+function openChannel(item){channelTried=new Set();state.selected=item;state.selectedEpisode=item;state.seriesDetailOpen=false;state.resumeAt=0;state.activeProgressKey=null;renderChannelsView();playCurrent()}
 function openDetails(item,fromHistory=false){
  if(item.kind==='channel'){openChannel(item);return}
  if(item.kind==='series'){
@@ -559,7 +559,7 @@ function updateEpisodeNavigation(ep){
 function changeChannel(direction){
  const channels=state.items.channels||[],index=channels.findIndex(item=>item.url===state.selected?.url);
  const next=channels[index+direction];if(!next)return;
- destroyChannelHls();state.selected=next;state.selectedEpisode=next;state.resumeAt=0;state.activeProgressKey=null;
+ channelTried=new Set();clearChannelStartTimer();destroyChannelHls();state.selected=next;state.selectedEpisode=next;state.resumeAt=0;state.activeProgressKey=null;
  playCurrent();
 }
 function changeSeriesEpisode(direction){
@@ -583,8 +583,31 @@ function mediaErrorMessage(video){
  return 'Não foi possível iniciar a reprodução neste navegador. Tente abrir externamente.';
 }
 const PLAYER_PROXY='https://encontreaquix-player.serrabrkalli.workers.dev';
-let channelHls=null,hlsLibraryPromise=null;
+let channelHls=null,hlsLibraryPromise=null,channelPlaybackToken=0,channelStartTimer=null,channelTried=new Set();
+function clearChannelStartTimer(){if(channelStartTimer){clearTimeout(channelStartTimer);channelStartTimer=null}}
 function destroyChannelHls(){if(channelHls){try{channelHls.destroy()}catch{}channelHls=null}}
+function autoAdvanceChannel(reason,token){
+ if(token!==channelPlaybackToken||state.selected?.kind!=='channel')return;
+ clearChannelStartTimer();destroyChannelHls();channelTried.add(state.selected.url);
+ const channels=state.items.channels||[],current=channels.findIndex(item=>item.url===state.selected?.url);
+ for(let step=1;step<=channels.length;step++){
+  const candidate=channels[(Math.max(current,0)+step)%channels.length];
+  if(candidate&&!channelTried.has(candidate.url)){
+   state.selected=candidate;state.selectedEpisode=candidate;state.resumeAt=0;state.activeProgressKey=null;
+   playerStatus('Este canal não respondeu. Tentando automaticamente: '+candidate.name+'…');
+   renderChannelsView();playCurrent();return;
+  }
+ }
+ playerStatus('Não foi possível iniciar nenhum dos '+channels.length+' canais testados. '+(reason||'Verifique a lista ou tente novamente.'),'error');
+}
+function scheduleChannelStartCheck(token){
+ clearChannelStartTimer();
+ channelStartTimer=setTimeout(()=>{
+  if(token===channelPlaybackToken&&state.selected?.kind==='channel'&&$('#video').paused){
+   autoAdvanceChannel('Nenhum canal iniciou a reprodução.',token);
+  }
+ },16000);
+}
 function loadHlsLibrary(){
  if(window.Hls)return Promise.resolve(window.Hls);
  if(!hlsLibraryPromise)hlsLibraryPromise=new Promise((resolve,reject)=>{
@@ -598,52 +621,75 @@ function loadHlsLibrary(){
  return hlsLibraryPromise;
 }
 async function startMediaPlayback(video,url,isChannel){
- destroyChannelHls();
+ const token=isChannel?++channelPlaybackToken:++channelPlaybackToken;
+ clearChannelStartTimer();destroyChannelHls();
  video.pause();video.removeAttribute('src');video.load();
- const isHls=/\.m3u8(?:$|[?#])/i.test(url);
+ const isHls=/\\.m3u8(?:$|[?#])/i.test(url);
+ const isCurrent=()=>token===channelPlaybackToken&&(!isChannel||state.selected?.kind==='channel'&&state.selectedEpisode?.url===url);
+ const startNative=()=>{
+  video.src=url;
+  const attempt=video.play();
+  if(attempt?.then)attempt.then(()=>{if(isChannel&&isCurrent())scheduleChannelStartCheck(token)}).catch(error=>{
+   if(!isCurrent())return;
+   if(error?.name==='NotAllowedError'){playerStatus('O navegador bloqueou a reprodução automática. Toque em reproduzir para continuar.','error');return}
+   if(isChannel)autoAdvanceChannel('O navegador recusou esta transmissão.',token);
+   else playerStatus('Não foi possível iniciar a reprodução.','error');
+  });
+ };
  if(isChannel&&isHls){
   try{
    const Hls=await loadHlsLibrary();
+   if(!isCurrent())return;
    if(Hls.isSupported()){
-    channelHls=new Hls({enableWorker:true,lowLatencyMode:true,backBufferLength:30});
-    channelHls.attachMedia(video);
-    channelHls.on(Hls.Events.MEDIA_ATTACHED,()=>channelHls&&channelHls.loadSource(url));
-    channelHls.on(Hls.Events.MANIFEST_PARSED,()=>{if(channelHls)video.play().catch(()=>playerStatus('Toque em reproduzir para iniciar a transmissão.','error'))});
-    channelHls.on(Hls.Events.ERROR,(_event,data)=>{
-     if(!data.fatal)return;
-     const detail=data.type===Hls.ErrorTypes.NETWORK_ERROR?'Falha ao buscar a transmissão HLS. O servidor pode estar indisponível ou bloquear acesso externo.':
-      data.type===Hls.ErrorTypes.MEDIA_ERROR?'Falha ao decodificar o vídeo transmitido.':'O servidor não disponibilizou um fluxo HLS compatível.';
-     playerStatus(detail,'error');
-     if(data.type===Hls.ErrorTypes.NETWORK_ERROR)channelHls?.startLoad();
-     else if(data.type===Hls.ErrorTypes.MEDIA_ERROR)channelHls?.recoverMediaError();
-     else destroyChannelHls();
+    const instance=new Hls({enableWorker:true,lowLatencyMode:true,backBufferLength:30});
+    channelHls=instance;instance.attachMedia(video);
+    instance.on(Hls.Events.MEDIA_ATTACHED,()=>{if(isCurrent()&&channelHls===instance)instance.loadSource(url)});
+    instance.on(Hls.Events.MANIFEST_PARSED,()=>{
+     if(!isCurrent()||channelHls!==instance)return;
+     const attempt=video.play();
+     if(attempt?.then)attempt.then(()=>{if(isCurrent())scheduleChannelStartCheck(token)}).catch(error=>{
+      if(!isCurrent())return;
+      if(error?.name==='NotAllowedError')playerStatus('O navegador bloqueou a reprodução automática. Toque em reproduzir para continuar.','error');
+      else autoAdvanceChannel('Não foi possível iniciar o fluxo HLS.',token);
+     });
+    });
+    instance.on(Hls.Events.ERROR,(_event,data)=>{
+     if(!data.fatal||!isCurrent()||channelHls!==instance)return;
+     const detail=data.type===Hls.ErrorTypes.NETWORK_ERROR?'Falha de rede ao carregar o canal.':
+      data.type===Hls.ErrorTypes.MEDIA_ERROR?'Falha ao decodificar o canal.':'O fluxo HLS é incompatível ou está indisponível.';
+     autoAdvanceChannel(detail,token);
     });
     return;
    }
   }catch(error){
-   if(video.canPlayType('application/vnd.apple.mpegurl')){video.src=url;video.play().catch(()=>playerStatus('Toque em reproduzir para iniciar a transmissão.','error'));return}
-   playerStatus(error.message+' Tente abrir o canal externamente.','error');return;
+   if(!isCurrent())return;
+   if(video.canPlayType('application/vnd.apple.mpegurl')){startNative();return}
+   autoAdvanceChannel(error.message,token);return;
   }
-  if(video.canPlayType('application/vnd.apple.mpegurl')){video.src=url;video.play().catch(()=>playerStatus('Toque em reproduzir para iniciar a transmissão.','error'));return}
-  playerStatus('Este navegador não conseguiu ativar o suporte HLS. Tente abrir o canal externamente.','error');return;
+  if(video.canPlayType('application/vnd.apple.mpegurl')){startNative();return}
+  autoAdvanceChannel('Este navegador não oferece suporte a HLS.',token);return;
  }
- video.src=proxiedMediaUrl(url);
- const attempt=video.play();
- if(attempt&&typeof attempt.catch==='function')attempt.catch(async err=>{
-  let reason=err?.name==='NotAllowedError'?'O navegador bloqueou o início automático. Use os controles do vídeo ou abra externamente.':
-   err?.name==='NotSupportedError'?'O navegador recusou o formato ou endereço. Verificando a resposta do servidor...':
-   'Não foi possível iniciar a reprodução. Verifique a conexão ou abra o endereço original.';
-  playerStatus(reason,'error');
-  if(err?.name==='NotSupportedError'){
-   try{
-    const diagnostic=await fetch(proxiedMediaUrl(url),{method:'GET',headers:{Range:'bytes=0-1'},cache:'no-store'});
-    const type=diagnostic.headers.get('X-Proxy-Upstream-Type')||diagnostic.headers.get('Content-Type')||'não informado';
-    const finalHost=diagnostic.headers.get('X-Proxy-Final-Host')||'não informado';
-    await diagnostic.body?.cancel();
-    playerStatus('Diagnóstico do servidor (GET com teste de trecho): HTTP '+diagnostic.status+' · tipo '+type+' · destino '+finalHost+'.','error');
-   }catch{playerStatus('O navegador não conseguiu consultar o Worker para diagnóstico. Verifique se ele está publicado e se o acesso está liberado.','error')}
-  }
- });
+ if(isChannel){
+  startNative();
+ }else{
+  video.src=proxiedMediaUrl(url);
+  const attempt=video.play();
+  if(attempt&&typeof attempt.catch==='function')attempt.catch(async err=>{
+   const reason=err?.name==='NotAllowedError'?'O navegador bloqueou o início automático. Use os controles do vídeo.':
+    err?.name==='NotSupportedError'?'O navegador recusou o formato ou endereço. Verificando a resposta do servidor...':
+    'Não foi possível iniciar a reprodução. Verifique a conexão.';
+   playerStatus(reason,'error');
+   if(err?.name==='NotSupportedError'){
+    try{
+     const diagnostic=await fetch(proxiedMediaUrl(url),{method:'GET',headers:{Range:'bytes=0-1'},cache:'no-store'});
+     const type=diagnostic.headers.get('X-Proxy-Upstream-Type')||diagnostic.headers.get('Content-Type')||'não informado';
+     const finalHost=diagnostic.headers.get('X-Proxy-Final-Host')||'não informado';
+     await diagnostic.body?.cancel();
+     playerStatus('Diagnóstico do servidor: HTTP '+diagnostic.status+' · tipo '+type+' · destino '+finalHost+'.','error');
+    }catch{playerStatus('O navegador não conseguiu consultar o Worker para diagnóstico.','error')}
+   }
+  });
+ }
 }
 
 function proxiedMediaUrl(original){
@@ -659,6 +705,7 @@ function proxiedMediaUrl(original){
 function playCurrent(){
  const ep=state.selectedEpisode;if(!ep?.url)return;
  const isChannel=state.selected?.kind==='channel',playerPanel=$('.player-panel');
+ if(!isChannel&&state.tab!=='channels'){channelPlaybackToken++;clearChannelStartTimer();destroyChannelHls()}
  if(isChannel){$('#channels-player-host').append(playerPanel);playerPanel.hidden=false;$('#channels-player-empty').hidden=true;$('#player-modal').classList.remove('open');$('#player-modal').setAttribute('aria-hidden','true');updateChannelCurrent(state.selected);renderChannelsView()}else{$('#player-modal').append(playerPanel);playerPanel.hidden=false}
  const video=$('#video'),nextKey=progressKey(state.selected,ep);
  clearPlayerStallTimer();
@@ -666,7 +713,6 @@ function playCurrent(){
  if(state.activeProgressKey!==nextKey)state.resumeAt=0;
  state.activeProgressKey=nextKey;state.lastProgressWrite=0;state.activeUrl=ep.url;
  $('#player-title').textContent=(state.selected?.name||'ENCONTREAQUIX')+(ep.episode?' · '+(ep.display||('Episódio '+ep.episode)):'');
- const external=$('#external-play');external.href=ep.url;external.hidden=false;
  updateEpisodeNavigation(ep);playerStatus('');
  if(!state.seriesDetailOpen){const route=history.state?.encontreaquix;if(route?.view==='detail-modal')rememberRoute(route.returnRoute||{view:'catalog',tab:state.tab},true);$('#detail-modal').classList.remove('open');$('#detail-modal').setAttribute('aria-hidden','true')}
  if(!isChannel){playerReturnFocus=state.seriesDetailOpen?document.activeElement:detailFocusReturn;playerHistoryRoute=history.state?.encontreaquix||{view:'catalog',tab:state.tab,search:clean($('#search').value)};$('#player-modal').classList.add('open');$('#player-modal').setAttribute('aria-hidden','false');$('#player-modal').querySelector('[data-player-close]')?.focus({preventScroll:true});}
@@ -677,7 +723,7 @@ function closeDetails(fromHistory=false){
  state.detailLoadToken++;
  const dialog=$('#detail-modal');dialog.classList.remove('open');dialog.setAttribute('aria-hidden','true');restoreFocus(detailFocusReturn);detailFocusReturn=null
 }
-function closePlayer(){const v=$('#video'),isChannel=state.selected?.kind==='channel';saveProgress(true);destroyChannelHls();v.pause();clearPlayerStallTimer();v.removeAttribute('src');v.load();state.activeProgressKey=null;state.resumeAt=0;playerStatus('');renderContinue();if(isChannel){$('.player-panel').hidden=true;$('#player-modal').append($('.player-panel'));$('#channels-player-empty').hidden=false;}else{$('#player-modal').classList.remove('open');$('#player-modal').setAttribute('aria-hidden','true');restoreFocus(playerReturnFocus);}playerReturnFocus=null;playerHistoryRoute=null}
+function closePlayer(){const v=$('#video'),isChannel=state.selected?.kind==='channel';channelPlaybackToken++;clearChannelStartTimer();saveProgress(true);destroyChannelHls();v.pause();clearPlayerStallTimer();v.removeAttribute('src');v.load();state.activeProgressKey=null;state.resumeAt=0;playerStatus('');renderContinue();if(isChannel){$('.player-panel').hidden=true;$('#player-modal').append($('.player-panel'));$('#channels-player-empty').hidden=false;}else{$('#player-modal').classList.remove('open');$('#player-modal').setAttribute('aria-hidden','true');restoreFocus(playerReturnFocus);}playerReturnFocus=null;playerHistoryRoute=null}
 async function switchTab(key,fromHistory=false){
  if(!CONFIG[key])return;
  if(state.tab==='channels'&&key!=='channels'&&state.selected?.kind==='channel'&&!$('#channels-player-empty').hidden)closePlayer();
@@ -725,7 +771,8 @@ video.addEventListener('stalled',()=>{
   if(!video.paused&&video.readyState<HTMLMediaElement.HAVE_FUTURE_DATA)playerStatus('A transferência continua sem avançar. Verifique a conexão ou abra o endereço original.','error');
  },9000);
 });
-video.addEventListener('error',()=>{clearPlayerStallTimer();playerStatus(mediaErrorMessage(video),'error')});
+video.addEventListener('playing',()=>{if(state.selected?.kind==='channel')clearChannelStartTimer()});
+video.addEventListener('error',()=>{clearPlayerStallTimer();if(state.selected?.kind==='channel')autoAdvanceChannel(mediaErrorMessage(video),channelPlaybackToken);else playerStatus(mediaErrorMessage(video),'error')});
 
 window.addEventListener('popstate',async()=>{
  if($('#player-modal').classList.contains('open')){
@@ -766,7 +813,6 @@ window.addEventListener('popstate',async()=>{
   }
  }finally{state.restoringRoute=false}
 });
-$('#external-play').addEventListener('click',()=>{if(state.activeUrl)$('#external-play').href=state.activeUrl});
 $('#detail-modal').addEventListener('keydown',e=>{if(e.key==='Escape'){closeDetails();return}trapDialogFocus(e,$('#detail-modal'))});$('#player-modal').addEventListener('keydown',e=>{if(e.key==='Escape'){closePlayer();return}trapDialogFocus(e,$('#player-modal'))});
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!/input|textarea/i.test(document.activeElement.tagName)){e.preventDefault();$('#search').focus()}});
 async function init(){
