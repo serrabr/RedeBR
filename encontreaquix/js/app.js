@@ -56,7 +56,7 @@ startWallpaperRotation();
 const attrPatterns=new Map();
 function attr(line,name){
  let re=attrPatterns.get(name);
- if(!re){re=new RegExp('(?:^|\\s)'+name+'="([^"]*)"','i');attrPatterns.set(name,re)}
+ if(!re){re=new RegExp('(?:^|\s)'+name+'="([^"]*)"','i');attrPatterns.set(name,re)}
  return (line.match(re)||[])[1]||'';
 }
 function titleBase(name){return clean(name).replace(/\s+S\d{1,3}E\d{1,4}.*$/i,'').replace(/\s+T\d{1,3}\s*E\d{1,4}.*$/i,'').replace(/\s+\d{1,2}x\d{1,3}.*$/i,'').replace(/\s+-\s+(?:temporada|season)\s+\d+.*$/i,'').trim()}
@@ -674,7 +674,7 @@ async function startMediaPlayback(video,url,isChannel){
     instance.on(Hls.Events.MEDIA_ATTACHED,()=>{if(isCurrent()&&channelHls===instance)instance.loadSource(url)});
     instance.on(Hls.Events.MANIFEST_PARSED,()=>{
      if(!isCurrent()||channelHls!==instance)return;
-     if(/dragon\s*ball\\s*super/i.test(state.selected?.name||'')){
+     if(/dragon\s*ball\s*super/i.test(state.selected?.name||'')){
       const level=instance.levels?.[0],diagnostic=$('#player-status');
       const codecs=[level?.videoCodec,level?.audioCodec].filter(Boolean).join(' + ');
       if(diagnostic){diagnostic.textContent='Manifesto recebido. Codec informado: '+(codecs||'não identificado')+'. Aguardando segmento de vídeo…';diagnostic.hidden=false;}
@@ -689,7 +689,7 @@ async function startMediaPlayback(video,url,isChannel){
      });
     });
     instance.on(Hls.Events.FRAG_LOADED,(_event,data)=>{
-     if(!isCurrent()||channelHls!==instance||!(/dragon\s*ball\\s*super/i.test(state.selected?.name||'')))return;
+     if(!isCurrent()||channelHls!==instance||!(/dragon\s*ball\s*super/i.test(state.selected?.name||'')))return;
      const format=inspectHlsSegmentFormat(data?.payload);
      const bytes=data?.payload?.byteLength??data?.payload?.length??0;
      const kind=data?.frag?.type||'segmento';
@@ -700,7 +700,7 @@ async function startMediaPlayback(video,url,isChannel){
     instance.on(Hls.Events.FRAG_PARSING_INIT_SEGMENT,(_event,data)=>{
      const videoCodec=data?.tracks?.video?.codec||data?.tracks?.video?.metadata?.codec;
      const audioCodec=data?.tracks?.audio?.codec||data?.tracks?.audio?.metadata?.codec;
-     if(/dragon\s*ball\\s*super/i.test(state.selected?.name||'')){
+     if(/dragon\s*ball\s*super/i.test(state.selected?.name||'')){
       const diagnostic=$('#player-status'),tracks=[videoCodec,audioCodec].filter(Boolean).join(' + ');
       if(diagnostic&&tracks){diagnostic.textContent='Codecs detectados no segmento: '+tracks+'.';diagnostic.hidden=false;}
      }
@@ -767,7 +767,7 @@ function playCurrent(){
  state.activeProgressKey=nextKey;state.lastProgressWrite=0;state.activeUrl=ep.url;
  $('#player-title').textContent=(state.selected?.name||'ENCONTREAQUIX')+(ep.episode?' · '+(ep.display||('Episódio '+ep.episode)):'');
  updateEpisodeNavigation(ep);playerStatus('');
- if(isChannel&&/dragon\s*ball\\s*super/i.test(state.selected?.name||'')){
+ if(isChannel&&/dragon\s*ball\s*super/i.test(state.selected?.name||'')){
   const diagnostic=$('#player-status');
   if(diagnostic){diagnostic.textContent='Analisando transmissão: aguardando informações do vídeo…';diagnostic.className='player-status';diagnostic.hidden=false;}
  }
