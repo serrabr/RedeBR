@@ -67,13 +67,13 @@ function findMetadataMatch(item,data){
  if(!data||!item?.name)return null;
  const normalized=normalizeMetadataTitle(item.name),cacheKey=(data.catalogKey||'x')+':'+normalized;
  if(metadataMatchCache.has(cacheKey))return metadataMatchCache.get(cacheKey);
- const exacts=data.index.get(normalized);if(exacts){const itemYear=Number((String(item.name).match(/\\b(19|20)\\d{2}\\b/)||[])[0]);const exact=exacts.find(entry=>itemYear&&Number(entry.ano)===itemYear)||exacts[0];metadataMatchCache.set(cacheKey,exact);return exact}
+ const exacts=data.index.get(normalized);if(exacts){const itemYear=Number((String(item.name).match(/\b(19|20)\d{2}\b/)||[])[0]);const exact=exacts.find(entry=>itemYear&&Number(entry.ano)===itemYear)||exacts[0];metadataMatchCache.set(cacheKey,exact);return exact}
  const tokens=metadataTitleTokens(normalized);if(!tokens.length){metadataMatchCache.set(cacheKey,null);return null}
  const candidates=new Set();
  for(const token of tokens){const list=data.tokenIndex.get(token)||[];for(const entry of list)candidates.add(entry)}
  let best=null,bestScore=0,second=0;
  for(const entry of candidates){
-  const itemYear=Number((String(item.name).match(/\\b(19|20)\\d{2}\\b/)||[])[0]);
+  const itemYear=Number((String(item.name).match(/\b(19|20)\d{2}\b/)||[])[0]);
   const score=Math.min(1,titleSimilarity(normalized,entry.titulo)+(itemYear&&Number(entry.ano)===itemYear?0.04:0));
   if(score>bestScore){second=bestScore;bestScore=score;best=entry}else if(score>second)second=score;
  }
