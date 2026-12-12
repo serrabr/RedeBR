@@ -626,6 +626,7 @@ async function startMediaPlayback(video,url,isChannel){
  video.pause();video.removeAttribute('src');video.load();
  const isHls=/\\.m3u8(?:$|[?#])/i.test(url);
  const isCurrent=()=>token===channelPlaybackToken&&(!isChannel||state.selected?.kind==='channel'&&state.selectedEpisode?.url===url);
+ if(isChannel){channelHasPlayed=false;scheduleChannelStartCheck(token)}
  const startNative=()=>{
   video.src=proxiedMediaUrl(url);
   const attempt=video.play();
