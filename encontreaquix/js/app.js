@@ -92,10 +92,10 @@ async function getIndex(key){
  const cfg=CONFIG[key],base=SOURCE+cfg.folder+'/';
  if(key==='series'||key==='novelas'){
   const catalogFile=key==='series'?'series_catalog_index.json':'novelas_catalog_index.json';
-  const catalogResponse=await fetch(base+catalogFile+'?v=20261211-lazy-1',{cache:'no-cache'});
+  const catalogResponse=await fetch(base+catalogFile+'?v=20261212-episode-shards-1',{cache:'no-cache'});
   if(catalogResponse.ok){
    const catalog=await catalogResponse.json();
-   if(catalog.version!==1||!Array.isArray(catalog.items))throw new Error('O índice leve de '+cfg.label+' está inválido.');
+   if(![1,2].includes(catalog.version)||!Array.isArray(catalog.items))throw new Error('O índice leve de '+cfg.label+' está inválido.');
    return {base,catalog};
   }
   if(catalogResponse.status!==404)throw new Error('Falha ao abrir '+catalogFile+' (HTTP '+catalogResponse.status+').');
@@ -463,20 +463,62 @@ async function loadSeriesPart(base,file){
   throw error;
  }
 }
+const episodeShardCache=new Map();
+async function loadEpisodeShard(base,file){
+ const cacheKey=base+file;
+ if(episodeShardCache.has(cacheKey)){
+  const cached=episodeShardCache.get(cacheKey);
+  episodeShardCache.delete(cacheKey);episodeShardCache.set(cacheKey,cached);
+  return await cached;
+ }
+ const task=(async()=>{
+  const response=await fetch(base+file,{cache:'default'});
+  if(!response.ok)throw new Error('Falha ao abrir o índice de episódios (HTTP '+response.status+').');
+  const data=await response.json();
+  if(data.version!==1||!data.items||typeof data.items!=='object')throw new Error('O índice de episódios está inválido.');
+  return data.items;
+ })();
+ episodeShardCache.set(cacheKey,task);
+ try{
+  const items=await task;
+  episodeShardCache.set(cacheKey,items);
+  while(episodeShardCache.size>2)episodeShardCache.delete(episodeShardCache.keys().next().value);
+  return items;
+ }catch(error){
+  episodeShardCache.delete(cacheKey);
+  throw error;
+ }
+}
 async function ensureEpisodes(item){
  if(item.episodesLoaded===true||(Array.isArray(item.seasons)&&item.seasons.length&&Array.isArray(item.seasons[0].episodes))){item.episodesLoaded=true;return item}
  if(item._episodesPromise)return item._episodesPromise;
- if(!Array.isArray(item.parts)||!item.parts.length)throw new Error('Não foi possível localizar os arquivos desta série no catálogo.');
  const key=item.catalogType||'series',base=SOURCE+CONFIG[key].folder+'/';
  const task=(async()=>{
   const seasons=new Map(),target=clean(item.name).toLocaleLowerCase('pt-BR');
-  const parts=await Promise.all(item.parts.map(file=>loadSeriesPart(base,file)));
-  for(const entries of parts){
-   for(const ep of entries){
-    if(clean(ep.name).toLocaleLowerCase('pt-BR')!==target)continue;
-    if(!seasons.has(ep.season))seasons.set(ep.season,[]);
-    seasons.get(ep.season).push(ep);
+  let selectedEpisodes=[];
+  if(item.shard){
+   try{
+    const shard=await loadEpisodeShard(base,item.shard);
+    const records=shard[item.id];
+    if(Array.isArray(records))selectedEpisodes=records.map(record=>({
+     name:item.name,display:record.display||'',logo:item.logo||'',group:item.group||'',
+     url:record.url,season:Number(record.season)||1,episode:Number(record.episode)||0,kind:'series'
+    }));
+   }catch(error){console.warn('Índice compacto indisponível; usando lista M3U.',error)}
+  }
+  if(!selectedEpisodes.length){
+   if(!Array.isArray(item.parts)||!item.parts.length)throw new Error('Não foi possível localizar os arquivos desta série no catálogo.');
+   const parts=await Promise.all(item.parts.map(file=>loadSeriesPart(base,file)));
+   for(const entries of parts){
+    for(const ep of entries){
+     if(clean(ep.name).toLocaleLowerCase('pt-BR')===target)selectedEpisodes.push(ep);
+    }
    }
+  }
+  for(const ep of selectedEpisodes){
+   if(!ep.url)continue;
+   if(!seasons.has(ep.season))seasons.set(ep.season,[]);
+   seasons.get(ep.season).push(ep);
   }
   if(!seasons.size)throw new Error('Não encontrei os episódios desta série nos arquivos do catálogo.');
   item.seasons=[...seasons.entries()].sort((a,b)=>a[0]-b[0]).map(([season,episodes])=>({season,episodes:episodes.sort((a,b)=>a.episode-b.episode)}));
