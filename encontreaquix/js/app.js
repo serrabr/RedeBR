@@ -688,8 +688,8 @@ async function startMediaPlayback(video,url,isChannel){
      const format=inspectHlsSegmentFormat(data?.payload);
      if(!format)return;
      const label=format==='fMP4'?'fMP4 (fragmentos MP4)':'MPEG-TS (transporte .ts)';
-     const meta=$('#channel-current-meta');
-     if(meta)meta.textContent=(state.selected?.group||'Canal ao vivo')+' · Diagnóstico: '+label;
+     const diagnostic=$('#player-status');
+     if(diagnostic){diagnostic.textContent='Diagnóstico do canal: '+label;diagnostic.hidden=false;}
     });
     instance.on(Hls.Events.FRAG_PARSING_INIT_SEGMENT,(_event,data)=>{
      const videoCodec=data?.tracks?.video?.codec||data?.tracks?.video?.metadata?.codec;
