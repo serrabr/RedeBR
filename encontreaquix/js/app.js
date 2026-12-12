@@ -664,7 +664,7 @@ function mediaErrorMessage(video){
  return 'Não foi possível iniciar a reprodução neste navegador. Tente abrir externamente.';
 }
 const PLAYER_PROXY='https://encontreaquix-player.serrabrkalli.workers.dev';
-let channelHls=null,hlsLibraryPromise=null,channelPlaybackToken=0,channelStartTimer=null,channelTried=new Set(),channelHasPlayed=false;
+let channelHls=null,hlsLibraryPromise=null,channelPlaybackToken=0,channelStartTimer=null,channelTried=new Set(),channelHasPlayed=false,channelRecoveryAttempted=false;
 function clearChannelStartTimer(){if(channelStartTimer){clearTimeout(channelStartTimer);channelStartTimer=null}}
 function destroyChannelHls(){if(channelHls){try{channelHls.destroy()}catch{}channelHls=null}}
 function autoAdvanceChannel(reason,token){
@@ -726,8 +726,9 @@ function loadHlsLibrary(){
  return hlsLibraryPromise;
 }
 async function startMediaPlayback(video,url,isChannel){
- const token=isChannel?++channelPlaybackToken:++channelPlaybackToken;
+ const token=++channelPlaybackToken;
  clearChannelStartTimer();destroyChannelHls();
+ channelRecoveryAttempted=false;
  video.pause();video.removeAttribute('src');video.load();
  const isHls=/\.m3u8(?:$|[?#])/i.test(url);
  const isCurrent=()=>token===channelPlaybackToken&&(!isChannel||state.selected?.kind==='channel'&&state.selectedEpisode?.url===url);
@@ -786,17 +787,30 @@ async function startMediaPlayback(video,url,isChannel){
     });
     instance.on(Hls.Events.ERROR,(_event,data)=>{
      if(!isCurrent()||channelHls!==instance)return;
+     const mediaError=data.error||data.err||data.event?.error||null;
+     const mediaSource=video.srcObject||null;
      const detail={
       type:data.type,details:data.details||'',fatal:!!data.fatal,
-      reason:data.reason||'',response:data.response?{code:data.response.code,text:data.response.text}:null,
-      url:data.url||data.context?.url||'',frag:data.frag?{sn:data.frag.sn,type:data.frag.type,level:data.frag.level}:null
+      reason:data.reason||'',exception:mediaError?.message||mediaError?.name||'',
+      exceptionName:mediaError?.name||'',parent:data.parent||'',
+      mimeType:data.mimeType||'',response:data.response?{code:data.response.code,text:data.response.text}:null,
+      url:data.url||data.context?.url||'',frag:data.frag?{sn:data.frag.sn,type:data.frag.type,level:data.frag.level,url:data.frag.url||''}:null,
+      video:{errorCode:video.error?.code||0,errorMessage:video.error?.message||'',readyState:video.readyState,networkState:video.networkState,currentTime:video.currentTime},
+      codecs:(instance.levels||[]).map(level=>({video:level.videoCodec||'',audio:level.audioCodec||''})).slice(0,4)
      };
      window.__encontreaquixHlsLastError=detail;
      console.error('[ENCONTREAQUIX] HLS.js error:',detail,data);
      if(!data.fatal)return;
+     const appendFailure=/bufferAppendError|bufferAppendingError/i.test(data.details||'');
+     if(data.type===Hls.ErrorTypes.MEDIA_ERROR&&appendFailure&&!channelRecoveryAttempted&&typeof instance.recoverMediaError==='function'){
+      channelRecoveryAttempted=true;
+      playerStatus('O navegador recusou um segmento HLS ('+(data.details||'erro de buffer')+'). Reconstruindo o buffer uma vez para tentar recuperar a transmissão…');
+      try{instance.recoverMediaError();return}catch(recoveryError){detail.recoveryError=recoveryError?.message||String(recoveryError);window.__encontreaquixHlsLastError=detail;console.warn('[ENCONTREAQUIX] Falha na recuperação do buffer:',recoveryError);}
+     }
      const message=data.type===Hls.ErrorTypes.NETWORK_ERROR?'Falha de rede HLS':
       data.type===Hls.ErrorTypes.MEDIA_ERROR?'Falha de mídia/decodificação HLS':'Falha fatal HLS';
-     autoAdvanceChannel(message+': '+(data.details||data.reason||data.type),token);
+     const cause=detail.exception||detail.reason||data.details||data.type;
+     autoAdvanceChannel(message+': '+cause,token);
     });
     return;
    }
