@@ -17,6 +17,19 @@ const format=n=>Number(n||0).toLocaleString('pt-BR');
 const clean=s=>(s||'').replace(/\s+/g,' ').trim();
 
 const WALLPAPERS=["1495699-popular-4k-movie-wallpapers-3840x2160-pictures.jpg","1495700-gorgerous-4k-movie-wallpapers-3840x2160-for-android.jpg","1495701-beautiful-4k-movie-wallpapers-2700x1519-for-windows.jpg","1495702-top-4k-movie-wallpapers-3123x1757-for-computer.jpg","1495703-free-4k-movie-wallpapers-2880x1800-for-samsung.jpg","1495704-amazing-4k-movie-wallpapers-3840x2160-large-resolution.jpg","1495705-large-4k-movie-wallpapers-2880x1800.jpg","1495706-download-4k-movie-wallpapers-3840x2160-for-android-40.jpg","1495707-free-download-4k-movie-wallpapers-3158x2123-for-windows-10.jpg","1495708-4k-movie-wallpapers-3840x2160-laptop.jpg","1495709-download-free-4k-movie-wallpapers-3840x2160-desktop.jpg","1495711-popular-4k-movie-wallpapers-2560x1600-for-retina.jpg","1495712-4k-movie-wallpapers-3840x2160-for-windows-10.jpg","1495713-4k-movie-wallpapers-3840x2160-for-android-40.jpg","1495714-4k-movie-wallpapers-2880x1800-for-meizu.jpg","1495715-widescreen-4k-movie-wallpapers-3840x2160-htc.jpg","1495716-4k-movie-wallpapers-3840x2160-windows-xp.jpg","1495717-4k-movie-wallpapers-3840x2160-full-hd.jpg","1495718-top-4k-movie-wallpapers-3840x2160.jpg","1495719-4k-movie-wallpapers-3840x2160-computer.jpg","1495720-4k-movie-wallpapers-3840x2160-macbook.jpg","1495721-download-free-4k-movie-wallpapers-3840x2160-for-retina.jpg","1495722-4k-movie-wallpapers-3840x2160-for-4k.jpg","1495723-4k-movie-wallpapers-2880x1800-for-mobile.jpg","1495724-gorgerous-4k-movie-wallpapers-2126x1196-screen.jpg","1495725-download-4k-movie-wallpapers-3840x2160-mac.jpg","1495726-4k-movie-wallpapers-3840x2160-windows-10.jpg","1495727-download-4k-movie-wallpapers-3840x2160-for-meizu.jpg","1495729-cool-4k-movie-wallpapers-3840x2160-windows.jpg","1495730-free-download-4k-movie-wallpapers-3840x2160-for-iphone-7.jpg","1495731-beautiful-4k-movie-wallpapers-3840x2160.jpg","1495732-most-popular-4k-movie-wallpapers-3840x2160-for-computer.jpg","1495733-4k-movie-wallpapers-2880x1800-for-tablet.jpg","1495734-download-free-4k-movie-wallpapers-3840x2160-macbook.jpg","1495735-popular-4k-movie-wallpapers-3840x2160-for-meizu.jpg","1495736-free-download-4k-movie-wallpapers-3840x2160-picture.jpg","1495737-new-4k-movie-wallpapers-3840x2160.jpg","1495738-4k-movie-wallpapers-3840x2160-iphone.jpg","1495739-4k-movie-wallpapers-3562x1913-720p.jpg","1495740-beautiful-4k-movie-wallpapers-3840x2160-images.jpg","1495741-4k-movie-wallpapers-3840x2160-for-windows-10.jpg","1495742-beautiful-4k-movie-wallpapers-1920x1080-photo.jpg","1495743-cool-4k-movie-wallpapers-3840x2160-iphone.jpg","1495744-free-download-4k-movie-wallpapers-3840x2160-for-macbook.jpg","1495745-4k-movie-wallpapers-3840x2160-for-iphone-6.jpg","1495746-4k-movie-wallpapers-2093x1178-for-android-50.jpg","1495747-4k-movie-wallpapers-3840x2160-windows.jpg","1495748-4k-movie-wallpapers-3840x2160-desktop.jpg","1495749-beautiful-4k-movie-wallpapers-3840x2160.jpg","1495750-widescreen-4k-movie-wallpapers-1920x1080-for-iphone-7.jpg","1495751-gorgerous-4k-movie-wallpapers-3840x2160-for-meizu.jpg","1495752-best-4k-movie-wallpapers-3840x2160.jpg","1495753-4k-movie-wallpapers-3840x2160-for-samsung.jpg","1495754-free-download-4k-movie-wallpapers-1920x1080-full-hd.jpg","1495755-vertical-4k-movie-wallpapers-1920x1200.jpg","1495756-gorgerous-4k-movie-wallpapers-3452x2158-windows-10.jpg","1495757-cool-4k-movie-wallpapers-1920x1200-for-phones.jpg","1495759-4k-movie-wallpapers-3840x2160-free-download.jpg","1495760-large-4k-movie-wallpapers-3840x2160-for-computer.jpg","1495761-most-popular-4k-movie-wallpapers-3840x2160-hd-for-mobile.jpg","1495762-free-download-4k-movie-wallpapers-3840x2160.jpg","1495763-widescreen-4k-movie-wallpapers-1920x1080.jpg","1495764-full-size-4k-movie-wallpapers-3840x2160.jpg","1495765-download-free-4k-movie-wallpapers-3840x2160-hd-1080p.jpg","1495766-4k-movie-wallpapers-3840x2160-for-iphone-5s.jpg","966943-best-letter-c-wallpapers-1920x1080-for-ipad-pro.jpg"];
+let wallpaperRotationTimer=null,wallpaperRotationStep=null,wallpaperPlaybackActive=false;
+function startWallpaperRotationTimer(){
+ if(wallpaperPlaybackActive||!wallpaperRotationStep||wallpaperRotationTimer!==null)return;
+ wallpaperRotationTimer=window.setInterval(wallpaperRotationStep,14000);
+}
+function pauseWallpaperRotation(){
+ wallpaperPlaybackActive=true;
+ if(wallpaperRotationTimer!==null){window.clearInterval(wallpaperRotationTimer);wallpaperRotationTimer=null}
+}
+function resumeWallpaperRotation(){
+ wallpaperPlaybackActive=false;
+ startWallpaperRotationTimer();
+}
 function startWallpaperRotation(){
  const stage=$('#wallpaper-stage');
  const layers=[$('#wallpaper-a'),$('#wallpaper-b')];
@@ -46,9 +59,9 @@ function startWallpaperRotation(){
  let firstFallbackTried=false;
  first.onload=()=>{
   layers[0].style.backgroundImage='url("'+first.src+'")';
-  if(!reduceMotion)window.setInterval(showNext,14000);
+  if(!reduceMotion){wallpaperRotationStep=showNext;startWallpaperRotationTimer();}
  };
- first.onerror=()=>{if(!firstFallbackTried){firstFallbackTried=true;first.src=root+order[(current-1)%order.length];}else if(!reduceMotion)window.setInterval(showNext,14000)};
+ first.onerror=()=>{if(!firstFallbackTried){firstFallbackTried=true;first.src=root+order[(current-1)%order.length];}else if(!reduceMotion){wallpaperRotationStep=showNext;startWallpaperRotationTimer()}};
  first.src=optimizedUrl(order[current++]);
 }
 
@@ -426,18 +439,44 @@ function parseSelectedEpisodes(raw,item){
  }
  return out;
 }
+const seriesPartCache=new Map();
+async function loadSeriesPart(base,file){
+ const cacheKey=base+file;
+ if(seriesPartCache.has(cacheKey)){
+  const cached=seriesPartCache.get(cacheKey);
+  seriesPartCache.delete(cacheKey);seriesPartCache.set(cacheKey,cached);
+  return await cached;
+ }
+ const task=(async()=>{
+  const response=await fetch(base+file,{cache:'default'});
+  if(!response.ok)throw new Error('Falha ao abrir os episódios (HTTP '+response.status+').');
+  return parseM3U(await response.text(),'series');
+ })();
+ seriesPartCache.set(cacheKey,task);
+ try{
+  const entries=await task;
+  seriesPartCache.set(cacheKey,entries);
+  while(seriesPartCache.size>2)seriesPartCache.delete(seriesPartCache.keys().next().value);
+  return entries;
+ }catch(error){
+  seriesPartCache.delete(cacheKey);
+  throw error;
+ }
+}
 async function ensureEpisodes(item){
  if(item.episodesLoaded===true||(Array.isArray(item.seasons)&&item.seasons.length&&Array.isArray(item.seasons[0].episodes))){item.episodesLoaded=true;return item}
  if(item._episodesPromise)return item._episodesPromise;
  if(!Array.isArray(item.parts)||!item.parts.length)throw new Error('Não foi possível localizar os arquivos desta série no catálogo.');
  const key=item.catalogType||'series',base=SOURCE+CONFIG[key].folder+'/';
  const task=(async()=>{
-  const seasons=new Map();
-  for(const file of item.parts){
-   const response=await fetch(base+file,{cache:'default'});
-   if(!response.ok)throw new Error('Falha ao abrir os episódios (HTTP '+response.status+').');
-   const episodes=parseSelectedEpisodes(await response.text(),item);
-   for(const ep of episodes){if(!seasons.has(ep.season))seasons.set(ep.season,[]);seasons.get(ep.season).push(ep)}
+  const seasons=new Map(),target=clean(item.name).toLocaleLowerCase('pt-BR');
+  const parts=await Promise.all(item.parts.map(file=>loadSeriesPart(base,file)));
+  for(const entries of parts){
+   for(const ep of entries){
+    if(clean(ep.name).toLocaleLowerCase('pt-BR')!==target)continue;
+    if(!seasons.has(ep.season))seasons.set(ep.season,[]);
+    seasons.get(ep.season).push(ep);
+   }
   }
   if(!seasons.size)throw new Error('Não encontrei os episódios desta série nos arquivos do catálogo.');
   item.seasons=[...seasons.entries()].sort((a,b)=>a[0]-b[0]).map(([season,episodes])=>({season,episodes:episodes.sort((a,b)=>a.episode-b.episode)}));
@@ -651,7 +690,7 @@ async function startMediaPlayback(video,url,isChannel){
  const token=isChannel?++channelPlaybackToken:++channelPlaybackToken;
  clearChannelStartTimer();destroyChannelHls();
  video.pause();video.removeAttribute('src');video.load();
- const isHls=/\\.m3u8(?:$|[?#])/i.test(url);
+ const isHls=/\.m3u8(?:$|[?#])/i.test(url);
  const isCurrent=()=>token===channelPlaybackToken&&(!isChannel||state.selected?.kind==='channel'&&state.selectedEpisode?.url===url);
  if(isChannel){channelHasPlayed=false;scheduleChannelStartCheck(token)}
  const startNative=()=>{
@@ -757,6 +796,7 @@ function proxiedMediaUrl(original){
 }
 function playCurrent(){
  const ep=state.selectedEpisode;if(!ep?.url)return;
+ pauseWallpaperRotation();
  const isChannel=state.selected?.kind==='channel',playerPanel=$('.player-panel');
  if(!isChannel&&state.tab!=='channels'){channelPlaybackToken++;clearChannelStartTimer();destroyChannelHls()}
  if(isChannel){$('#channels-player-host').append(playerPanel);playerPanel.hidden=false;$('#channels-player-empty').hidden=true;$('#player-modal').classList.remove('open');$('#player-modal').setAttribute('aria-hidden','true');updateChannelCurrent(state.selected);renderChannelsView()}else{$('#player-modal').append(playerPanel);playerPanel.hidden=false}
@@ -780,7 +820,7 @@ function closeDetails(fromHistory=false){
  state.detailLoadToken++;
  const dialog=$('#detail-modal');dialog.classList.remove('open');dialog.setAttribute('aria-hidden','true');restoreFocus(detailFocusReturn);detailFocusReturn=null
 }
-function closePlayer(){const v=$('#video'),isChannel=state.selected?.kind==='channel';channelPlaybackToken++;clearChannelStartTimer();saveProgress(true);destroyChannelHls();v.pause();clearPlayerStallTimer();v.removeAttribute('src');v.load();state.activeProgressKey=null;state.resumeAt=0;playerStatus('');renderContinue();if(isChannel){$('.player-panel').hidden=true;$('#player-modal').append($('.player-panel'));$('#channels-player-empty').hidden=false;}else{$('#player-modal').classList.remove('open');$('#player-modal').setAttribute('aria-hidden','true');restoreFocus(playerReturnFocus);}playerReturnFocus=null;playerHistoryRoute=null}
+function closePlayer(){resumeWallpaperRotation();const v=$('#video'),isChannel=state.selected?.kind==='channel';channelPlaybackToken++;clearChannelStartTimer();saveProgress(true);destroyChannelHls();v.pause();clearPlayerStallTimer();v.removeAttribute('src');v.load();state.activeProgressKey=null;state.resumeAt=0;playerStatus('');renderContinue();if(isChannel){$('.player-panel').hidden=true;$('#player-modal').append($('.player-panel'));$('#channels-player-empty').hidden=false;}else{$('#player-modal').classList.remove('open');$('#player-modal').setAttribute('aria-hidden','true');restoreFocus(playerReturnFocus);}playerReturnFocus=null;playerHistoryRoute=null}
 async function switchTab(key,fromHistory=false){
  if(!CONFIG[key])return;
  if(state.tab==='channels'&&key!=='channels'&&state.selected?.kind==='channel'&&!$('#channels-player-empty').hidden)closePlayer();
@@ -805,7 +845,8 @@ async function switchTab(key,fromHistory=false){
 }
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{$('#catalog').scrollIntoView({behavior:'smooth'});switchTab(b.dataset.go)}));
-$('#search').addEventListener('input',()=>{state.selectedCategory=state.tab==='channels'?'__all__':null;$('#category').value='';state.page=1;applyFilters()});$('#category').addEventListener('change',()=>{if(state.tab==='filmes'||state.tab==='series'||state.tab==='channels'){state.selectedCategory=$('#category').value||(state.tab==='channels'?'__all__':null);state.page=1;applyFilters()}else applyFilters()});$('#sort').addEventListener('change',applyFilters);
+let searchDebounceTimer=null;
+$('#search').addEventListener('input',()=>{state.selectedCategory=state.tab==='channels'?'__all__':null;$('#category').value='';state.page=1;if(searchDebounceTimer!==null)window.clearTimeout(searchDebounceTimer);searchDebounceTimer=window.setTimeout(()=>{searchDebounceTimer=null;applyFilters()},140)});$('#category').addEventListener('change',()=>{if(state.tab==='filmes'||state.tab==='series'||state.tab==='channels'){state.selectedCategory=$('#category').value||(state.tab==='channels'?'__all__':null);state.page=1;applyFilters()}else applyFilters()});$('#sort').addEventListener('change',applyFilters);
 $('#category-back').addEventListener('click',showShelves);
 $('#prev').addEventListener('click',()=>{state.page--;render();$('#catalog').scrollIntoView({behavior:'smooth',block:'start'})});
 $('#next').addEventListener('click',()=>{state.page++;render();$('#catalog').scrollIntoView({behavior:'smooth',block:'start'})});
