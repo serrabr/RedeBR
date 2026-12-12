@@ -21,8 +21,23 @@ const METADATA_URLS={
  filmes:'https://raw.githubusercontent.com/serrabr/CatalogoBR/main/filmes_2015_2026_avaliacao.json',
  series:'https://raw.githubusercontent.com/serrabr/CatalogoBR/main/series_2015_2026_avaliacao.json'
 };
+const metadataMatchCache=new Map();
+const TITLE_NOISE=/\\b(1080p|720p|2160p|4k|uhd|hdrip|webrip|web dl|webdl|bluray|brrip|dvdrip|dual audio|dublado|legendado|nacional| completo|versao estendida|extended|director.?s cut)\\b/gi;
 function normalizeMetadataTitle(value){
- return clean(value).normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('pt-BR').replace(/[^a-z0-9]+/g,' ').trim();
+ return clean(String(value||'')).normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('pt-BR')
+  .replace(/\\[[^\\]]*\\]|\\([^)]*\\)/g,' ')
+  .replace(TITLE_NOISE,' ').replace(/\\b(19|20)\\d{2}\\b/g,' ')
+  .replace(/[^a-z0-9]+/g,' ').replace(/\\s+/g,' ').trim();
+}
+function metadataTitleTokens(value){return normalizeMetadataTitle(value).split(' ').filter(t=>t.length>1)}
+function metadataBigrams(value){const x=' '+normalizeMetadataTitle(value)+' ';const out=new Set();for(let i=0;i<x.length-1;i++)out.add(x.slice(i,i+2));return out}
+function diceSimilarity(a,b){if(!a.size&&!b.size)return 1;let n=0;for(const x of a)if(b.has(x))n++;return 2*n/(a.size+b.size)}
+function titleSimilarity(a,b){
+ const na=normalizeMetadataTitle(a),nb=normalizeMetadataTitle(b);if(!na||!nb)return 0;if(na===nb)return 1;
+ const ta=new Set(metadataTitleTokens(na)),tb=new Set(metadataTitleTokens(nb));
+ const token=diceSimilarity(ta,tb),bi=diceSimilarity(metadataBigrams(na),metadataBigrams(nb));
+ const contain=na.length>5&&(na.includes(nb)||nb.includes(na))?0.94:0;
+ return Math.max(token*.58+bi*.42,contain);
 }
 async function loadMetadata(key){
  if(!METADATA_URLS[key])return null;
@@ -31,26 +46,47 @@ async function loadMetadata(key){
   try{
    const response=await fetch(METADATA_URLS[key],{cache:'default'});
    if(!response.ok)throw new Error('HTTP '+response.status);
-   const entries=await response.json();
-   const index=new Map();
+   const entries=await response.json(),index=new Map(),tokenIndex=new Map();
    for(const entry of entries){
     if(!entry||!entry.titulo)continue;
-    const normalized=normalizeMetadataTitle(entry.titulo);
-    if(normalized&&!index.has(normalized))index.set(normalized,entry);
+    const normalized=normalizeMetadataTitle(entry.titulo);if(!normalized)continue;
+    if(!index.has(normalized))index.set(normalized,entry);
+    for(const token of new Set(metadataTitleTokens(normalized))){
+     if(!tokenIndex.has(token))tokenIndex.set(token,[]);
+     tokenIndex.get(token).push(entry);
+    }
    }
-   return index;
-  }catch(error){console.warn('Metadados '+key+' indisponíveis:',error);return new Map()}
+   return {index,tokenIndex,entries};
+  }catch(error){console.warn('Metadados '+key+' indisponíveis:',error);return {index:new Map(),tokenIndex:new Map(),entries:[]}}
  })();
  metadataCache[key]=task;
  return task;
 }
-function applyItemMetadata(item,index){
- if(!index||!item?.name)return item;
- const metadata=index.get(normalizeMetadataTitle(item.name));
- if(!metadata)return item;
+function findMetadataMatch(item,data){
+ if(!data||!item?.name)return null;
+ const original=String(item.name),normalized=normalizeMetadataTitle(original),cacheKey=(data===metadataCache.filmes?'f:':'s:')+normalized;
+ if(metadataMatchCache.has(cacheKey))return metadataMatchCache.get(cacheKey);
+ const exact=data.index.get(normalized);if(exact){metadataMatchCache.set(cacheKey,exact);return exact}
+ const tokens=metadataTitleTokens(normalized);if(!tokens.length){metadataMatchCache.set(cacheKey,null);return null}
+ const candidates=new Set();
+ for(const token of tokens){const list=data.tokenIndex.get(token)||[];for(const entry of list)candidates.add(entry)}
+ let best=null,bestScore=0,second=0;
+ for(const entry of candidates){
+  const score=titleSimilarity(normalized,entry.titulo);
+  if(score>bestScore){second=bestScore;bestScore=score;best=entry}else if(score>second)second=score;
+ }
+ // Exige alta semelhança e distância suficiente do segundo candidato.
+ const accepted=bestScore>=0.90&&(bestScore-second>=0.055||bestScore>=0.985)?best:null;
+ metadataMatchCache.set(cacheKey,accepted);
+ return accepted;
+}
+function applyItemMetadata(item,data){
+ if(!data||!item?.name)return item;
+ const metadata=findMetadataMatch(item,data);if(!metadata)return item;
  item.year=Number(metadata.ano)||null;
  item.rating=Number(metadata.avaliacao)||0;
  item.genres=Array.isArray(metadata.generos)?metadata.generos:[];
+ item.metadataMatchedBy=normalizeMetadataTitle(item.name)===normalizeMetadataTitle(metadata.titulo)?'exact':'similarity';
  return item;
 }
 
