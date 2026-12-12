@@ -5,7 +5,7 @@ const CONFIG={
  filmes:{folder:'FILMES',index:'filmes_index.json',label:'Filmes',kind:'movie'},
  series:{folder:'SERIES',index:'series_index.json',label:'Séries',kind:'series'},
  novelas:{folder:'SERIES',index:'seriesNovela_index.json',label:'Novelas',kind:'series'},
- channels:{folder:'CANAIS',playlist:'canais.m3u',label:'Canais',kind:'channel'}
+ channels:{playlistUrl:'https://raw.githubusercontent.com/serrabr/CatalogoBR/main/OP2canais.m3u',label:'Canais',kind:'channel'}
 };
 const PAGE_SIZE=30;
 const state={tab:'filmes',loaded:{},loading:{},items:{filmes:[],series:[],novelas:[],channels:[]},filtered:[],page:1,selectedCategory:null,selected:null,selectedEpisode:null,activeUrl:null,resumeAt:0,activeProgressKey:null,lastProgressWrite:0,seriesDetailOpen:false,detailScrollY:0,detailLoadToken:0,restoringRoute:false};
@@ -97,7 +97,7 @@ async function loadCatalog(key){
  if(state.loaded[key])return;
  if(key==='channels'){
   if(state.loading[key])return state.loading[key];
-  const task=(async()=>{const base=SOURCE+CONFIG.channels.folder+'/';const response=await fetch(base+CONFIG.channels.playlist,{cache:'no-cache'});if(!response.ok)throw new Error('Falha ao abrir a lista de canais (HTTP '+response.status+').');state.items.channels=await parseM3U(await response.text(),'channel');if(state.tab==='channels'){loading.hidden=true;refreshFilters();applyFilters()}})();
+  const task=(async()=>{const response=await fetch(CONFIG.channels.playlistUrl,{cache:'no-cache'});if(!response.ok)throw new Error('Falha ao abrir a lista de canais (HTTP '+response.status+').');state.items.channels=await parseM3U(await response.text(),'channel');if(state.tab==='channels'){loading.hidden=true;refreshFilters();applyFilters()}})();
   state.loading[key]=task;try{await task;state.loaded[key]=true}finally{if(state.loading[key]===task)delete state.loading[key]}return;
  }
  if(state.loading[key])return state.loading[key];
