@@ -494,3 +494,21 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{
 .channel-category small{flex:0 0 auto;min-width:19px;padding:2px 5px;border-radius:10px;background:#ffffff0b;text-align:center;font-variant-numeric:tabular-nums}
 .channel-category.active{border-color:#8abaff;background:rgba(92,153,230,.2);box-shadow:inset 0 0 0 1px rgba(138,186,255,.14);color:#fff}
 @media(max-width:720px){.channels-categories{display:flex;gap:7px;max-height:none;overflow-x:auto;overflow-y:hidden;padding:10px 11px}.channel-category{width:auto;flex:0 0 auto;justify-content:center;white-space:nowrap}.channel-category span{max-width:155px}.channel-category small{min-width:18px}}
+
+
+/* Central de TV: categorias em menu amplo acima da lista e do player */
+.channels-view{grid-template-columns:minmax(270px,340px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);align-items:start}
+.channels-category-menu{grid-column:1/-1;grid-row:1;display:flex;flex-wrap:wrap;align-items:center;gap:9px;padding:13px 15px;margin:0 0 2px;max-height:none;overflow:visible;border:1px solid rgba(138,186,255,.16);border-radius:11px;background:linear-gradient(100deg,rgba(17,29,45,.94),rgba(10,17,27,.94))}
+.channels-category-menu .channel-category{width:auto;flex:0 0 auto;justify-content:center;gap:9px;padding:10px 14px;border-radius:7px;background:rgba(255,255,255,.035);white-space:nowrap}
+.channels-category-menu .channel-category span{max-width:none;overflow:visible;text-overflow:clip}
+.channels-category-menu .channel-category small{min-width:22px}
+.channels-sidebar{grid-column:1;grid-row:2;max-height:760px}
+.channels-stage{grid-column:2;grid-row:2}
+@media(max-width:720px){
+ .channels-view{grid-template-columns:1fr;grid-template-rows:auto auto auto;gap:11px}
+ .channels-category-menu{grid-column:1;grid-row:1;display:flex;flex-wrap:wrap;gap:7px;padding:10px;border-radius:10px}
+ .channels-category-menu .channel-category{flex:0 0 auto;padding:8px 10px;font-size:9px}
+ .channels-category-menu .channel-category span{max-width:none}
+ .channels-sidebar{grid-column:1;grid-row:2}
+ .channels-stage{grid-column:1;grid-row:3}
+}
