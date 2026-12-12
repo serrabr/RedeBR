@@ -684,7 +684,7 @@ async function startMediaPlayback(video,url,isChannel){
      });
     });
     instance.on(Hls.Events.FRAG_LOADED,(_event,data)=>{
-     if(!isCurrent()||channelHls!==instance||!(/dragon\\s*ball\\s*super/i.test(state.selected?.name||'')))return;
+     if(!isCurrent()||channelHls!==instance||!(/dragon\s*ball\s*super/i.test(state.selected?.name||'')))return;
      const format=inspectHlsSegmentFormat(data?.payload);
      if(!format)return;
      const label=format==='fMP4'?'fMP4 (fragmentos MP4)':'MPEG-TS (transporte .ts)';
