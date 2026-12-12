@@ -50,7 +50,8 @@ async function loadMetadata(key){
    for(const entry of entries){
     if(!entry||!entry.titulo)continue;
     const normalized=normalizeMetadataTitle(entry.titulo);if(!normalized)continue;
-    if(!index.has(normalized))index.set(normalized,entry);
+    if(!index.has(normalized))index.set(normalized,[]);
+    index.get(normalized).push(entry);
     for(const token of new Set(metadataTitleTokens(normalized))){
      if(!tokenIndex.has(token))tokenIndex.set(token,[]);
      tokenIndex.get(token).push(entry);
@@ -66,13 +67,14 @@ function findMetadataMatch(item,data){
  if(!data||!item?.name)return null;
  const normalized=normalizeMetadataTitle(item.name),cacheKey=(data.catalogKey||'x')+':'+normalized;
  if(metadataMatchCache.has(cacheKey))return metadataMatchCache.get(cacheKey);
- const exact=data.index.get(normalized);if(exact){metadataMatchCache.set(cacheKey,exact);return exact}
+ const exacts=data.index.get(normalized);if(exacts){const itemYear=Number((String(item.name).match(/\\b(19|20)\\d{2}\\b/)||[])[0]);const exact=exacts.find(entry=>itemYear&&Number(entry.ano)===itemYear)||exacts[0];metadataMatchCache.set(cacheKey,exact);return exact}
  const tokens=metadataTitleTokens(normalized);if(!tokens.length){metadataMatchCache.set(cacheKey,null);return null}
  const candidates=new Set();
  for(const token of tokens){const list=data.tokenIndex.get(token)||[];for(const entry of list)candidates.add(entry)}
  let best=null,bestScore=0,second=0;
  for(const entry of candidates){
-  const score=titleSimilarity(normalized,entry.titulo);
+  const itemYear=Number((String(item.name).match(/\\b(19|20)\\d{2}\\b/)||[])[0]);
+  const score=Math.min(1,titleSimilarity(normalized,entry.titulo)+(itemYear&&Number(entry.ano)===itemYear?0.04:0));
   if(score>bestScore){second=bestScore;bestScore=score;best=entry}else if(score>second)second=score;
  }
  const accepted=bestScore>=0.90&&(bestScore-second>=0.055||bestScore>=0.985)?best:null;
