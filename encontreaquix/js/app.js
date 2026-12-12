@@ -67,14 +67,12 @@ function findMetadataMatch(item,data){
  if(!data||!item?.name)return null;
  const normalized=normalizeMetadataTitle(item.name);
  const itemYear=Number(item.year)||Number((String(item.name).match(/\b(?:19|20)\d{2}\b/)||[])[0])||0;
- // O ano faz parte da chave: o mesmo título pode existir em anos diferentes.
  const cacheKey=(data.catalogKey||'x')+':'+normalized+':'+itemYear;
  if(metadataMatchCache.has(cacheKey))return metadataMatchCache.get(cacheKey);
  const exacts=data.index.get(normalized);
  if(exacts){
   let exact=null;
   if(itemYear)exact=exacts.find(entry=>Number(entry.ano)===itemYear)||null;
-  // Sem ano, só aceita título exato quando não há versões conflitantes.
   if(!exact&&exacts.length===1)exact=exacts[0];
   if(!exact&&!itemYear){
    const years=new Set(exacts.map(entry=>Number(entry.ano)||0));
@@ -83,9 +81,15 @@ function findMetadataMatch(item,data){
   metadataMatchCache.set(cacheKey,exact);
   return exact;
  }
- const tokens=metadataTitleTokens(normalized);if(!tokens.length){metadataMatchCache.set(cacheKey,null);return null}
+ // Correspondência aproximada: usa apenas palavras informativas e raras.
+ // Isso evita comparar milhares de candidatos para cada card e travar a renderização.
+ const tokens=metadataTitleTokens(normalized).filter(token=>token.length>=3);
+ if(!tokens.length){metadataMatchCache.set(cacheKey,null);return null}
+ const ranked=tokens.map(token=>({token,list:data.tokenIndex.get(token)||[]})).filter(x=>x.list.length>0&&x.list.length<=350).sort((a,b)=>a.list.length-b.list.length);
+ if(!ranked.length){metadataMatchCache.set(cacheKey,null);return null}
  const candidates=new Set();
- for(const token of tokens){const list=data.tokenIndex.get(token)||[];for(const entry of list)candidates.add(entry)}
+ for(const entry of ranked.slice(0,2).flatMap(x=>x.list))candidates.add(entry);
+ if(candidates.size>350){metadataMatchCache.set(cacheKey,null);return null}
  let best=null,bestScore=0,second=0;
  for(const entry of candidates){
   const candidateYear=Number(entry.ano)||0;
