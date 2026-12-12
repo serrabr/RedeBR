@@ -645,3 +645,9 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{
  .channel-list-logo{width:33px;height:29px;flex-basis:33px}
  .channel-list-info strong{font-size:8px}
 }
+
+/* Metadados dos cards — padrão BrunoPlay */
+.media-sub.media-meta{display:flex;align-items:center;flex-wrap:wrap;gap:4px 7px;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.45}
+.media-meta-year{color:#aebbd0;font-weight:700}
+.media-meta-rating{color:#e3c27f;font-weight:800}
+.media-meta-category{min-width:0;color:#8293aa}
