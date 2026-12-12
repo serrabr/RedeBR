@@ -56,7 +56,7 @@ startWallpaperRotation();
 const attrPatterns=new Map();
 function attr(line,name){
  let re=attrPatterns.get(name);
- if(!re){re=new RegExp('(?:^|\s)'+name+'="([^"]*)"','i');attrPatterns.set(name,re)}
+ if(!re){re=new RegExp('(?:^|\\s)'+name+'="([^"]*)"','i');attrPatterns.set(name,re)}
  return (line.match(re)||[])[1]||'';
 }
 function titleBase(name){return clean(name).replace(/\s+S\d{1,3}E\d{1,4}.*$/i,'').replace(/\s+T\d{1,3}\s*E\d{1,4}.*$/i,'').replace(/\s+\d{1,2}x\d{1,3}.*$/i,'').replace(/\s+-\s+(?:temporada|season)\s+\d+.*$/i,'').trim()}
