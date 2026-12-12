@@ -548,6 +548,69 @@ function mediaErrorMessage(video){
  return 'Não foi possível iniciar a reprodução neste navegador. Tente abrir externamente.';
 }
 const PLAYER_PROXY='https://encontreaquix-player.serrabrkalli.workers.dev';
+let channelHls=null,hlsLibraryPromise=null;
+function destroyChannelHls(){if(channelHls){try{channelHls.destroy()}catch{}channelHls=null}}
+function loadHlsLibrary(){
+ if(window.Hls)return Promise.resolve(window.Hls);
+ if(!hlsLibraryPromise)hlsLibraryPromise=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.src='https://cdn.jsdelivr.net/npm/hls.js@1.6.13/dist/hls.min.js';
+  script.async=true;
+  script.onload=()=>window.Hls?resolve(window.Hls):reject(new Error('A biblioteca HLS não ficou disponível.'));
+  script.onerror=()=>reject(new Error('Não foi possível carregar o suporte HLS.'));
+  document.head.append(script);
+ });
+ return hlsLibraryPromise;
+}
+async function startMediaPlayback(video,url,isChannel){
+ destroyChannelHls();
+ video.pause();video.removeAttribute('src');video.load();
+ const isHls=/\\.m3u8(?:$|[?#])/i.test(url);
+ if(isChannel&&isHls){
+  try{
+   const Hls=await loadHlsLibrary();
+   if(Hls.isSupported()){
+    channelHls=new Hls({enableWorker:true,lowLatencyMode:true,backBufferLength:30});
+    channelHls.attachMedia(video);
+    channelHls.on(Hls.Events.MEDIA_ATTACHED,()=>channelHls&&channelHls.loadSource(url));
+    channelHls.on(Hls.Events.MANIFEST_PARSED,()=>{if(channelHls)video.play().catch(()=>playerStatus('Toque em reproduzir para iniciar a transmissão.','error'))});
+    channelHls.on(Hls.Events.ERROR,(_event,data)=>{
+     if(!data.fatal)return;
+     const detail=data.type===Hls.ErrorTypes.NETWORK_ERROR?'Falha ao buscar a transmissão HLS. O servidor pode estar indisponível ou bloquear acesso externo.':
+      data.type===Hls.ErrorTypes.MEDIA_ERROR?'Falha ao decodificar o vídeo transmitido.':'O servidor não disponibilizou um fluxo HLS compatível.';
+     playerStatus(detail,'error');
+     if(data.type===Hls.ErrorTypes.NETWORK_ERROR)channelHls?.startLoad();
+     else if(data.type===Hls.ErrorTypes.MEDIA_ERROR)channelHls?.recoverMediaError();
+     else destroyChannelHls();
+    });
+    return;
+   }
+  }catch(error){
+   if(video.canPlayType('application/vnd.apple.mpegurl')){video.src=url;video.play().catch(()=>playerStatus('Toque em reproduzir para iniciar a transmissão.','error'));return}
+   playerStatus(error.message+' Tente abrir o canal externamente.','error');return;
+  }
+  if(video.canPlayType('application/vnd.apple.mpegurl')){video.src=url;video.play().catch(()=>playerStatus('Toque em reproduzir para iniciar a transmissão.','error'));return}
+  playerStatus('Este navegador não conseguiu ativar o suporte HLS. Tente abrir o canal externamente.','error');return;
+ }
+ video.src=proxiedMediaUrl(url);
+ const attempt=video.play();
+ if(attempt&&typeof attempt.catch==='function')attempt.catch(async err=>{
+  let reason=err?.name==='NotAllowedError'?'O navegador bloqueou o início automático. Use os controles do vídeo ou abra externamente.':
+   err?.name==='NotSupportedError'?'O navegador recusou o formato ou endereço. Verificando a resposta do servidor...':
+   'Não foi possível iniciar a reprodução. Verifique a conexão ou abra o endereço original.';
+  playerStatus(reason,'error');
+  if(err?.name==='NotSupportedError'){
+   try{
+    const diagnostic=await fetch(proxiedMediaUrl(url),{method:'GET',headers:{Range:'bytes=0-1'},cache:'no-store'});
+    const type=diagnostic.headers.get('X-Proxy-Upstream-Type')||diagnostic.headers.get('Content-Type')||'não informado';
+    const finalHost=diagnostic.headers.get('X-Proxy-Final-Host')||'não informado';
+    await diagnostic.body?.cancel();
+    playerStatus('Diagnóstico do servidor (GET com teste de trecho): HTTP '+diagnostic.status+' · tipo '+type+' · destino '+finalHost+'.','error');
+   }catch{playerStatus('O navegador não conseguiu consultar o Worker para diagnóstico. Verifique se ele está publicado e se o acesso está liberado.','error')}
+  }
+ });
+}
+
 function proxiedMediaUrl(original){
  try{
   const source=new URL(original);
@@ -568,37 +631,19 @@ function playCurrent(){
  $('#player-title').textContent=(state.selected?.name||'ENCONTREAQUIX')+(ep.episode?' · '+(ep.display||('Episódio '+ep.episode)):'');
  const external=$('#external-play');external.href=ep.url;external.hidden=false;
  updateEpisodeNavigation(ep);playerStatus('');
- video.pause();video.removeAttribute('src');video.load();video.src=proxiedMediaUrl(ep.url);
  if(!state.seriesDetailOpen){const route=history.state?.encontreaquix;if(route?.view==='detail-modal')rememberRoute(route.returnRoute||{view:'catalog',tab:state.tab},true);$('#detail-modal').classList.remove('open');$('#detail-modal').setAttribute('aria-hidden','true')}
  playerReturnFocus=state.seriesDetailOpen?document.activeElement:detailFocusReturn;
  playerHistoryRoute=history.state?.encontreaquix||{view:'catalog',tab:state.tab,search:clean($('#search').value)};
  $('#player-modal').classList.add('open');$('#player-modal').setAttribute('aria-hidden','false');
  $('#player-modal').querySelector('[data-player-close]')?.focus({preventScroll:true});
- const attempt=video.play();
- if(attempt&&typeof attempt.catch==='function')attempt.catch(async err=>{
-  let reason=err?.name==='NotAllowedError'?'O navegador bloqueou o início automático. Use os controles do vídeo ou abra externamente.':
-   err?.name==='NotSupportedError'?'O navegador recusou o formato ou endereço. Verificando a resposta do servidor...':
-   'Não foi possível iniciar a reprodução. Verifique a conexão ou abra o endereço original.';
-  playerStatus(reason,'error');
-  if(err?.name==='NotSupportedError'){
-   try{
-    const diagnostic=await fetch(proxiedMediaUrl(ep.url),{method:'GET',headers:{Range:'bytes=0-1'},cache:'no-store'});
-    const type=diagnostic.headers.get('X-Proxy-Upstream-Type')||diagnostic.headers.get('Content-Type')||'não informado';
-    const finalHost=diagnostic.headers.get('X-Proxy-Final-Host')||'não informado';
-    await diagnostic.body?.cancel();
-    playerStatus('Diagnóstico do servidor (GET com teste de trecho): HTTP '+diagnostic.status+' · tipo '+type+' · destino '+finalHost+'.','error');
-   }catch{
-    playerStatus('O navegador não conseguiu consultar o Worker para diagnóstico. Verifique se ele está publicado e se o acesso está liberado.','error');
-   }
-  }
- });
+ startMediaPlayback(video,ep.url,state.selected?.kind==='channel');
 }
 function closeDetails(fromHistory=false){
  if(!fromHistory&&history.state?.encontreaquix?.view==='detail-modal'){history.back();return}
  state.detailLoadToken++;
  const dialog=$('#detail-modal');dialog.classList.remove('open');dialog.setAttribute('aria-hidden','true');restoreFocus(detailFocusReturn);detailFocusReturn=null
 }
-function closePlayer(){const v=$('#video');saveProgress(true);v.pause();clearPlayerStallTimer();v.removeAttribute('src');v.load();state.activeProgressKey=null;state.resumeAt=0;playerStatus('');renderContinue();$('#player-modal').classList.remove('open');$('#player-modal').setAttribute('aria-hidden','true');restoreFocus(playerReturnFocus);playerReturnFocus=null;playerHistoryRoute=null}
+function closePlayer(){const v=$('#video');saveProgress(true);destroyChannelHls();v.pause();clearPlayerStallTimer();v.removeAttribute('src');v.load();state.activeProgressKey=null;state.resumeAt=0;playerStatus('');renderContinue();$('#player-modal').classList.remove('open');$('#player-modal').setAttribute('aria-hidden','true');restoreFocus(playerReturnFocus);playerReturnFocus=null;playerHistoryRoute=null}
 async function switchTab(key,fromHistory=false){
  if(!CONFIG[key])return;
  if(!fromHistory)rememberRoute({view:'catalog',tab:key,search:''},true);
