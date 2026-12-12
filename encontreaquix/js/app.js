@@ -65,16 +65,36 @@ async function loadMetadata(key){
 }
 function findMetadataMatch(item,data){
  if(!data||!item?.name)return null;
- const normalized=normalizeMetadataTitle(item.name),cacheKey=(data.catalogKey||'x')+':'+normalized;
+ const normalized=normalizeMetadataTitle(item.name);
+ const itemYear=Number(item.year)||Number((String(item.name).match(/\b(?:19|20)\d{2}\b/)||[])[0])||0;
+ // O ano faz parte da chave: o mesmo título pode existir em anos diferentes.
+ const cacheKey=(data.catalogKey||'x')+':'+normalized+':'+itemYear;
  if(metadataMatchCache.has(cacheKey))return metadataMatchCache.get(cacheKey);
- const exacts=data.index.get(normalized);if(exacts){const itemYear=Number((String(item.name).match(/\b(19|20)\d{2}\b/)||[])[0]);const exact=exacts.find(entry=>itemYear&&Number(entry.ano)===itemYear)||exacts[0];metadataMatchCache.set(cacheKey,exact);return exact}
+ const exacts=data.index.get(normalized);
+ if(exacts){
+  let exact=null;
+  if(itemYear)exact=exacts.find(entry=>Number(entry.ano)===itemYear)||null;
+  // Sem ano, só aceita título exato quando não há versões conflitantes.
+  if(!exact&&exacts.length===1)exact=exacts[0];
+  if(!exact&&!itemYear){
+   const years=new Set(exacts.map(entry=>Number(entry.ano)||0));
+   if(years.size===1)exact=exacts[0];
+  }
+  metadataMatchCache.set(cacheKey,exact);
+  return exact;
+ }
  const tokens=metadataTitleTokens(normalized);if(!tokens.length){metadataMatchCache.set(cacheKey,null);return null}
  const candidates=new Set();
  for(const token of tokens){const list=data.tokenIndex.get(token)||[];for(const entry of list)candidates.add(entry)}
  let best=null,bestScore=0,second=0;
  for(const entry of candidates){
-  const itemYear=Number((String(item.name).match(/\b(19|20)\d{2}\b/)||[])[0]);
-  const score=Math.min(1,titleSimilarity(normalized,entry.titulo)+(itemYear&&Number(entry.ano)===itemYear?0.04:0));
+  const candidateYear=Number(entry.ano)||0;
+  let yearAdjustment=0;
+  if(itemYear&&candidateYear){
+   const difference=Math.abs(itemYear-candidateYear);
+   yearAdjustment=difference===0?0.04:difference===1?-0.015:difference>=3?-0.08:-0.04;
+  }
+  const score=Math.min(1,titleSimilarity(normalized,entry.titulo)+yearAdjustment);
   if(score>bestScore){second=bestScore;bestScore=score;best=entry}else if(score>second)second=score;
  }
  const accepted=bestScore>=0.90&&(bestScore-second>=0.055||bestScore>=0.985)?best:null;
