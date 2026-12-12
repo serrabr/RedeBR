@@ -674,6 +674,11 @@ async function startMediaPlayback(video,url,isChannel){
     instance.on(Hls.Events.MEDIA_ATTACHED,()=>{if(isCurrent()&&channelHls===instance)instance.loadSource(url)});
     instance.on(Hls.Events.MANIFEST_PARSED,()=>{
      if(!isCurrent()||channelHls!==instance)return;
+     if(/dragon\\s*ball\\s*super/i.test(state.selected?.name||'')){
+      const level=instance.levels?.[0],diagnostic=$('#player-status');
+      const codecs=[level?.videoCodec,level?.audioCodec].filter(Boolean).join(' + ');
+      if(diagnostic){diagnostic.textContent='Manifesto recebido. Codec informado: '+(codecs||'não identificado')+'. Aguardando segmento de vídeo…';diagnostic.hidden=false;}
+     }
      const hevcLevel=instance.levels?.find(level=>/^(?:hvc1|hev1)/i.test(level.videoCodec||''));
      if(hevcLevel&&stopUnsupportedHevc(hevcLevel.videoCodec,token,instance))return;
      const attempt=video.play();
@@ -684,15 +689,21 @@ async function startMediaPlayback(video,url,isChannel){
      });
     });
     instance.on(Hls.Events.FRAG_LOADED,(_event,data)=>{
-     if(!isCurrent()||channelHls!==instance||!(/dragon\s*ball\s*super/i.test(state.selected?.name||'')))return;
+     if(!isCurrent()||channelHls!==instance||!(/dragon\\s*ball\\s*super/i.test(state.selected?.name||'')))return;
      const format=inspectHlsSegmentFormat(data?.payload);
-     if(!format)return;
-     const label=format==='fMP4'?'fMP4 (fragmentos MP4)':'MPEG-TS (transporte .ts)';
+     const bytes=data?.payload?.byteLength??data?.payload?.length??0;
+     const kind=data?.frag?.type||'segmento';
+     const label=format==='fMP4'?'fMP4':format==='MPEG-TS'?'MPEG-TS':'formato não identificado';
      const diagnostic=$('#player-status');
-     if(diagnostic){diagnostic.textContent='Diagnóstico do canal: '+label;diagnostic.hidden=false;}
+     if(diagnostic){diagnostic.textContent='Segmento recebido ('+kind+'): '+label+(bytes?' · '+Math.round(bytes/1024)+' KB':' · sem tamanho informado')+'.';diagnostic.hidden=false;}
     });
     instance.on(Hls.Events.FRAG_PARSING_INIT_SEGMENT,(_event,data)=>{
      const videoCodec=data?.tracks?.video?.codec||data?.tracks?.video?.metadata?.codec;
+     const audioCodec=data?.tracks?.audio?.codec||data?.tracks?.audio?.metadata?.codec;
+     if(/dragon\\s*ball\\s*super/i.test(state.selected?.name||'')){
+      const diagnostic=$('#player-status'),tracks=[videoCodec,audioCodec].filter(Boolean).join(' + ');
+      if(diagnostic&&tracks){diagnostic.textContent='Codecs detectados no segmento: '+tracks+'.';diagnostic.hidden=false;}
+     }
      if(videoCodec)stopUnsupportedHevc(videoCodec,token,instance);
     });
     instance.on(Hls.Events.ERROR,(_event,data)=>{
@@ -756,6 +767,10 @@ function playCurrent(){
  state.activeProgressKey=nextKey;state.lastProgressWrite=0;state.activeUrl=ep.url;
  $('#player-title').textContent=(state.selected?.name||'ENCONTREAQUIX')+(ep.episode?' · '+(ep.display||('Episódio '+ep.episode)):'');
  updateEpisodeNavigation(ep);playerStatus('');
+ if(isChannel&&/dragon\\s*ball\\s*super/i.test(state.selected?.name||'')){
+  const diagnostic=$('#player-status');
+  if(diagnostic){diagnostic.textContent='Analisando transmissão: aguardando informações do vídeo…';diagnostic.className='player-status';diagnostic.hidden=false;}
+ }
  if(!state.seriesDetailOpen){const route=history.state?.encontreaquix;if(route?.view==='detail-modal')rememberRoute(route.returnRoute||{view:'catalog',tab:state.tab},true);$('#detail-modal').classList.remove('open');$('#detail-modal').setAttribute('aria-hidden','true')}
  if(!isChannel){playerReturnFocus=state.seriesDetailOpen?document.activeElement:detailFocusReturn;playerHistoryRoute=history.state?.encontreaquix||{view:'catalog',tab:state.tab,search:clean($('#search').value)};$('#player-modal').classList.add('open');$('#player-modal').setAttribute('aria-hidden','false');$('#player-modal').querySelector('[data-player-close]')?.focus({preventScroll:true});}
  startMediaPlayback(video,ep.url,isChannel);
