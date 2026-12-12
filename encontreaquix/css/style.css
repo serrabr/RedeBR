@@ -426,3 +426,41 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{
 .channel-poster{aspect-ratio:16/9!important;display:grid;place-items:center;padding:12px;background:linear-gradient(145deg,#18283d,#0d1521)!important}
 .channel-poster img{object-fit:contain!important;padding:8px;filter:drop-shadow(0 5px 12px #0008)}
 @media(max-width:720px){.tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.tab{padding:12px 5px;font-size:10px}.channel-poster{padding:6px}}
+
+
+/* ENCONTREAQUIX — grade dedicada de canais ao vivo */
+#category-view:has(.channel-poster) .category-page-heading{margin-bottom:24px}
+#category-view:has(.channel-poster) .category-page-heading .eyebrow{color:#8abaff;letter-spacing:2px}
+#category-view:has(.channel-poster) #category-title{font-size:clamp(26px,3.5vw,40px);letter-spacing:-.8px}
+#category-view:has(.channel-poster) #category-status{color:#9eb3cd}
+#category-view:has(.channel-poster) .shelf{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:17px}
+#category-view:has(.channel-poster) .media-card{
+ min-width:0;padding:10px;border:1px solid rgba(138,186,255,.13);border-radius:13px;
+ background:linear-gradient(155deg,rgba(20,34,52,.94),rgba(10,16,26,.96));
+ box-shadow:0 8px 24px rgba(0,0,0,.16);transition:transform .2s,border-color .2s,box-shadow .2s
+}
+#category-view:has(.channel-poster) .media-card:hover{transform:translateY(-4px);border-color:rgba(138,186,255,.55);box-shadow:0 13px 30px rgba(0,0,0,.28),0 0 20px rgba(74,132,214,.08)}
+#category-view:has(.channel-poster) .channel-poster{
+ aspect-ratio:16/9!important;min-height:108px;padding:12px;border-radius:9px;
+ background:radial-gradient(ellipse at center,#243b58 0%,#142338 58%,#0c1522 100%)!important
+}
+#category-view:has(.channel-poster) .channel-poster img{max-width:100%;max-height:100%;object-fit:contain!important;padding:9px}
+#category-view:has(.channel-poster) .poster-badge{top:8px;left:8px;font-size:8px;letter-spacing:1px}
+#category-view:has(.channel-poster) .poster-play{width:34px;height:34px}
+#category-view:has(.channel-poster) .media-title{margin:10px 2px 3px;font-size:13px;font-weight:800}
+#category-view:has(.channel-poster) .media-sub{margin:0 2px 2px;color:#91a8c4;font-size:10px}
+#category-view:has(.channel-poster) .pagination{margin-top:28px}
+@media(max-width:1100px){#category-view:has(.channel-poster) .shelf{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}}
+@media(max-width:760px){
+ #category-view:has(.channel-poster) .category-page-heading{margin-bottom:17px}
+ #category-view:has(.channel-poster) .shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #category-view:has(.channel-poster) .media-card{padding:7px;border-radius:10px}
+ #category-view:has(.channel-poster) .channel-poster{min-height:88px;padding:6px}
+ #category-view:has(.channel-poster) .channel-poster img{padding:6px}
+ #category-view:has(.channel-poster) .media-title{font-size:11px;margin-top:7px}
+ #category-view:has(.channel-poster) .media-sub{font-size:9px}
+ #category-view:has(.channel-poster) .poster-badge{font-size:7px}
+ #episode-navigation{flex-wrap:wrap}
+ #episode-navigation button{white-space:nowrap}
+}
+@media(max-width:380px){#category-view:has(.channel-poster) .shelf{gap:8px}#category-view:has(.channel-poster) .channel-poster{min-height:76px}}
