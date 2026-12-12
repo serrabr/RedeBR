@@ -398,7 +398,7 @@ function trapDialogFocus(event,dialog){
  if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}
  else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
 }
-function openChannel(item){channelTried=new Set();state.selected=item;state.selectedEpisode=item;state.seriesDetailOpen=false;state.resumeAt=0;state.activeProgressKey=null;renderChannelsView();playCurrent()}
+function openChannel(item){channelTried=new Set();channelHasPlayed=false;state.selected=item;state.selectedEpisode=item;state.seriesDetailOpen=false;state.resumeAt=0;state.activeProgressKey=null;renderChannelsView();playCurrent()}
 function openDetails(item,fromHistory=false){
  if(item.kind==='channel'){openChannel(item);return}
  if(item.kind==='series'){
@@ -559,7 +559,7 @@ function updateEpisodeNavigation(ep){
 function changeChannel(direction){
  const channels=state.items.channels||[],index=channels.findIndex(item=>item.url===state.selected?.url);
  const next=channels[index+direction];if(!next)return;
- channelTried=new Set();clearChannelStartTimer();destroyChannelHls();state.selected=next;state.selectedEpisode=next;state.resumeAt=0;state.activeProgressKey=null;
+ channelTried=new Set();channelHasPlayed=false;clearChannelStartTimer();destroyChannelHls();state.selected=next;state.selectedEpisode=next;state.resumeAt=0;state.activeProgressKey=null;
  playCurrent();
 }
 function changeSeriesEpisode(direction){
@@ -583,7 +583,7 @@ function mediaErrorMessage(video){
  return 'Não foi possível iniciar a reprodução neste navegador. Tente abrir externamente.';
 }
 const PLAYER_PROXY='https://encontreaquix-player.serrabrkalli.workers.dev';
-let channelHls=null,hlsLibraryPromise=null,channelPlaybackToken=0,channelStartTimer=null,channelTried=new Set();
+let channelHls=null,hlsLibraryPromise=null,channelPlaybackToken=0,channelStartTimer=null,channelTried=new Set(),channelHasPlayed=false;
 function clearChannelStartTimer(){if(channelStartTimer){clearTimeout(channelStartTimer);channelStartTimer=null}}
 function destroyChannelHls(){if(channelHls){try{channelHls.destroy()}catch{}channelHls=null}}
 function autoAdvanceChannel(reason,token){
@@ -603,7 +603,7 @@ function autoAdvanceChannel(reason,token){
 function scheduleChannelStartCheck(token){
  clearChannelStartTimer();
  channelStartTimer=setTimeout(()=>{
-  if(token===channelPlaybackToken&&state.selected?.kind==='channel'&&$('#video').paused){
+  if(token===channelPlaybackToken&&state.selected?.kind==='channel'&&!channelHasPlayed){
    autoAdvanceChannel('Nenhum canal iniciou a reprodução.',token);
   }
  },16000);
@@ -627,11 +627,11 @@ async function startMediaPlayback(video,url,isChannel){
  const isHls=/\\.m3u8(?:$|[?#])/i.test(url);
  const isCurrent=()=>token===channelPlaybackToken&&(!isChannel||state.selected?.kind==='channel'&&state.selectedEpisode?.url===url);
  const startNative=()=>{
-  video.src=url;
+  video.src=proxiedMediaUrl(url);
   const attempt=video.play();
   if(attempt?.then)attempt.then(()=>{if(isChannel&&isCurrent())scheduleChannelStartCheck(token)}).catch(error=>{
    if(!isCurrent())return;
-   if(error?.name==='NotAllowedError'){playerStatus('O navegador bloqueou a reprodução automática. Toque em reproduzir para continuar.','error');return}
+   if(error?.name==='NotAllowedError'){clearChannelStartTimer();playerStatus('O navegador bloqueou a reprodução automática. Toque em reproduzir para continuar.','error');return}
    if(isChannel)autoAdvanceChannel('O navegador recusou esta transmissão.',token);
    else playerStatus('Não foi possível iniciar a reprodução.','error');
   });
@@ -649,7 +649,7 @@ async function startMediaPlayback(video,url,isChannel){
      const attempt=video.play();
      if(attempt?.then)attempt.then(()=>{if(isCurrent())scheduleChannelStartCheck(token)}).catch(error=>{
       if(!isCurrent())return;
-      if(error?.name==='NotAllowedError')playerStatus('O navegador bloqueou a reprodução automática. Toque em reproduzir para continuar.','error');
+      if(error?.name==='NotAllowedError'){clearChannelStartTimer();playerStatus('O navegador bloqueou a reprodução automática. Toque em reproduzir para continuar.','error');}
       else autoAdvanceChannel('Não foi possível iniciar o fluxo HLS.',token);
      });
     });
@@ -771,7 +771,7 @@ video.addEventListener('stalled',()=>{
   if(!video.paused&&video.readyState<HTMLMediaElement.HAVE_FUTURE_DATA)playerStatus('A transferência continua sem avançar. Verifique a conexão ou abra o endereço original.','error');
  },9000);
 });
-video.addEventListener('playing',()=>{if(state.selected?.kind==='channel')clearChannelStartTimer()});
+video.addEventListener('playing',()=>{if(state.selected?.kind==='channel'){channelHasPlayed=true;clearChannelStartTimer()}});
 video.addEventListener('error',()=>{clearPlayerStallTimer();if(state.selected?.kind==='channel')autoAdvanceChannel(mediaErrorMessage(video),channelPlaybackToken);else playerStatus(mediaErrorMessage(video),'error')});
 
 window.addEventListener('popstate',async()=>{
