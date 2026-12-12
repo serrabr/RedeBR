@@ -608,6 +608,22 @@ function scheduleChannelStartCheck(token){
   }
  },16000);
 }
+function hevcCodecSupported(codec){
+ const MediaSourceClass=window.MediaSource||window.WebKitMediaSource;
+ if(!MediaSourceClass?.isTypeSupported||!codec)return false;
+ try{return MediaSourceClass.isTypeSupported('video/mp4; codecs="'+codec+'"')}catch{return false}
+}
+function stopUnsupportedHevc(codec,token,instance){
+ if(token!==channelPlaybackToken||state.selected?.kind!=='channel'||channelHls!==instance)return false;
+ if(!/^(?:hvc1|hev1)/i.test(codec||'')||hevcCodecSupported(codec))return false;
+ channelHasPlayed=true;clearChannelStartTimer();
+ try{instance.stopLoad()}catch{}
+ try{instance.detachMedia()}catch{}
+ destroyChannelHls();videoPauseForCodec();
+ playerStatus('Este canal transmite vídeo em H.265/HEVC ('+codec+'), mas seu navegador não oferece decodificação desse formato. O áudio pode funcionar mesmo sem imagem. Para assistir, abra este canal em um player compatível, como VLC, ou use um navegador/dispositivo com suporte a HEVC. Os demais canais não são afetados.','error');
+ return true;
+}
+function videoPauseForCodec(){const video=$('#video');video.pause();video.removeAttribute('src');video.load()}
 function loadHlsLibrary(){
  if(window.Hls)return Promise.resolve(window.Hls);
  if(!hlsLibraryPromise)hlsLibraryPromise=new Promise((resolve,reject)=>{
@@ -647,12 +663,18 @@ async function startMediaPlayback(video,url,isChannel){
     instance.on(Hls.Events.MEDIA_ATTACHED,()=>{if(isCurrent()&&channelHls===instance)instance.loadSource(url)});
     instance.on(Hls.Events.MANIFEST_PARSED,()=>{
      if(!isCurrent()||channelHls!==instance)return;
+     const hevcLevel=instance.levels?.find(level=>/^(?:hvc1|hev1)/i.test(level.videoCodec||''));
+     if(hevcLevel&&stopUnsupportedHevc(hevcLevel.videoCodec,token,instance))return;
      const attempt=video.play();
      if(attempt?.then)attempt.then(()=>{if(isCurrent())scheduleChannelStartCheck(token)}).catch(error=>{
       if(!isCurrent())return;
       if(error?.name==='NotAllowedError'){clearChannelStartTimer();playerStatus('O navegador bloqueou a reprodução automática. Toque em reproduzir para continuar.','error');}
       else autoAdvanceChannel('Não foi possível iniciar o fluxo HLS.',token);
      });
+    });
+    instance.on(Hls.Events.FRAG_PARSING_INIT_SEGMENT,(_event,data)=>{
+     const videoCodec=data?.tracks?.video?.codec||data?.tracks?.video?.metadata?.codec;
+     if(videoCodec)stopUnsupportedHevc(videoCodec,token,instance);
     });
     instance.on(Hls.Events.ERROR,(_event,data)=>{
      if(!data.fatal||!isCurrent()||channelHls!==instance)return;
