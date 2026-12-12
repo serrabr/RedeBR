@@ -215,10 +215,14 @@ async function loadCatalog(key){
  }
  if(state.loading[key])return state.loading[key];
  const task=(async()=>{
-  const [metadata,{base,index,catalog}]=await Promise.all([loadMetadata(key),getIndex(key)]);
+  const {base,index,catalog}=await getIndex(key);
+  let metadata=null;
   if(catalog){
-   state.items[key]=catalog.items.map(item=>applyItemMetadata({...item,kind:'series',catalogType:key,seasons:[],episodesLoaded:false},metadata));
+   state.items[key]=catalog.items.map(item=>({...item,kind:'series',catalogType:key,seasons:[],episodesLoaded:false}));
    if(state.tab===key){loading.hidden=true;refreshFilters();applyFilters()}
+   metadata=await loadMetadata(key);
+   state.items[key]=state.items[key].map(item=>applyItemMetadata(item,metadata));
+   if(state.tab===key){refreshFilters();applyFilters()}
    return;
   }
   const movies=[],grouped=new Map();
@@ -234,10 +238,13 @@ async function loadCatalog(key){
    else addGroupedEpisodes(grouped,entries,key);
   };
   await readPart(index.partes[0]);publish();
+  const metadataTask=loadMetadata(key);
   for(let start=1;start<index.partes.length;start+=3){
    await Promise.all(index.partes.slice(start,start+3).map(readPart));
    publish();
   }
+  metadata=await metadataTask;
+  publish();
  })();
  state.loading[key]=task;
  try{await task;state.loaded[key]=true}
