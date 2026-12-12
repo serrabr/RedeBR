@@ -658,7 +658,7 @@ function proxiedMediaUrl(original){
 }
 function playCurrent(){
  const ep=state.selectedEpisode;if(!ep?.url)return;
- const isChannel=state.selected?.kind==='channel',playerPanel=$('#player-modal .player-panel');
+ const isChannel=state.selected?.kind==='channel',playerPanel=$('.player-panel');
  if(isChannel){$('#channels-player-host').append(playerPanel);playerPanel.hidden=false;$('#channels-player-empty').hidden=true;$('#player-modal').classList.remove('open');$('#player-modal').setAttribute('aria-hidden','true');updateChannelCurrent(state.selected);renderChannelsView()}else{$('#player-modal').append(playerPanel);playerPanel.hidden=false}
  const video=$('#video'),nextKey=progressKey(state.selected,ep);
  clearPlayerStallTimer();
@@ -677,7 +677,7 @@ function closeDetails(fromHistory=false){
  state.detailLoadToken++;
  const dialog=$('#detail-modal');dialog.classList.remove('open');dialog.setAttribute('aria-hidden','true');restoreFocus(detailFocusReturn);detailFocusReturn=null
 }
-function closePlayer(){const v=$('#video'),isChannel=state.selected?.kind==='channel';saveProgress(true);destroyChannelHls();v.pause();clearPlayerStallTimer();v.removeAttribute('src');v.load();state.activeProgressKey=null;state.resumeAt=0;playerStatus('');renderContinue();if(isChannel){$('#player-modal').append($('#player-modal .player-panel'));$('#player-modal .player-panel').hidden=true;$('#channels-player-empty').hidden=false;}else{$('#player-modal').classList.remove('open');$('#player-modal').setAttribute('aria-hidden','true');restoreFocus(playerReturnFocus);}playerReturnFocus=null;playerHistoryRoute=null}
+function closePlayer(){const v=$('#video'),isChannel=state.selected?.kind==='channel';saveProgress(true);destroyChannelHls();v.pause();clearPlayerStallTimer();v.removeAttribute('src');v.load();state.activeProgressKey=null;state.resumeAt=0;playerStatus('');renderContinue();if(isChannel){$('.player-panel').hidden=true;$('#player-modal').append($('.player-panel'));$('#channels-player-empty').hidden=false;}else{$('#player-modal').classList.remove('open');$('#player-modal').setAttribute('aria-hidden','true');restoreFocus(playerReturnFocus);}playerReturnFocus=null;playerHistoryRoute=null}
 async function switchTab(key,fromHistory=false){
  if(!CONFIG[key])return;
  if(state.tab==='channels'&&key!=='channels'&&state.selected?.kind==='channel'&&!$('#channels-player-empty').hidden)closePlayer();
