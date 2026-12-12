@@ -669,17 +669,8 @@ function clearChannelStartTimer(){if(channelStartTimer){clearTimeout(channelStar
 function destroyChannelHls(){if(channelHls){try{channelHls.destroy()}catch{}channelHls=null}}
 function autoAdvanceChannel(reason,token){
  if(token!==channelPlaybackToken||state.selected?.kind!=='channel')return;
- clearChannelStartTimer();destroyChannelHls();channelTried.add(state.selected.url);
- const channels=state.items.channels||[],current=channels.findIndex(item=>item.url===state.selected?.url);
- for(let step=1;step<=channels.length;step++){
-  const candidate=channels[(Math.max(current,0)+step)%channels.length];
-  if(candidate&&!channelTried.has(candidate.url)){
-   state.selected=candidate;state.selectedEpisode=candidate;state.resumeAt=0;state.activeProgressKey=null;
-   playerStatus('Este canal não respondeu. Tentando automaticamente: '+candidate.name+'…');
-   renderChannelsView();playCurrent();return;
-  }
- }
- playerStatus('Não foi possível iniciar nenhum dos '+channels.length+' canais testados. '+(reason||'Verifique a lista ou tente novamente.'),'error');
+ clearChannelStartTimer();destroyChannelHls();
+ playerStatus((reason||'Este canal não conseguiu iniciar a reprodução.')+' A troca automática está desativada temporariamente. Selecione outro canal manualmente.','error');
 }
 function scheduleChannelStartCheck(token){
  clearChannelStartTimer();
