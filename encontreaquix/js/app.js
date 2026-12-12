@@ -584,7 +584,7 @@ function loadHlsLibrary(){
 async function startMediaPlayback(video,url,isChannel){
  destroyChannelHls();
  video.pause();video.removeAttribute('src');video.load();
- const isHls=/\\.m3u8(?:$|[?#])/i.test(url);
+ const isHls=/\.m3u8(?:$|[?#])/i.test(url);
  if(isChannel&&isHls){
   try{
    const Hls=await loadHlsLibrary();
