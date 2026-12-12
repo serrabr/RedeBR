@@ -670,7 +670,7 @@ function destroyChannelHls(){if(channelHls){try{channelHls.destroy()}catch{}chan
 function autoAdvanceChannel(reason,token){
  if(token!==channelPlaybackToken||state.selected?.kind!=='channel')return;
  clearChannelStartTimer();destroyChannelHls();
- playerStatus((reason||'Este canal não conseguiu iniciar a reprodução.')+' A troca automática está desativada temporariamente. Selecione outro canal manualmente.','error');
+ playerStatus('');
 }
 function scheduleChannelStartCheck(token){
  clearChannelStartTimer();
