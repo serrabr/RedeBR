@@ -277,6 +277,7 @@ function sortItems(items){
  return [...items].sort((a,b)=>sort==='za'?b.name.localeCompare(a.name,'pt-BR'):a.name.localeCompare(b.name,'pt-BR'));
 }
 function renderShelves(){
+ if(state.tab==='channels'){state.selectedCategory='__all__';render();return}
  renderContinue();
  rememberRoute({view:'catalog',tab:state.tab,search:clean($('#search').value)},true);
  const rows=$('#category-rows');rows.innerHTML='';
@@ -520,12 +521,30 @@ function playerStatus(message,type='info'){
  box.textContent=message;box.className='player-status is-error';box.hidden=false;
 }
 function updateEpisodeNavigation(ep){
- const nav=$('#episode-navigation'),show=state.seriesDetailOpen&&state.selected?.kind==='series'&&Array.isArray(state.selected.seasons);
- nav.hidden=!show;if(!show)return;
+ const nav=$('#episode-navigation'),isChannel=state.selected?.kind==='channel';
+ const isSeries=state.seriesDetailOpen&&state.selected?.kind==='series'&&Array.isArray(state.selected.seasons);
+ nav.hidden=!(isChannel||isSeries);if(nav.hidden)return;
+ const prev=$('#episode-prev'),next=$('#episode-next');
+ if(isChannel){
+  const channels=state.items.channels||[],index=channels.findIndex(item=>item.url===state.selected?.url);
+  prev.textContent='‹ Canal anterior';next.textContent='Próximo canal ›';
+  prev.setAttribute('aria-label','Canal anterior');next.setAttribute('aria-label','Próximo canal');
+  prev.disabled=index<=0;next.disabled=index<0||index>=channels.length-1;
+  $('#episode-position').textContent=index>=0?(index+1)+' / '+channels.length:'';
+  return;
+ }
+ prev.textContent='‹ Anterior';next.textContent='Próximo ›';
+ prev.setAttribute('aria-label','Episódio anterior');next.setAttribute('aria-label','Próximo episódio');
  const episodes=state.selected.seasons.flatMap(season=>season.episodes||[]);
  const index=episodes.findIndex(item=>item===ep);
- $('#episode-prev').disabled=index<=0;$('#episode-next').disabled=index<0||index>=episodes.length-1;
+ prev.disabled=index<=0;next.disabled=index<0||index>=episodes.length-1;
  $('#episode-position').textContent=index>=0?(index+1)+' / '+episodes.length:'';
+}
+function changeChannel(direction){
+ const channels=state.items.channels||[],index=channels.findIndex(item=>item.url===state.selected?.url);
+ const next=channels[index+direction];if(!next)return;
+ destroyChannelHls();state.selected=next;state.selectedEpisode=next;state.resumeAt=0;state.activeProgressKey=null;
+ playCurrent();
 }
 function changeSeriesEpisode(direction){
  const show=state.selected;if(show?.kind!=='series')return;
@@ -665,12 +684,12 @@ async function switchTab(key,fromHistory=false){
 }
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{$('#catalog').scrollIntoView({behavior:'smooth'});switchTab(b.dataset.go)}));
-$('#search').addEventListener('input',()=>{state.selectedCategory=null;$('#category').value='';state.page=1;applyFilters()});$('#category').addEventListener('change',()=>{if(state.tab==='filmes'||state.tab==='series'||state.tab==='channels'){state.selectedCategory=$('#category').value||null;state.page=1;applyFilters()}else applyFilters()});$('#sort').addEventListener('change',applyFilters);
+$('#search').addEventListener('input',()=>{state.selectedCategory=state.tab==='channels'?'__all__':null;$('#category').value='';state.page=1;applyFilters()});$('#category').addEventListener('change',()=>{if(state.tab==='filmes'||state.tab==='series'||state.tab==='channels'){state.selectedCategory=$('#category').value||(state.tab==='channels'?'__all__':null);state.page=1;applyFilters()}else applyFilters()});$('#sort').addEventListener('change',applyFilters);
 $('#category-back').addEventListener('click',showShelves);
 $('#prev').addEventListener('click',()=>{state.page--;render();$('#catalog').scrollIntoView({behavior:'smooth',block:'start'})});
 $('#next').addEventListener('click',()=>{state.page++;render();$('#catalog').scrollIntoView({behavior:'smooth',block:'start'})});
 $('#retry').addEventListener('click',()=>{state.loaded[state.tab]=false;switchTab(state.tab)});
-$('#play-button').addEventListener('click',playCurrent);$('#episode-prev').addEventListener('click',()=>changeSeriesEpisode(-1));$('#episode-next').addEventListener('click',()=>changeSeriesEpisode(1));$('#series-back').addEventListener('click',closeSeriesDetails);document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeDetails));document.querySelectorAll('[data-player-close]').forEach(b=>b.addEventListener('click',closePlayer));
+$('#play-button').addEventListener('click',playCurrent);$('#episode-prev').addEventListener('click',()=>state.selected?.kind==='channel'?changeChannel(-1):changeSeriesEpisode(-1));$('#episode-next').addEventListener('click',()=>state.selected?.kind==='channel'?changeChannel(1):changeSeriesEpisode(1));$('#series-back').addEventListener('click',closeSeriesDetails);document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeDetails));document.querySelectorAll('[data-player-close]').forEach(b=>b.addEventListener('click',closePlayer));
 const video=$('#video');
 let playerStallTimer=null;
 function clearPlayerStallTimer(){
