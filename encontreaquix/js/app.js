@@ -669,8 +669,14 @@ function clearChannelStartTimer(){if(channelStartTimer){clearTimeout(channelStar
 function destroyChannelHls(){if(channelHls){try{channelHls.destroy()}catch{}channelHls=null}}
 function autoAdvanceChannel(reason,token){
  if(token!==channelPlaybackToken||state.selected?.kind!=='channel')return;
- clearChannelStartTimer();destroyChannelHls();
- playerStatus('');
+ clearChannelStartTimer();
+ const diagnostic={time:new Date().toISOString(),channel:state.selected?.name||'',reason:reason||'A transmissão não iniciou.',video:{
+  readyState:$('#video')?.readyState,networkState:$('#video')?.networkState,currentTime:$('#video')?.currentTime,
+  error:$('#video')?.error?.message||null
+ },hls:channelHls?{url:channelHls.url,levels:channelHls.levels?.length,currentLevel:channelHls.currentLevel,buffered:channelHls.media?.buffered?.length||0}:null};
+ window.__encontreaquixHlsDiagnostic=diagnostic;
+ console.error('[ENCONTREAQUIX] Diagnóstico HLS:',diagnostic);
+ playerStatus((reason||'A transmissão não iniciou.')+' O player foi mantido ativo para preservar a conexão e permitir nova tentativa.','error');
 }
 function scheduleChannelStartCheck(token){
  clearChannelStartTimer();
@@ -741,7 +747,7 @@ async function startMediaPlayback(video,url,isChannel){
    const Hls=await loadHlsLibrary();
    if(!isCurrent())return;
    if(Hls.isSupported()){
-    const instance=new Hls({enableWorker:true,lowLatencyMode:true,backBufferLength:30});
+    const instance=new Hls({enableWorker:false,lowLatencyMode:false,backBufferLength:60,maxBufferLength:30,liveSyncDurationCount:3});
     channelHls=instance;instance.attachMedia(video);
     instance.on(Hls.Events.MEDIA_ATTACHED,()=>{if(isCurrent()&&channelHls===instance)instance.loadSource(url)});
     instance.on(Hls.Events.MANIFEST_PARSED,()=>{
@@ -779,10 +785,18 @@ async function startMediaPlayback(video,url,isChannel){
      if(videoCodec)stopUnsupportedHevc(videoCodec,token,instance);
     });
     instance.on(Hls.Events.ERROR,(_event,data)=>{
-     if(!data.fatal||!isCurrent()||channelHls!==instance)return;
-     const detail=data.type===Hls.ErrorTypes.NETWORK_ERROR?'Falha de rede ao carregar o canal.':
-      data.type===Hls.ErrorTypes.MEDIA_ERROR?'Falha ao decodificar o canal.':'O fluxo HLS é incompatível ou está indisponível.';
-     autoAdvanceChannel(detail,token);
+     if(!isCurrent()||channelHls!==instance)return;
+     const detail={
+      type:data.type,details:data.details||'',fatal:!!data.fatal,
+      reason:data.reason||'',response:data.response?{code:data.response.code,text:data.response.text}:null,
+      url:data.url||data.context?.url||'',frag:data.frag?{sn:data.frag.sn,type:data.frag.type,level:data.frag.level}:null
+     };
+     window.__encontreaquixHlsLastError=detail;
+     console.error('[ENCONTREAQUIX] HLS.js error:',detail,data);
+     if(!data.fatal)return;
+     const message=data.type===Hls.ErrorTypes.NETWORK_ERROR?'Falha de rede HLS':
+      data.type===Hls.ErrorTypes.MEDIA_ERROR?'Falha de mídia/decodificação HLS':'Falha fatal HLS';
+     autoAdvanceChannel(message+': '+(data.details||data.reason||data.type),token);
     });
     return;
    }
