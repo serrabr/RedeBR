@@ -670,13 +670,29 @@ function destroyChannelHls(){if(channelHls){try{channelHls.destroy()}catch{}chan
 function autoAdvanceChannel(reason,token){
  if(token!==channelPlaybackToken||state.selected?.kind!=='channel')return;
  clearChannelStartTimer();
- const diagnostic={time:new Date().toISOString(),channel:state.selected?.name||'',reason:reason||'A transmissão não iniciou.',video:{
+ const failed=state.selected,channels=state.items.channels||[];
+ const diagnostic={time:new Date().toISOString(),channel:failed?.name||'',reason:reason||'A transmissão não iniciou.',video:{
   readyState:$('#video')?.readyState,networkState:$('#video')?.networkState,currentTime:$('#video')?.currentTime,
   error:$('#video')?.error?.message||null
  },hls:channelHls?{url:channelHls.url,levels:channelHls.levels?.length,currentLevel:channelHls.currentLevel,buffered:channelHls.media?.buffered?.length||0}:null};
  window.__encontreaquixHlsDiagnostic=diagnostic;
- console.error('[ENCONTREAQUIX] Diagnóstico HLS:',diagnostic);
- playerStatus((reason||'A transmissão não iniciou.')+' O player foi mantido ativo para preservar a conexão e permitir nova tentativa.','error');
+ console.warn('[ENCONTREAQUIX] Canal não iniciou; procurando próximo canal:',diagnostic);
+ if(failed?.url)channelTried.add(failed.url);
+ const startIndex=channels.findIndex(item=>item.url===failed?.url);
+ let next=null;
+ for(let step=1;step<=channels.length;step++){
+  const candidate=channels[(Math.max(0,startIndex)+step)%channels.length];
+  if(candidate?.url&&!channelTried.has(candidate.url)){next=candidate;break}
+ }
+ if(!next){
+  playerStatus('Nenhum dos canais restantes conseguiu iniciar. Última falha: '+(reason||'transmissão indisponível')+'. Selecione outro canal manualmente.','error');
+  return;
+ }
+ destroyChannelHls();
+ channelHasPlayed=false;channelRecoveryAttempted=false;
+ state.selected=next;state.selectedEpisode=next;state.resumeAt=0;state.activeProgressKey=null;
+ updateChannelCurrent(next);
+ playCurrent();
 }
 function scheduleChannelStartCheck(token){
  clearChannelStartTimer();
