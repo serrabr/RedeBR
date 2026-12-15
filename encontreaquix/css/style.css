@@ -651,3 +651,13 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{
 .media-meta-year{color:#aebbd0;font-weight:700}
 .media-meta-rating{color:#e3c27f;font-weight:800}
 .media-meta-category{min-width:0;color:#8293aa}
+
+ 
+/* Ajuste de legibilidade dos títulos dos cards */
+.media-title{font-size:13px;line-height:1.4;margin-top:11px}
+@media(max-width:720px){.media-title{font-size:12px;line-height:1.4;margin-top:9px}}
+@media(max-width:390px){.media-title{font-size:11px}}
+/* Ficha do filme: metadados e sinopse do TXT */
+#detail-meta{font-size:12px;line-height:1.6;color:#c2d2e7}
+#detail-description{font-size:13px;line-height:1.8;color:#aebbd0;white-space:normal}
+@media(max-width:720px){#detail-meta{font-size:11px}#detail-description{font-size:12px;line-height:1.7}}

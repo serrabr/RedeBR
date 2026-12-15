@@ -495,6 +495,14 @@ function trapDialogFocus(event,dialog){
  else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
 }
 function openChannel(item){channelTried=new Set();channelHasPlayed=false;state.selected=item;state.selectedEpisode=item;state.seriesDetailOpen=false;state.resumeAt=0;state.activeProgressKey=null;renderChannelsView();playCurrent()}
+function updateFilmDetailDialog(item){
+ const meta=[];
+ if(item.year)meta.push(String(item.year));
+ if(Number(item.rating)>0)meta.push('★ '+Number(item.rating).toFixed(1).replace('.',',')+'/10');
+ if(Array.isArray(item.genres)&&item.genres.length)meta.push(item.genres.join(' · '));
+ $('#detail-meta').textContent=meta.join('  •  ')||item.group||'';
+ $('#detail-description').textContent=clean(item.synopsis)||'Sinopse não disponível para este filme.';
+}
 function openDetails(item,fromHistory=false){
  if(item.kind==='channel'){openChannel(item);return}
  if(item.kind==='series'){
@@ -503,9 +511,12 @@ function openDetails(item,fromHistory=false){
  if(!fromHistory){const returnRoute=history.state?.encontreaquix||{view:'catalog',tab:state.tab,search:clean($('#search').value)};rememberRoute({view:'detail-modal',tab:state.tab,name:item.name,returnRoute},false);}
  state.selected=item;state.selectedEpisode=item;$('#detail-title').textContent=item.name;$('#detail-type').textContent='FILME';
  $('#detail-image').src=item.logo||'';$('#detail-image').style.visibility=item.logo?'visible':'hidden';
- $('#detail-meta').textContent=item.group||'';$('#detail-description').textContent='Selecione reproduzir para iniciar o filme.';
+ updateFilmDetailDialog(item);
  $('#season-picker').hidden=true;$('#play-button').textContent='▶ Reproduzir filme';$('#play-button').disabled=false;
  showDetailDialog();
+ if(!item.detailsSource){
+  loadFilmDetails().then(()=>{if(state.selected===item)updateFilmDetailDialog(item)});
+ }
 }
 function parseSelectedEpisodes(raw,item){
  const lines=raw.replace(/^\uFEFF/,'').split(/\r?\n/),out=[],target=clean(item.name).toLocaleLowerCase('pt-BR');
