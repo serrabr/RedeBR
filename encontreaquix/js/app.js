@@ -16,105 +16,75 @@ function setLoading(show){loading.hidden=!show;error.hidden=true;}
 const format=n=>Number(n||0).toLocaleString('pt-BR');
 const clean=s=>(s||'').replace(/\s+/g,' ').trim();
 
-const metadataCache={};
-const METADATA_URLS={
- filmes:'https://raw.githubusercontent.com/serrabr/CatalogoBR/main/filmes_2015_2026_avaliacao.json',
- series:'https://raw.githubusercontent.com/serrabr/CatalogoBR/main/series_2015_2026_avaliacao.json'
-};
-const metadataMatchCache=new Map();
-const TITLE_NOISE=/\b(1080p|720p|2160p|4k|uhd|hdrip|webrip|web dl|webdl|bluray|brrip|dvdrip|dual audio|dublado|legendado|nacional|versao estendida|extended|director.?s cut)\b/gi;
-function normalizeMetadataTitle(value){
+const FILM_DETAILS_URL='https://raw.githubusercontent.com/serrabr/RedeBR/main/detalhes.txt';
+let filmDetailsIndex=null,filmDetailsPromise=null;
+function normalizeFilmDetailKey(value){
  return clean(String(value||'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR')
-  .replace(/\[[^\]]*\]|\([^)]*\)/g,' ')
-  .replace(TITLE_NOISE,' ').replace(/\s+(19|20)\d{2}\s*$/,' ')
+  .replace(/\[[^\]]*\]/g,' ')
+  .replace(/\s+\((?:19|20)\d{2}\)\s*$/,' ')
+  .replace(/\s+(?:19|20)\d{2}\s*$/,' ')
   .replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();
 }
-function metadataTitleTokens(value){return normalizeMetadataTitle(value).split(' ').filter(t=>t.length>1)}
-function metadataBigrams(value){const x=' '+normalizeMetadataTitle(value)+' ';const out=new Set();for(let i=0;i<x.length-1;i++)out.add(x.slice(i,i+2));return out}
-function diceSimilarity(a,b){if(!a.size&&!b.size)return 1;let n=0;for(const x of a)if(b.has(x))n++;return 2*n/(a.size+b.size)}
-function titleSimilarity(a,b){
- const na=normalizeMetadataTitle(a),nb=normalizeMetadataTitle(b);if(!na||!nb)return 0;if(na===nb)return 1;
- const ta=new Set(metadataTitleTokens(na)),tb=new Set(metadataTitleTokens(nb));
- const token=diceSimilarity(ta,tb),bi=diceSimilarity(metadataBigrams(na),metadataBigrams(nb));
- const contain=na.length>5&&(na.includes(nb)||nb.includes(na))?0.94:0;
- return Math.max(token*.58+bi*.42,contain);
+function parseFilmDetailsText(raw){
+ const index=new Map();let parsed=0;
+ for(const line of String(raw||'').replace(/^\uFEFF/,'').split(/\r?\n/)){
+  const entryMatch=line.match(/\|\s*Entrada:\s*(.*?)\s*$/i);
+  const fields=line.match(/(?:^|\s)Titulo:\s*(.*?)\s*\|\s*Nota TMDB:\s*([\d.,]+)\s*\/\s*10\s*\|\s*Gêneros:\s*(.*?)\s*(?:\|\s*Sinopse:|$)/i);
+  if(!entryMatch||!fields)continue;
+  const key=normalizeFilmDetailKey(entryMatch[1]);if(!key)continue;
+  const title=clean(fields[1]);
+  const yearMatch=(title+' '+entryMatch[1]).match(/\b((?:19|20)\d{2})\b/);
+  const year=yearMatch?Number(yearMatch[1]):null;
+  const synopsisMatch=line.match(/\|\s*Sinopse:\s*(.*?)\s*\|\s*Entrada:/i);
+  const genres=clean(fields[3]).split(/\s*,\s*/).filter(value=>value&&!/^gênero não informado$/i.test(value));
+  const record={year,rating:Number(String(fields[2]).replace(',','.'))||0,genres,synopsis:synopsisMatch?clean(synopsisMatch[1]):''};
+  if(!index.has(key))index.set(key,[]);
+  index.get(key).push(record);parsed++;
+ }
+ return {index,parsed};
 }
-async function loadMetadata(key){
- if(!METADATA_URLS[key])return null;
- if(metadataCache[key])return metadataCache[key];
- const task=(async()=>{
-  try{
-   const response=await fetch(METADATA_URLS[key],{cache:'default'});
-   if(!response.ok)throw new Error('HTTP '+response.status);
-   const entries=await response.json(),index=new Map(),tokenIndex=new Map();
-   for(const entry of entries){
-    if(!entry||!entry.titulo)continue;
-    const normalized=normalizeMetadataTitle(entry.titulo);if(!normalized)continue;
-    if(!index.has(normalized))index.set(normalized,[]);
-    index.get(normalized).push(entry);
-    for(const token of new Set(metadataTitleTokens(normalized))){
-     if(!tokenIndex.has(token))tokenIndex.set(token,[]);
-     tokenIndex.get(token).push(entry);
-    }
-   }
-   return {index,tokenIndex,entries,catalogKey:key};
-  }catch(error){console.warn('Metadados '+key+' indisponíveis:',error);return {index:new Map(),tokenIndex:new Map(),entries:[],catalogKey:key}}
- })();
- metadataCache[key]=task;
- return task;
-}
-function findMetadataMatch(item,data){
- if(!data||!item?.name)return null;
- const normalized=normalizeMetadataTitle(item.name);
+function applyFilmDetails(item,index=filmDetailsIndex){
+ if(!index||!item||item.kind!=='movie')return false;
+ const matches=index.get(normalizeFilmDetailKey(item.name));
+ if(!matches?.length)return false;
  const itemYear=Number(item.year)||Number((String(item.name).match(/\b(?:19|20)\d{2}\b/)||[])[0])||0;
- const cacheKey=(data.catalogKey||'x')+':'+normalized+':'+itemYear;
- if(metadataMatchCache.has(cacheKey))return metadataMatchCache.get(cacheKey);
- const exacts=data.index.get(normalized);
- if(exacts){
-  let exact=null;
-  if(itemYear)exact=exacts.find(entry=>Number(entry.ano)===itemYear)||null;
-  if(!exact&&exacts.length===1)exact=exacts[0];
-  if(!exact&&!itemYear){
-   const years=new Set(exacts.map(entry=>Number(entry.ano)||0));
-   if(years.size===1)exact=exacts[0];
-  }
-  metadataMatchCache.set(cacheKey,exact);
-  return exact;
- }
- // Correspondência aproximada: usa apenas palavras informativas e raras.
- // Isso evita comparar milhares de candidatos para cada card e travar a renderização.
- const tokens=metadataTitleTokens(normalized).filter(token=>token.length>=3);
- if(!tokens.length){metadataMatchCache.set(cacheKey,null);return null}
- const ranked=tokens.map(token=>({token,list:data.tokenIndex.get(token)||[]})).filter(x=>x.list.length>0&&x.list.length<=350).sort((a,b)=>a.list.length-b.list.length);
- if(!ranked.length){metadataMatchCache.set(cacheKey,null);return null}
- const candidates=new Set();
- for(const entry of ranked.slice(0,2).flatMap(x=>x.list))candidates.add(entry);
- if(candidates.size>350){metadataMatchCache.set(cacheKey,null);return null}
- let best=null,bestScore=0,second=0;
- for(const entry of candidates){
-  const candidateYear=Number(entry.ano)||0;
-  let yearAdjustment=0;
-  if(itemYear&&candidateYear){
-   const difference=Math.abs(itemYear-candidateYear);
-   yearAdjustment=difference===0?0.04:difference===1?-0.015:difference>=3?-0.08:-0.04;
-  }
-  const score=Math.min(1,titleSimilarity(normalized,entry.titulo)+yearAdjustment);
-  if(score>bestScore){second=bestScore;bestScore=score;best=entry}else if(score>second)second=score;
- }
- const accepted=bestScore>=0.90&&(bestScore-second>=0.055||bestScore>=0.985)?best:null;
- metadataMatchCache.set(cacheKey,accepted);
- return accepted;
+ let record=null;
+ if(itemYear)record=matches.find(candidate=>candidate.year===itemYear)||matches.find(candidate=>!candidate.year)||null;
+ else if(new Set(matches.map(candidate=>candidate.year||0)).size===1)record=matches[0];
+ if(!record)return false;
+ if(record.year)item.year=record.year;
+ item.rating=record.rating;
+ item.genres=record.genres;
+ item.synopsis=record.synopsis;
+ item.detailsSource='txt';
+ return true;
 }
-function applyItemMetadata(item,data){
- if(!data||!item?.name)return item;
- const metadata=findMetadataMatch(item,data);if(!metadata)return item;
- item.year=Number(metadata.ano)||null;
- item.rating=Number(metadata.avaliacao)||0;
- item.genres=Array.isArray(metadata.generos)?metadata.generos:[];
- item.metadataMatchedBy=normalizeMetadataTitle(item.name)===normalizeMetadataTitle(metadata.titulo)?'exact':'similarity';
- return item;
+function applyFilmDetailsToCatalog(){
+ if(!filmDetailsIndex)return;
+ let changed=false;
+ for(const item of state.items.filmes)if(applyFilmDetails(item))changed=true;
+ if(changed&&state.tab==='filmes'){
+  if(state.selectedCategory!==null)render();else renderShelves();
+ }
 }
-
+async function loadFilmDetails(){
+ if(filmDetailsPromise)return filmDetailsPromise;
+ filmDetailsPromise=(async()=>{
+  try{
+   const response=await fetch(FILM_DETAILS_URL+'?v=20261215',{cache:'no-cache'});
+   if(!response.ok)throw new Error('HTTP '+response.status);
+   const parsed=parseFilmDetailsText(await response.text());
+   filmDetailsIndex=parsed.index;
+   applyFilmDetailsToCatalog();
+   console.info('Detalhes TXT dos filmes carregados:',parsed.parsed,'registros; chaves:',parsed.index.size);
+   return parsed.index;
+  }catch(error){
+   console.warn('Detalhes TXT dos filmes indisponíveis; catálogo seguirá normalmente:',error);
+   return null;
+  }
+ })();
+ return filmDetailsPromise;
+}
 
 const WALLPAPERS=["1495699-popular-4k-movie-wallpapers-3840x2160-pictures.jpg","1495700-gorgerous-4k-movie-wallpapers-3840x2160-for-android.jpg","1495701-beautiful-4k-movie-wallpapers-2700x1519-for-windows.jpg","1495702-top-4k-movie-wallpapers-3123x1757-for-computer.jpg","1495703-free-4k-movie-wallpapers-2880x1800-for-samsung.jpg","1495704-amazing-4k-movie-wallpapers-3840x2160-large-resolution.jpg","1495705-large-4k-movie-wallpapers-2880x1800.jpg","1495706-download-4k-movie-wallpapers-3840x2160-for-android-40.jpg","1495707-free-download-4k-movie-wallpapers-3158x2123-for-windows-10.jpg","1495708-4k-movie-wallpapers-3840x2160-laptop.jpg","1495709-download-free-4k-movie-wallpapers-3840x2160-desktop.jpg","1495711-popular-4k-movie-wallpapers-2560x1600-for-retina.jpg","1495712-4k-movie-wallpapers-3840x2160-for-windows-10.jpg","1495713-4k-movie-wallpapers-3840x2160-for-android-40.jpg","1495714-4k-movie-wallpapers-2880x1800-for-meizu.jpg","1495715-widescreen-4k-movie-wallpapers-3840x2160-htc.jpg","1495716-4k-movie-wallpapers-3840x2160-windows-xp.jpg","1495717-4k-movie-wallpapers-3840x2160-full-hd.jpg","1495718-top-4k-movie-wallpapers-3840x2160.jpg","1495719-4k-movie-wallpapers-3840x2160-computer.jpg","1495720-4k-movie-wallpapers-3840x2160-macbook.jpg","1495721-download-free-4k-movie-wallpapers-3840x2160-for-retina.jpg","1495722-4k-movie-wallpapers-3840x2160-for-4k.jpg","1495723-4k-movie-wallpapers-2880x1800-for-mobile.jpg","1495724-gorgerous-4k-movie-wallpapers-2126x1196-screen.jpg","1495725-download-4k-movie-wallpapers-3840x2160-mac.jpg","1495726-4k-movie-wallpapers-3840x2160-windows-10.jpg","1495727-download-4k-movie-wallpapers-3840x2160-for-meizu.jpg","1495729-cool-4k-movie-wallpapers-3840x2160-windows.jpg","1495730-free-download-4k-movie-wallpapers-3840x2160-for-iphone-7.jpg","1495731-beautiful-4k-movie-wallpapers-3840x2160.jpg","1495732-most-popular-4k-movie-wallpapers-3840x2160-for-computer.jpg","1495733-4k-movie-wallpapers-2880x1800-for-tablet.jpg","1495734-download-free-4k-movie-wallpapers-3840x2160-macbook.jpg","1495735-popular-4k-movie-wallpapers-3840x2160-for-meizu.jpg","1495736-free-download-4k-movie-wallpapers-3840x2160-picture.jpg","1495737-new-4k-movie-wallpapers-3840x2160.jpg","1495738-4k-movie-wallpapers-3840x2160-iphone.jpg","1495739-4k-movie-wallpapers-3562x1913-720p.jpg","1495740-beautiful-4k-movie-wallpapers-3840x2160-images.jpg","1495741-4k-movie-wallpapers-3840x2160-for-windows-10.jpg","1495742-beautiful-4k-movie-wallpapers-1920x1080-photo.jpg","1495743-cool-4k-movie-wallpapers-3840x2160-iphone.jpg","1495744-free-download-4k-movie-wallpapers-3840x2160-for-macbook.jpg","1495745-4k-movie-wallpapers-3840x2160-for-iphone-6.jpg","1495746-4k-movie-wallpapers-2093x1178-for-android-50.jpg","1495747-4k-movie-wallpapers-3840x2160-windows.jpg","1495748-4k-movie-wallpapers-3840x2160-desktop.jpg","1495749-beautiful-4k-movie-wallpapers-3840x2160.jpg","1495750-widescreen-4k-movie-wallpapers-1920x1080-for-iphone-7.jpg","1495751-gorgerous-4k-movie-wallpapers-3840x2160-for-meizu.jpg","1495752-best-4k-movie-wallpapers-3840x2160.jpg","1495753-4k-movie-wallpapers-3840x2160-for-samsung.jpg","1495754-free-download-4k-movie-wallpapers-1920x1080-full-hd.jpg","1495755-vertical-4k-movie-wallpapers-1920x1200.jpg","1495756-gorgerous-4k-movie-wallpapers-3452x2158-windows-10.jpg","1495757-cool-4k-movie-wallpapers-1920x1200-for-phones.jpg","1495759-4k-movie-wallpapers-3840x2160-free-download.jpg","1495760-large-4k-movie-wallpapers-3840x2160-for-computer.jpg","1495761-most-popular-4k-movie-wallpapers-3840x2160-hd-for-mobile.jpg","1495762-free-download-4k-movie-wallpapers-3840x2160.jpg","1495763-widescreen-4k-movie-wallpapers-1920x1080.jpg","1495764-full-size-4k-movie-wallpapers-3840x2160.jpg","1495765-download-free-4k-movie-wallpapers-3840x2160-hd-1080p.jpg","1495766-4k-movie-wallpapers-3840x2160-for-iphone-5s.jpg","966943-best-letter-c-wallpapers-1920x1080-for-ipad-pro.jpg"];
 let wallpaperRotationTimer=null,wallpaperRotationStep=null,wallpaperPlaybackActive=false;
@@ -224,6 +194,7 @@ async function loadCatalog(key){
   const movies=[],grouped=new Map();
   const publish=()=>{
    state.items[key]=key==='filmes'?movies.slice():materializeGroupedItems(grouped,key);
+   if(key==='filmes'&&filmDetailsIndex)for(const item of state.items[key])applyFilmDetails(item);
    if(state.tab===key){loading.hidden=true;refreshFilters();applyFilters()}
   };
   const readPart=async part=>{
@@ -234,6 +205,7 @@ async function loadCatalog(key){
    else addGroupedEpisodes(grouped,entries,key);
   };
   await readPart(index.partes[0]);publish();
+  if(key==='filmes')loadFilmDetails();
   for(let start=1;start<index.partes.length;start+=3){
    await Promise.all(index.partes.slice(start,start+3).map(readPart));
    publish();
