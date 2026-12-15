@@ -33,7 +33,7 @@ function parseFilmDetailsText(raw){
   if(!entryMatch||!fields)continue;
   const key=normalizeFilmDetailKey(entryMatch[1]);if(!key)continue;
   const title=clean(fields[1]);
-  const yearMatch=(title+' '+entryMatch[1]).match(/\b((?:19|20)\d{2})\b/);
+  const yearMatch=title.match(/\(((?:19|20)\d{2})\)\s*$/)||entryMatch[1].match(/\(((?:19|20)\d{2})\)\s*$/)||title.match(/\s((?:19|20)\d{2})\s*$/)||entryMatch[1].match(/\s((?:19|20)\d{2})\s*$/);
   const year=yearMatch?Number(yearMatch[1]):null;
   const synopsisMatch=line.match(/\|\s*Sinopse:\s*(.*?)\s*\|\s*Entrada:/i);
   const genres=clean(fields[3]).split(/\s*,\s*/).filter(value=>value&&!/^gênero não informado$/i.test(value));
@@ -47,7 +47,8 @@ function applyFilmDetails(item,index=filmDetailsIndex){
  if(!index||!item||item.kind!=='movie')return false;
  const matches=index.get(normalizeFilmDetailKey(item.name));
  if(!matches?.length)return false;
- const itemYear=Number(item.year)||Number((String(item.name).match(/\b(?:19|20)\d{2}\b/)||[])[0])||0;
+ const itemName=String(item.name);
+ const itemYear=Number(item.year)||Number((itemName.match(/\(((?:19|20)\d{2})\)\s*$/)||itemName.match(/\s((?:19|20)\d{2})\s*$/)||[])[1])||0;
  let record=null;
  if(itemYear)record=matches.find(candidate=>candidate.year===itemYear)||matches.find(candidate=>!candidate.year)||null;
  else if(new Set(matches.map(candidate=>candidate.year||0)).size===1)record=matches[0];
