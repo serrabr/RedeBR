@@ -7,7 +7,7 @@
 <meta name="description" content="ENCONTREAQUIX — catálogo de filmes, séries e novelas.">
 <title>ENCONTREAQUIX — Seu próximo play começa aqui</title>
 <link rel="icon" href="../assets/redebr-icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/style.css?v=20261215-year-filter-1">
+<link rel="stylesheet" href="css/style.css?v=20261215-year-filter-2">
 </head>
 <body>
 <a class="skip-link" href="#catalog">Pular para o catálogo</a>
@@ -30,7 +30,6 @@
       <label class="searchbox"><span aria-hidden="true">⌕</span><input id="search" type="search" aria-label="Buscar filmes, séries, novelas ou canais" placeholder="Buscar conteúdo..." autocomplete="off"><kbd>/</kbd></label>
       <label class="filter-select" id="category-filter"><span>GÊNERO / CATEGORIA</span><select id="category"><option value="">Todas as categorias</option></select></label>
       <label class="filter-select" id="year-filter" hidden><span>ANO</span><select id="year"><option value="">Todos os anos</option></select></label>
-      <label class="filter-select" id="sort-filter"><span>ORDEM</span><select id="sort"><option value="az">Nome: A–Z</option><option value="za">Nome: Z–A</option></select></label>
       <div class="result-count" id="result-count" role="status" aria-live="polite">Preparando catálogo...</div>
     </div>
     <div id="loading" class="loading-panel" role="status" aria-live="polite" aria-label="Carregando catálogo"><div class="loading-track" aria-hidden="true"><i></i></div></div>
@@ -62,5 +61,5 @@
 <footer><a class="footer-brand" href="../">REDE<span>BR</span></a><span>ENCONTREAQUIX · UM CATÁLOGO DA REDEBR</span><a href="#catalog">VOLTAR AO CATÁLOGO ↑</a></footer>
 <div class="modal" id="detail-modal" aria-hidden="true"><div class="modal-backdrop" data-close></div><section class="detail-panel" role="dialog" aria-modal="true" aria-labelledby="detail-title"><button class="modal-close" data-close aria-label="Fechar">×</button><div class="detail-poster"><img id="detail-image" alt=""></div><div class="detail-content"><div class="eyebrow"><span></span><span id="detail-type">ENCONTREAQUIX</span></div><h2 id="detail-title"></h2><p id="detail-meta"></p><p id="detail-description">Selecione um episódio para iniciar a reprodução.</p><div id="season-picker" class="season-picker" hidden><label>TEMPORADA <select id="season-select"></select></label><div id="episode-list" class="episode-list"></div></div><button id="play-button" class="primary-action">▶ Reproduzir</button></div></section></div>
 <div class="player-modal" id="player-modal" aria-hidden="true"><div class="player-backdrop" data-player-close></div><section class="player-panel" hidden role="dialog" aria-modal="true" aria-label="Player ENCONTREAQUIX"><div class="player-head"><strong id="player-title">Reproduzindo</strong><div class="player-head-actions"><div id="episode-navigation" class="episode-navigation" hidden><button id="episode-prev" type="button" aria-label="Episódio anterior">‹ Anterior</button><span id="episode-position"></span><button id="episode-next" type="button" aria-label="Próximo episódio">Próximo ›</button></div><button data-player-close aria-label="Fechar player">×</button></div></div><video id="video" controls playsinline crossorigin="anonymous" preload="auto" aria-label="Reprodutor de vídeo ENCONTREAQUIX"></video><div id="player-status" class="player-status" role="status" aria-live="polite" hidden></div></section></div>
-<script src="js/app.js?v=20261215-year-filter-1" defer></script>
+<script src="js/app.js?v=20261215-year-filter-2" defer></script>
 </body></html>
