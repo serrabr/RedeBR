@@ -661,3 +661,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{
 #detail-meta{font-size:12px;line-height:1.6;color:#c2d2e7}
 #detail-description{font-size:13px;line-height:1.8;color:#aebbd0;white-space:normal}
 @media(max-width:720px){#detail-meta{font-size:11px}#detail-description{font-size:12px;line-height:1.7}}
+
+/* Filtro de ano — usa o mesmo metadado exibido nos cards */
+#year-filter{min-width:112px}
+@media(max-width:720px){#year-filter{min-width:0}}
