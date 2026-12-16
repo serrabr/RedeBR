@@ -1,4 +1,0 @@
-python3 -m venv .venv                  
-source .venv/bin/activate
-python -m pip install imdbinfo
-python3 gerenciador_catalogo.py
