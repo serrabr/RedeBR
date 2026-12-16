@@ -8,7 +8,7 @@ const CONFIG={
 };
 const PAGE_SIZE=30;
 const state={tab:'filmes',loaded:{},loading:{},items:{filmes:[],series:[],novelas:[]},filtered:[],page:1,selectedCategory:null,selectedYear:'',selected:null,selectedEpisode:null,activeUrl:null,resumeAt:0,activeProgressKey:null,lastProgressWrite:0,seriesDetailOpen:false,detailScrollY:0,detailLoadToken:0,restoringRoute:false};
-const filmCatalogIndex={source:null,sorted:[],byCategory:new Map(),byYear:new Map(),searchText:new WeakMap(),searchCache:new Map(),shelves:[],shelfNodes:[],shelfPreviewLimit:null};
+const filmCatalogIndex={source:null,sorted:[],byCategory:new Map(),byYear:new Map(),years:[],searchText:new WeakMap(),searchCache:new Map(),shelves:[],shelfNodes:[],shelfPreviewLimit:null};
 const filmCardItems=new WeakMap();
 const $=s=>document.querySelector(s);
 function rememberRoute(route,replace=false){if(state.restoringRoute)return;try{const data={...(history.state||{}),dbonline:route};history[replace?'replaceState':'pushState'](data,'',location.href)}catch{}}
@@ -277,7 +277,7 @@ function refreshFilters(){
  const yearSelect=$('#year');
  if(yearSelect){
   const selected=state.selectedYear;
-  const years=[...new Set(state.items.filmes.map(item=>Number(item.year)).filter(year=>year>=1900&&year<=2100))].sort((a,b)=>b-a);
+  const years=filmCatalogIndex.source===state.items.filmes?filmCatalogIndex.years:[...new Set(state.items.filmes.map(item=>Number(item.year)).filter(year=>year>=1900&&year<=2100))].sort((a,b)=>b-a);
   yearSelect.innerHTML='<option value="">Todos os anos</option>';
   years.forEach(year=>{const option=document.createElement('option');option.value=String(year);option.textContent=String(year);yearSelect.append(option)});
   yearSelect.value=years.includes(Number(selected))?selected:'';
@@ -409,6 +409,7 @@ function rebuildFilmCatalogIndex(items){
  filmCatalogIndex.sorted=sorted;
  filmCatalogIndex.byCategory=byCategory;
  filmCatalogIndex.byYear=byYear;
+ filmCatalogIndex.years=[...byYear.keys()].filter(year=>year>=1900&&year<=2100);
  filmCatalogIndex.searchText=searchText;
  filmCatalogIndex.searchCache.clear();
  filmCatalogIndex.shelfNodes=[];
