@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080b12">
+  <link rel="icon" type="image/svg+xml" href="assets/redebr-icon.svg">
+  <link rel="apple-touch-icon" href="assets/redebr-icon.svg">
+  <meta name="description" content="REDE BR — escolha uma das quatro plataformas de entretenimento.">
+  <title>REDE BR — Quatro plataformas. Um só lugar.</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080b12;
+      --panel: #111724;
+      --text: #f5f7fc;
+      --muted: #9aa6b9;
+      --line: rgba(255,255,255,.11);
+      --blue: #83b8ff;
+      --content: 1160px;
+    }
+    * { box-sizing: border-box; }
+    html { min-width: 320px; background: var(--bg); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background: #080b12;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wallpaper-stage {
+      position: fixed; inset: 0; z-index: 0; overflow: hidden;
+      pointer-events: none; background: #080b12;
+    }
+    .wallpaper-layer {
+      position: absolute; inset: -2%;
+      background-position: center; background-size: cover; background-repeat: no-repeat;
+      opacity: 0; transform: scale(1.055);
+      filter: saturate(.78) contrast(1.06);
+      transition: opacity 2s ease, transform 14s ease;
+      will-change: opacity, transform;
+    }
+    .wallpaper-layer.is-active { opacity: .42; transform: scale(1); }
+    .wallpaper-stage::after {
+      content: ""; position: absolute; inset: 0;
+      background:
+        linear-gradient(180deg, rgba(5,8,15,.72) 0%, rgba(5,8,15,.54) 38%, rgba(5,8,15,.78) 100%),
+        linear-gradient(90deg, rgba(5,8,15,.42), transparent 48%, rgba(5,8,15,.36));
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: .18;
+      background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+      background-size: 54px 54px;
+      mask-image: linear-gradient(to bottom, black, transparent 82%);
+    }
+    .site-header, main, footer { position: relative; z-index: 1; }
+    .site-header {
+      width: min(var(--content), calc(100% - 64px));
+      height: 86px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,.075);
+    }
+    .brand { display: inline-flex; align-items: center; gap: 0; text-decoration: none; }
+    .brand-logo { display: block; width: 190px; height: auto; filter: drop-shadow(0 0 14px rgba(35,126,255,.16)); }
+    .header-label {
+      display: flex; align-items: center; gap: 10px;
+      color: #8592a8; font-size: 10px; font-weight: 700;
+      letter-spacing: .19em; text-transform: uppercase;
+    }
+    .header-dot { width: 6px; height: 6px; border-radius: 50%; background: #7daeff; box-shadow: 0 0 12px #7daeff; }
+    main { width: min(var(--content), calc(100% - 64px)); margin: 0 auto; }
+    .intro {
+      position: relative;
+      padding: 48px 0 31px;
+      text-align: center;
+    }
+    .intro::before, .intro::after {
+      content: ""; position: absolute; z-index: -1; pointer-events: none;
+      width: 300px; height: 300px; border: 1px solid rgba(122,159,226,.07);
+      border-radius: 50%; left: 50%; top: 2px; transform: translateX(-50%);
+    }
+    .intro::after { width: 390px; height: 390px; top: -38px; border-color: rgba(122,159,226,.045); }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 9px;
+      padding: 8px 13px; border: 1px solid rgba(128,169,244,.22);
+      border-radius: 99px; color: #b6cefa; background: rgba(73,113,183,.10);
+      font-size: 9px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase;
+    }
+    .eyebrow-mark { width: 6px; height: 6px; border-radius: 50%; background: #8bbaff; box-shadow: 0 0 10px #8bbaff; }
+    h1 {
+      margin: 17px 0 12px;
+      font-size: clamp(42px, 6vw, 64px);
+      line-height: .98; letter-spacing: -.068em; font-weight: 850;
+    }
+    h1 span {
+      color: #a9c7ff;
+      background: linear-gradient(95deg, #eaf2ff 4%, #9fc2ff 48%, #a99bff 95%);
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .intro-copy {
+      max-width: 560px; margin: 0 auto;
+      color: #a3aec0; font-size: 13px; line-height: 1.65;
+    }
+    .platforms { padding: 0 0 76px; }
+    .section-heading {
+      display: flex; align-items: end; justify-content: space-between;
+      gap: 16px; margin: 0 0 19px;
+    }
+    .section-title { margin: 0; font-size: 14px; font-weight: 750; letter-spacing: .015em; }
+    .section-caption { color: #78869d; font-size: 9px; font-weight: 750; letter-spacing: .17em; }
+    .platform-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 17px; }
+    .platform-card {
+      color: inherit;
+      text-decoration: none;
+      --accent: #83b8ff;
+      --accent-rgb: 131,184,255;
+      position: relative; isolation: isolate; overflow: hidden;
+      min-height: 228px; padding: 25px 27px 23px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      border: 1px solid rgba(255,255,255,.105); border-radius: 17px;
+      background: linear-gradient(120deg, rgba(23,37,59,.96), rgba(14,20,32,.98));
+      box-shadow: 0 12px 34px rgba(0,0,0,.13);
+    }
+    .platform-card::before {
+      content: ""; position: absolute; z-index: -1; pointer-events: none;
+      width: 270px; height: 270px; right: -100px; top: -145px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(var(--accent-rgb),.25), rgba(var(--accent-rgb),0) 69%);
+    }
+    .platform-card::after {
+      content: ""; position: absolute; z-index: -1; pointer-events: none;
+      width: 180px; height: 180px; right: 16px; bottom: -125px; border: 1px solid rgba(var(--accent-rgb),.13); border-radius: 50%;
+      box-shadow: 0 0 0 22px rgba(var(--accent-rgb),.025), 0 0 0 45px rgba(var(--accent-rgb),.018);
+    }
+    .platform-card.dbonline { --accent: #83b8ff; --accent-rgb: 131,184,255; }
+    .platform-card.encontreaquix { --accent: #ffb184; --accent-rgb: 255,177,132; background: linear-gradient(120deg, rgba(54,35,35,.96), rgba(25,20,28,.98)); }
+    .platform-card.nixplay { --accent: #80dfb5; --accent-rgb: 128,223,181; background: linear-gradient(120deg, rgba(25,49,45,.96), rgba(15,25,30,.98)); }
+    .platform-card.znewlive { --accent: #c4a2ff; --accent-rgb: 196,162,255; background: linear-gradient(120deg, rgba(46,35,67,.96), rgba(22,20,35,.98)); }
+    .card-top, .card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .platform-monogram {
+      width: 48px; height: 48px; display: grid; place-items: center;
+      border: 1px solid rgba(var(--accent-rgb),.32); border-radius: 13px;
+      color: var(--accent); background: rgba(var(--accent-rgb),.10);
+      font-size: 15px; font-weight: 900; letter-spacing: -.07em;
+      box-shadow: inset 0 1px rgba(255,255,255,.08);
+    }
+    .card-index { color: #8290a6; font-size: 9px; font-weight: 800; letter-spacing: .16em; }
+    .card-name { margin: 23px 0 6px; font-size: clamp(20px, 2.3vw, 25px); font-weight: 850; letter-spacing: -.045em; }
+    .card-description { margin: 0; color: #a8b2c2; font-size: 12px; line-height: 1.6; }
+    .card-bottom { margin-top: 24px; }
+    .category-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .category {
+      padding: 5px 8px; border: 1px solid rgba(255,255,255,.12);
+      border-radius: 5px; color: #c5cedb; background: rgba(255,255,255,.035);
+      font-size: 8px; font-weight: 750; letter-spacing: .1em;
+    }
+    .card-accent {
+      flex: 0 0 auto; width: 30px; height: 30px; display: grid; place-items: center;
+      border: 1px solid rgba(var(--accent-rgb),.32); border-radius: 50%;
+      color: var(--accent); font-size: 15px; line-height: 1;
+    }
+    footer {
+      width: min(var(--content), calc(100% - 64px)); min-height: 67px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      border-top: 1px solid rgba(255,255,255,.075);
+      color: #738097; font-size: 9px; font-weight: 650; letter-spacing: .12em;
+    }
+    footer strong { color: #b5c0d2; font-weight: 850; }
+    /* Interação premium dos cartões: spotlight, profundidade e seleção */
+    .platform-card {
+      cursor: pointer;
+      transform: perspective(900px) translateY(0) rotateX(0) rotateY(0);
+      transform-style: preserve-3d;
+      transition: transform .42s cubic-bezier(.2,.75,.25,1), border-color .35s ease,
+        box-shadow .4s ease, background-color .35s ease;
+      --pointer-x: 50%;
+      --pointer-y: 50%;
+    }
+    .platform-card .card-top,
+    .platform-card > div:last-child { transform: translateZ(18px); }
+    .platform-card::before {
+      opacity: .72;
+      transition: opacity .35s ease, transform .55s ease;
+    }
+    .platform-card .card-accent {
+      transition: transform .4s cubic-bezier(.2,.8,.2,1), color .3s ease,
+        background .3s ease, box-shadow .3s ease;
+    }
+    .platform-card .card-accent::after {
+      content: "";
+      position: absolute;
+      inset: -5px;
+      border: 1px solid currentColor;
+      border-radius: inherit;
+      opacity: 0;
+      transform: scale(.65);
+      transition: transform .4s ease, opacity .4s ease;
+    }
+    .platform-card .card-accent { position: relative; }
+    .platform-card .category {
+      transition: border-color .3s ease, color .3s ease, background .3s ease, transform .3s ease;
+    }
+    .platform-card:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 5px;
+    }
+    .platform-card.is-selected {
+      border-color: rgba(var(--accent-rgb),.78);
+      box-shadow: 0 0 0 1px rgba(var(--accent-rgb),.2), 0 18px 55px rgba(0,0,0,.32),
+        0 0 42px rgba(var(--accent-rgb),.18);
+    }
+    .platform-card.is-selected .card-accent {
+      color: #08111b;
+      background: var(--accent);
+      box-shadow: 0 0 25px rgba(var(--accent-rgb),.35);
+    }
+    .platform-card.is-selected .card-accent::after { opacity: .35; transform: scale(1); }
+    .platform-card.is-selected .card-index { color: var(--accent); }
+    .platform-card.is-selected .category {
+      border-color: rgba(var(--accent-rgb),.35);
+      color: #f1f5ff;
+      background: rgba(var(--accent-rgb),.09);
+    }
+    .platform-card .card-ripple {
+      position: absolute;
+      z-index: 2;
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      pointer-events: none;
+      background: rgba(var(--accent-rgb),.3);
+      transform: translate(-50%,-50%) scale(0);
+      animation: card-ripple .65s ease-out forwards;
+    }
+    @keyframes card-ripple {
+      to { transform: translate(-50%,-50%) scale(22); opacity: 0; }
+    }
+    .selection-note {
+      min-height: 22px;
+      margin: 16px 0 0;
+      color: #a9c7ff;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .13em;
+      opacity: 0;
+      transform: translateY(5px);
+      transition: opacity .3s ease, transform .3s ease;
+    }
+    .selection-note.is-visible { opacity: 1; transform: translateY(0); }
+    @media (hover: hover) and (pointer: fine) {
+      .platform-card:hover {
+        transform: perspective(900px) translateY(-8px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+        border-color: rgba(var(--accent-rgb),.52);
+        box-shadow: 0 24px 58px rgba(0,0,0,.34), 0 0 35px rgba(var(--accent-rgb),.13);
+      }
+      .platform-card:hover::before {
+        opacity: 1;
+        transform: translate(-22px,18px) scale(1.2);
+      }
+      .platform-card:hover .card-accent { transform: translate(3px,-3px) rotate(45deg); }
+      .platform-card:hover .card-accent::after { opacity: .28; transform: scale(1); }
+      .platform-card:hover .category { transform: translateY(-2px); }
+      .platform-card:hover .category:nth-child(2) { transition-delay: 25ms; }
+      .platform-card:hover .category:nth-child(3) { transition-delay: 50ms; }
+      .platform-card:hover .category:nth-child(4) { transition-delay: 75ms; }
+      .platform-card::marker { content: ""; }
+      .platform-card .spotlight {
+        position: absolute; inset: 0; z-index: -1; pointer-events: none;
+        background: radial-gradient(260px circle at var(--pointer-x) var(--pointer-y),
+          rgba(var(--accent-rgb),.14), transparent 68%);
+        opacity: 0; transition: opacity .35s ease;
+      }
+      .platform-card:hover .spotlight { opacity: 1; }
+    }
+    @media (max-width: 700px) {
+      .site-header { width: calc(100% - 38px); height: 70px; }
+      .header-label { font-size: 8px; letter-spacing: .13em; }
+      main { width: calc(100% - 38px); }
+      .intro { padding: 42px 0 27px; }
+      .intro::before { width: 250px; height: 250px; }
+      .intro::after { width: 320px; height: 320px; }
+      h1 { margin: 15px 0 10px; font-size: clamp(39px, 9vw, 51px); }
+      .intro-copy { max-width: 440px; font-size: 13px; }
+      .platform-grid { grid-template-columns: 1fr; gap: 12px; }
+      .platform-card { min-height: 194px; padding: 21px 22px; }
+      .card-name { margin-top: 18px; }
+      .card-bottom { margin-top: 19px; }
+      .platforms { padding-bottom: 48px; }
+      footer { width: calc(100% - 38px); padding: 18px 0; flex-direction: column; justify-content: center; text-align: center; gap: 7px; line-height: 1.6; }
+    }
+    @media (max-width: 380px) {
+      .header-label { max-width: 112px; text-align: right; line-height: 1.5; }
+      .platform-card { padding: 19px; }
+      .category { font-size: 7px; padding: 5px 6px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wallpaper-stage" aria-hidden="true">
+    <div class="wallpaper-layer is-active" id="wallpaper-a"></div>
+    <div class="wallpaper-layer" id="wallpaper-b"></div>
+  </div>
+
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="REDEBR - início">
+      <img class="brand-logo" src="assets/redebr-logo.svg" alt="REDEBR">
+    </a>
+    <div class="header-label"><span class="header-dot"></span> CENTRAL DE PLATAFORMAS</div>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <div class="eyebrow"><span class="eyebrow-mark"></span> QUATRO PLATAFORMAS · UMA REDE</div>
+      <h1 id="page-title">Seu entretenimento.<br><span>Do seu jeito.</span></h1>
+      <p class="intro-copy">Um só lugar para escolher entre quatro universos de conteúdo. Selecione a plataforma que deseja explorar.</p>
+    </section>
+
+    <section class="platforms" aria-labelledby="platforms-title">
+      <div class="section-heading">
+        <h2 class="section-title" id="platforms-title">Escolha sua plataforma</h2>
+        <span class="section-caption">04 UNIVERSOS</span>
+      </div>
+
+      <div class="platform-grid">
+        <a class="platform-card dbonline" href="https://serrabr.github.io/RedeBR/dbonline/" aria-label="Abrir DBONLINE">
+          <div class="card-top">
+            <span class="platform-monogram" aria-hidden="true">DB</span>
+            <span class="card-index" data-default-label="PLATAFORMA 01">PLATAFORMA 01</span>
+          </div>
+          <div>
+            <h3 class="card-name">DBONLINE</h3>
+            <p class="card-description">Seu espaço para filmes, séries e novelas.</p>
+            <div class="card-bottom">
+              <div class="category-list" aria-label="Categorias disponíveis">
+                <span class="category">FILMES</span><span class="category">SÉRIES</span><span class="category">NOVELAS</span>
+              </div>
+              <span class="card-accent" aria-hidden="true">↗</span>
+            </div>
+          </div>
+        </a>
+
+        <a class="platform-card encontreaquix" href="https://serrabr.github.io/RedeBR/encontreaquix/" aria-label="Abrir ENCONTREAQUIX">
+          <div class="card-top">
+            <span class="platform-monogram" aria-hidden="true">EA</span>
+            <span class="card-index" data-default-label="PLATAFORMA 02">PLATAFORMA 02</span>
+          </div>
+          <div>
+            <h3 class="card-name">ENCONTREAQUIX</h3>
+            <p class="card-description">Filmes, séries, novelas e canais ao vivo.</p>
+            <div class="card-bottom">
+              <div class="category-list" aria-label="Categorias disponíveis">
+                <span class="category">FILMES</span><span class="category">SÉRIES</span><span class="category">NOVELAS</span><span class="category">CANAIS</span>
+              </div>
+              <span class="card-accent" aria-hidden="true">↗</span>
+            </div>
+          </div>
+        </a>
+
+        <article class="platform-card nixplay" role="button" tabindex="0" aria-pressed="false" data-platform="NIXPLAY" aria-label="Selecionar plataforma NIXPLAY">
+          <div class="card-top">
+            <span class="platform-monogram" aria-hidden="true">NX</span>
+            <span class="card-index" data-default-label="PLATAFORMA 03">PLATAFORMA 03</span>
+          </div>
+          <div>
+            <h3 class="card-name">NIXPLAY</h3>
+            <p class="card-description">Uma seleção de filmes e séries para explorar.</p>
+            <div class="card-bottom">
+              <div class="category-list" aria-label="Categorias disponíveis">
+                <span class="category">FILMES</span><span class="category">SÉRIES</span>
+              </div>
+              <span class="card-accent" aria-hidden="true">↗</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="platform-card znewlive" role="button" tabindex="0" aria-pressed="false" data-platform="Z.NEWLive" aria-label="Selecionar plataforma Z.NEWLive">
+          <div class="card-top">
+            <span class="platform-monogram" aria-hidden="true">ZN</span>
+            <span class="card-index" data-default-label="PLATAFORMA 04">PLATAFORMA 04</span>
+          </div>
+          <div>
+            <h3 class="card-name">Z.NEWLive</h3>
+            <p class="card-description">Filmes, séries e novelas em um só catálogo.</p>
+            <div class="card-bottom">
+              <div class="category-list" aria-label="Categorias disponíveis">
+                <span class="category">FILMES</span><span class="category">SÉRIES</span><span class="category">NOVELAS</span>
+              </div>
+              <span class="card-accent" aria-hidden="true">↗</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    <p class="selection-note" id="selection-note" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <footer>
+    <span><strong>REDEBR</strong> &nbsp;·&nbsp; QUATRO PLATAFORMAS, UMA IDENTIDADE</span>
+    <span>ESCOLHA SEU UNIVERSO</span>
+  </footer>
+
+  <script>
+    (() => {
+      const root = "https://raw.githubusercontent.com/serrabr/CatalogoBR/main/wallpapers/";
+      const files = ["1495699-popular-4k-movie-wallpapers-3840x2160-pictures.jpg","1495700-gorgerous-4k-movie-wallpapers-3840x2160-for-android.jpg","1495701-beautiful-4k-movie-wallpapers-2700x1519-for-windows.jpg","1495702-top-4k-movie-wallpapers-3123x1757-for-computer.jpg","1495703-free-4k-movie-wallpapers-2880x1800-for-samsung.jpg","1495704-amazing-4k-movie-wallpapers-3840x2160-large-resolution.jpg","1495705-large-4k-movie-wallpapers-2880x1800.jpg","1495706-download-4k-movie-wallpapers-3840x2160-for-android-40.jpg","1495707-free-download-4k-movie-wallpapers-3158x2123-for-windows-10.jpg","1495708-4k-movie-wallpapers-3840x2160-laptop.jpg","1495709-download-free-4k-movie-wallpapers-3840x2160-desktop.jpg","1495711-popular-4k-movie-wallpapers-2560x1600-for-retina.jpg","1495712-4k-movie-wallpapers-3840x2160-for-windows-10.jpg","1495713-4k-movie-wallpapers-3840x2160-for-android-40.jpg","1495714-4k-movie-wallpapers-2880x1800-for-meizu.jpg","1495715-widescreen-4k-movie-wallpapers-3840x2160-htc.jpg","1495716-4k-movie-wallpapers-3840x2160-windows-xp.jpg","1495717-4k-movie-wallpapers-3840x2160-full-hd.jpg","1495718-top-4k-movie-wallpapers-3840x2160.jpg","1495719-4k-movie-wallpapers-3840x2160-computer.jpg","1495720-4k-movie-wallpapers-3840x2160-macbook.jpg","1495721-download-free-4k-movie-wallpapers-3840x2160-for-retina.jpg","1495722-4k-movie-wallpapers-3840x2160-for-4k.jpg","1495723-4k-movie-wallpapers-2880x1800-for-mobile.jpg","1495724-gorgerous-4k-movie-wallpapers-2126x1196-screen.jpg","1495725-download-4k-movie-wallpapers-3840x2160-mac.jpg","1495726-4k-movie-wallpapers-3840x2160-windows-10.jpg","1495727-download-4k-movie-wallpapers-3840x2160-for-meizu.jpg","1495729-cool-4k-movie-wallpapers-3840x2160-windows.jpg","1495730-free-download-4k-movie-wallpapers-3840x2160-for-iphone-7.jpg","1495731-beautiful-4k-movie-wallpapers-3840x2160.jpg","1495732-most-popular-4k-movie-wallpapers-3840x2160-for-computer.jpg","1495733-4k-movie-wallpapers-2880x1800-for-tablet.jpg","1495734-download-free-4k-movie-wallpapers-3840x2160-macbook.jpg","1495735-popular-4k-movie-wallpapers-3840x2160-for-meizu.jpg","1495736-free-download-4k-movie-wallpapers-3840x2160-picture.jpg","1495737-new-4k-movie-wallpapers-3840x2160.jpg","1495738-4k-movie-wallpapers-3840x2160-iphone.jpg","1495739-4k-movie-wallpapers-3562x1913-720p.jpg","1495740-beautiful-4k-movie-wallpapers-3840x2160-images.jpg","1495741-4k-movie-wallpapers-3840x2160-for-windows-10.jpg","1495742-beautiful-4k-movie-wallpapers-1920x1080-photo.jpg","1495743-cool-4k-movie-wallpapers-3840x2160-iphone.jpg","1495744-free-download-4k-movie-wallpapers-3840x2160-for-macbook.jpg","1495745-4k-movie-wallpapers-3840x2160-for-iphone-6.jpg","1495746-4k-movie-wallpapers-2093x1178-for-android-50.jpg","1495747-4k-movie-wallpapers-3840x2160-windows.jpg","1495748-4k-movie-wallpapers-3840x2160-desktop.jpg","1495749-beautiful-4k-movie-wallpapers-3840x2160.jpg","1495750-widescreen-4k-movie-wallpapers-1920x1080-for-iphone-7.jpg","1495751-gorgerous-4k-movie-wallpapers-3840x2160-for-meizu.jpg","1495752-best-4k-movie-wallpapers-3840x2160.jpg","1495753-4k-movie-wallpapers-3840x2160-for-samsung.jpg","1495754-free-download-4k-movie-wallpapers-1920x1080-full-hd.jpg","1495755-vertical-4k-movie-wallpapers-1920x1200.jpg","1495756-gorgerous-4k-movie-wallpapers-3452x2158-windows-10.jpg","1495757-cool-4k-movie-wallpapers-1920x1200-for-phones.jpg","1495759-4k-movie-wallpapers-3840x2160-free-download.jpg","1495760-large-4k-movie-wallpapers-3840x2160-for-computer.jpg","1495761-most-popular-4k-movie-wallpapers-3840x2160-hd-for-mobile.jpg","1495762-free-download-4k-movie-wallpapers-3840x2160.jpg","1495763-widescreen-4k-movie-wallpapers-1920x1080.jpg","1495764-full-size-4k-movie-wallpapers-3840x2160.jpg","1495765-download-free-4k-movie-wallpapers-3840x2160-hd-1080p.jpg","1495766-4k-movie-wallpapers-3840x2160-for-iphone-5s.jpg","966943-best-letter-c-wallpapers-1920x1080-for-ipad-pro.jpg"];
+      const layers = [document.getElementById("wallpaper-a"), document.getElementById("wallpaper-b")];
+      if (!layers[0] || !layers[1] || !files.length) return;
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const order = files.map((_, i) => i);
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+      const optimized = file => "https://wsrv.nl/?url=" + encodeURIComponent(root + file) + "&w=1600&q=70&output=webp";
+      let current = 1, active = 0, busy = false;
+      const firstFile = files[order[0]];
+      const first = new Image();
+      const activateFirst = () => {
+        layers[0].style.backgroundImage = 'url("' + first.src + '")';
+        if (!reduceMotion) window.setInterval(change, 14000);
+      };
+      first.onload = activateFirst;
+      first.onerror = () => {
+        first.onerror = null;
+        first.src = root + firstFile;
+      };
+      first.src = optimized(firstFile);
+      function change() {
+        if (busy || document.hidden) return;
+        if (current >= order.length) current = 0;
+        const file = files[order[current]];
+        busy = true;
+        const next = 1 - active;
+        const image = new Image();
+        image.onload = () => {
+          layers[next].style.backgroundImage = 'url("' + image.src + '")';
+          layers[next].classList.add("is-active");
+          layers[active].classList.remove("is-active");
+          active = next;
+          current++;
+          busy = false;
+        };
+        image.onerror = () => {
+          image.onerror = () => { current++; busy = false; };
+          image.src = root + file;
+        };
+        image.src = optimized(file);
+      }
+    })();
+</script>
+
+  <script>
+    (() => {
+      const cards = [...document.querySelectorAll(".platform-card")];
+      const note = document.getElementById("selection-note");
+      if (!cards.length || !note) return;
+      let selected = null;
+      const selectCard = (card, event) => {
+        selected = selected === card ? null : card;
+        cards.forEach(item => {
+          const active = item === selected;
+          item.classList.toggle("is-selected", active);
+          item.setAttribute("aria-pressed", String(active));
+          const index = item.querySelector(".card-index");
+          const arrow = item.querySelector(".card-accent");
+          if (index) index.textContent = active ? "PLATAFORMA SELECIONADA" : index.dataset.defaultLabel;
+          if (arrow) arrow.textContent = active ? "✓" : "↗";
+        });
+        note.textContent = selected ? selected.dataset.platform + " selecionada" : "";
+        note.classList.toggle("is-visible", Boolean(selected));
+        if (event && event.clientX) {
+          const rect = card.getBoundingClientRect();
+          const ripple = document.createElement("span");
+          ripple.className = "card-ripple";
+          ripple.style.left = (event.clientX - rect.left) + "px";
+          ripple.style.top = (event.clientY - rect.top) + "px";
+          card.appendChild(ripple);
+          ripple.addEventListener("animationend", () => ripple.remove(), { once: true });
+        }
+      };
+      cards.forEach(card => {
+        const spotlight = document.createElement("span");
+        spotlight.className = "spotlight";
+        spotlight.setAttribute("aria-hidden", "true");
+        card.prepend(spotlight);
+        card.addEventListener("click", event => selectCard(card, event));
+        card.addEventListener("keydown", event => {
+          // Links mantêm a ativação nativa por Enter; artigos simulam botões.
+          if (card.tagName === "A") return;
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            selectCard(card);
+          }
+        });
+        card.addEventListener("pointermove", event => {
+          if (event.pointerType !== "mouse") return;
+          const rect = card.getBoundingClientRect();
+          const x = (event.clientX - rect.left) / rect.width;
+          const y = (event.clientY - rect.top) / rect.height;
+          card.style.setProperty("--pointer-x", (x * 100) + "%");
+          card.style.setProperty("--pointer-y", (y * 100) + "%");
+          card.style.setProperty("--tilt-y", ((x - .5) * 3.2) + "deg");
+          card.style.setProperty("--tilt-x", ((.5 - y) * 3.2) + "deg");
+        });
+        card.addEventListener("pointerleave", () => {
+          card.style.setProperty("--tilt-x", "0deg");
+          card.style.setProperty("--tilt-y", "0deg");
+        });
+      });
+    })();
+  </script>
+\n</body>
+</html>
