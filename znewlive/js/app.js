@@ -271,8 +271,11 @@ async function loadCatalog(key){
    if(key==='filmes'){
     state.items.filmes=movies.slice();
     rebuildFilmCatalogIndex(state.items.filmes);
-   }else if(key==='series')separateSeriesAndNovelas(materializeGroupedItems(grouped,'series'));
-   else state.items[key]=materializeGroupedItems(grouped,key);
+   }else{
+    const catalogItems=materializeGroupedItems(grouped,key);
+    if(seriesDetailsIndex)catalogItems.forEach(item=>key==='novelas'?applyNovelDetails(item):applySeriesDetails(item));
+    state.items[key]=catalogItems;
+   }
    if(state.tab===key){loading.hidden=true;refreshFilters();applyFilters()}
   };
   const readPart=async part=>{
