@@ -425,3 +425,9 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{
 .media-details-meta{margin:5px 1px 0;color:#a9bdd7;font-size:8px;line-height:1.45;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 @media(max-width:720px){.media-details-meta{font-size:8px;line-height:1.35}}
 .detail-content #detail-description{color:#c0ccdc;font-size:12px;line-height:1.75;max-height:210px;overflow:auto}
+
+
+/* Legibilidade dos títulos dos cards de filmes — padrão ENCONTREAQUIX */
+.catalog:has(.tab[data-tab="filmes"].active) .media-title{font-size:13px;line-height:1.4;margin-top:11px}
+@media(max-width:720px){.catalog:has(.tab[data-tab="filmes"].active) .media-title{font-size:12px;line-height:1.4;margin-top:9px}}
+@media(max-width:390px){.catalog:has(.tab[data-tab="filmes"].active) .media-title{font-size:11px}}
