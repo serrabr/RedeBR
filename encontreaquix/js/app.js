@@ -60,24 +60,14 @@ function applyFilmDetails(item,index=filmDetailsIndex){
  item.detailsSource='txt';
  return true;
 }
-function applyFilmDetailsToCatalog(){
- if(!filmDetailsIndex)return;
- let changed=false;
- for(const item of state.items.filmes)if(applyFilmDetails(item))changed=true;
- refreshYearFilter();
- if(changed&&state.tab==='filmes'){
-  if(state.selectedCategory!==null)render();else renderShelves();
- }
-}
 async function loadFilmDetails(){
  if(filmDetailsPromise)return filmDetailsPromise;
  filmDetailsPromise=(async()=>{
   try{
-   const response=await fetch(FILM_DETAILS_URL+'?v=20261215',{cache:'no-cache'});
+   const response=await fetch(FILM_DETAILS_URL+'?v=20261215',{cache:'default'});
    if(!response.ok)throw new Error('HTTP '+response.status);
    const parsed=parseFilmDetailsText(await response.text());
    filmDetailsIndex=parsed.index;
-   applyFilmDetailsToCatalog();
    console.info('Detalhes TXT dos filmes carregados:',parsed.parsed,'registros; chaves:',parsed.index.size);
    return parsed.index;
   }catch(error){
@@ -182,7 +172,7 @@ async function loadCatalog(key){
  if(state.loaded[key])return;
  if(key==='channels'){
   if(state.loading[key])return state.loading[key];
-  const task=(async()=>{const response=await fetch(CONFIG.channels.playlistUrl,{cache:'no-cache'});if(!response.ok)throw new Error('Falha ao abrir a lista de canais (HTTP '+response.status+').');state.items.channels=await parseM3U(await response.text(),'channel');if(state.tab==='channels'){loading.hidden=true;refreshFilters();applyFilters()}})();
+  const task=(async()=>{const response=await fetch(CONFIG.channels.playlistUrl,{cache:'default'});if(!response.ok)throw new Error('Falha ao abrir a lista de canais (HTTP '+response.status+').');state.items.channels=await parseM3U(await response.text(),'channel')})();
   state.loading[key]=task;try{await task;state.loaded[key]=true}finally{if(state.loading[key]===task)delete state.loading[key]}return;
  }
  if(state.loading[key])return state.loading[key];
@@ -190,15 +180,10 @@ async function loadCatalog(key){
   const {base,index,catalog}=await getIndex(key);
   if(catalog){
    state.items[key]=catalog.items.map(item=>({...item,kind:'series',catalogType:key,seasons:[],episodesLoaded:false}));
-   if(state.tab===key){loading.hidden=true;refreshFilters();applyFilters()}
    return;
   }
   const movies=[],grouped=new Map();
-  const publish=()=>{
-   state.items[key]=key==='filmes'?movies.slice():materializeGroupedItems(grouped,key);
-   if(key==='filmes'&&filmDetailsIndex){for(const item of state.items[key])applyFilmDetails(item);refreshYearFilter()}
-   if(state.tab===key){loading.hidden=true;refreshFilters();applyFilters()}
-  };
+  const detailsTask=key==='filmes'?loadFilmDetails():null;
   const readPart=async part=>{
    const res=await fetch(base+part.arquivo,{cache:'default'});
    if(!res.ok)throw new Error('Falha ao abrir '+part.arquivo+' (HTTP '+res.status+').');
@@ -206,11 +191,14 @@ async function loadCatalog(key){
    if(key==='filmes')movies.push(...entries.filter(item=>!/(^|[^a-z0-9])4k([^a-z0-9]|$)/i.test(clean(item.group))));
    else addGroupedEpisodes(grouped,entries,key);
   };
-  await readPart(index.partes[0]);publish();
-  if(key==='filmes')loadFilmDetails();
-  for(let start=1;start<index.partes.length;start+=3){
+  for(let start=0;start<index.partes.length;start+=3){
    await Promise.all(index.partes.slice(start,start+3).map(readPart));
-   publish();
+  }
+  if(detailsTask)await detailsTask;
+  state.items[key]=key==='filmes'?movies:materializeGroupedItems(grouped,key);
+  if(key==='filmes'){
+   if(filmDetailsIndex)for(const item of state.items.filmes)applyFilmDetails(item);
+   refreshYearFilter();
   }
  })();
  state.loading[key]=task;
