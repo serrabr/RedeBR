@@ -431,3 +431,10 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{
 .catalog:has(.tab[data-tab="filmes"].active) .media-title{font-size:13px;line-height:1.4;margin-top:11px}
 @media(max-width:720px){.catalog:has(.tab[data-tab="filmes"].active) .media-title{font-size:12px;line-height:1.4;margin-top:9px}}
 @media(max-width:390px){.catalog:has(.tab[data-tab="filmes"].active) .media-title{font-size:11px}}
+
+
+/* Metadados TMDB nos cards de séries — DBONLINE */
+.catalog:has(.tab[data-tab="series"].active) .media-details-meta{margin:5px 1px 0;color:#a9bdd7;font-size:8px;line-height:1.45;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:720px){.catalog:has(.tab[data-tab="series"].active) .media-details-meta{font-size:8px;line-height:1.35}}
+.series-detail-meta{line-height:1.65;max-width:850px}
+.series-detail-description{white-space:normal}

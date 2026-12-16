@@ -36,6 +36,67 @@ const format=n=>Number(n||0).toLocaleString('pt-BR');
 const clean=s=>(s||'').replace(/\s+/g,' ').trim();
 
 
+
+const SERIES_DETAILS_URL='https://raw.githubusercontent.com/serrabr/RedeBR/main/detalhes_series.txt';
+let seriesDetailsIndex=null,seriesDetailsPromise=null;
+function normalizeSeriesDetailKey(value){
+ return clean(String(value||'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR')
+  .replace(/\[[^\]]*\]/g,' ')
+  .replace(/\s+\((?:19|20)\d{2}\)\s*$/,' ')
+  .replace(/\s+(?:19|20)\d{2}\s*$/,' ')
+  .replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();
+}
+function parseSeriesDetailsText(raw){
+ const index=new Map(),aliases=new Map();let parsed=0,skipped=0;
+ for(const line of String(raw||'').replace(/^\uFEFF/,'').split(/\r?\n/)){
+  const fields=line.match(/^\s*\d+\.\s*Titulo:\s*(.*?)\s*\|\s*Nota TMDB:\s*([\d.,]+)\s*\/\s*10\s*\|\s*Gêneros:\s*(.*?)\s*\|\s*(?:Sinopse:\s*(.*?)\s*\|\s*)?Entrada:\s*(.*?)\s*$/i);
+  if(!fields){if(/^\s*\d+\.\s*Titulo:/i.test(line))skipped++;continue;}
+  const title=clean(fields[1]),key=normalizeSeriesDetailKey(fields[5]);
+  if(!key){skipped++;continue;}
+  const yearMatch=title.match(/\(((?:19|20)\d{2})\)\s*$/);
+  const genres=clean(fields[3]).replace(/\/A\s*$/i,'').split(/\s*,\s*/).filter(value=>value&&!/^gênero não informado$/i.test(value));
+  const rating=Number(String(fields[2]).replace(',','.'))||0;
+  const record={year:yearMatch?Number(yearMatch[1]):null,rating,genres,synopsis:clean(fields[4]||'')};
+  const previous=index.get(key);
+  const quality=item=>(item.year?1:0)+(item.rating>0?1:0)+(item.genres.length?1:0)+(item.synopsis?2:0);
+  if(!previous||quality(record)>quality(previous))index.set(key,record);
+  const titleKey=normalizeSeriesDetailKey(title);
+  if(titleKey){if(!aliases.has(titleKey))aliases.set(titleKey,new Set());aliases.get(titleKey).add(record)}
+  parsed++;
+ }
+ index.titleIndex=new Map([...aliases].filter(([,records])=>records.size===1).map(([key,records])=>[key,[...records][0]]));
+ return {index,parsed,skipped};
+}
+function applySeriesDetails(item,index=seriesDetailsIndex){
+ if(!index||!item||item.kind!=='series'||item.catalogType!=='series')return false;
+ const key=normalizeSeriesDetailKey(item.name);
+ const record=index.get(key)||index.titleIndex?.get(key);
+ if(!record)return false;
+ if(record.year)item.year=record.year;
+ item.rating=record.rating;
+ item.genres=record.genres;
+ item.synopsis=record.synopsis;
+ item.detailsSource='txt';
+ return true;
+}
+async function loadSeriesDetails(){
+ if(seriesDetailsPromise)return seriesDetailsPromise;
+ seriesDetailsPromise=(async()=>{
+  try{
+   const response=await fetch(SERIES_DETAILS_URL+'?v=20261216-series-1',{cache:'default'});
+   if(!response.ok)throw new Error('HTTP '+response.status);
+   const parsed=parseSeriesDetailsText(await response.text());
+   seriesDetailsIndex=parsed.index;
+   console.info('Detalhes TXT de séries carregados:',parsed.parsed,'registros; chaves:',parsed.index.size,'aliases:',parsed.index.titleIndex.size,'linhas incompletas ignoradas:',parsed.skipped);
+   return parsed.index;
+  }catch(error){
+   console.warn('Detalhes TXT de séries indisponíveis; catálogo seguirá normalmente:',error);
+   return null;
+  }
+ })();
+ return seriesDetailsPromise;
+}
+
 const FILM_DETAILS_URL='https://raw.githubusercontent.com/serrabr/RedeBR/main/detalhes.txt';
 let filmDetailsIndex=null,filmDetailsPromise=null;
 function normalizeFilmDetailKey(value){
@@ -181,15 +242,18 @@ async function loadCatalog(key){
  const task=(async()=>{
   const {base,index,catalog}=await getIndex(key);
   if(catalog){
+   if(key==='series')await loadSeriesDetails();
    state.items[key]=catalog.items.map(item=>({...item,kind:'series',catalogType:key,seasons:[],episodesLoaded:false}));
+   if(key==='series'&&seriesDetailsIndex)state.items[key].forEach(item=>applySeriesDetails(item));
    if(state.tab===key){loading.hidden=true;refreshFilters();applyFilters()}
    return;
   }
   const movies=[],grouped=new Map();
-  const detailsTask=key==='filmes'?loadFilmDetails():null;
+  const detailsTask=key==='filmes'?loadFilmDetails():key==='series'?loadSeriesDetails():null;
   const publish=()=>{
    state.items[key]=key==='filmes'?movies.slice():materializeGroupedItems(grouped,key);
    if(key==='filmes')rebuildFilmCatalogIndex(state.items.filmes);
+   if(key==='series'&&seriesDetailsIndex)state.items[key].forEach(item=>applySeriesDetails(item));
    if(state.tab===key){loading.hidden=true;refreshFilters();applyFilters()}
   };
   const readPart=async part=>{
@@ -205,7 +269,7 @@ async function loadCatalog(key){
   await readPart(index.partes[0]);
   if(detailsTask){
    await detailsTask;
-   if(filmDetailsIndex)movies.forEach(item=>applyFilmDetails(item));
+   if(key==='filmes'&&filmDetailsIndex)movies.forEach(item=>applyFilmDetails(item));
   }
   publish();
   for(let start=1;start<index.partes.length;start+=3){
@@ -303,7 +367,7 @@ function createCard(item){
  card.append(posterMarkup(item));
  const title=document.createElement('div');title.className='media-title';title.textContent=item.name;card.append(title);
  const sub=document.createElement('div');sub.className='media-sub';sub.textContent=item.kind==='movie'?(item.group||'Filme'):(item.episodes+' episódios · '+(item.seasonCount||item.seasons?.length||0)+' temporadas');card.append(sub);
- if(item.kind==='movie'&&(item.year||item.rating||item.genres?.length)){
+ if((item.kind==='movie'||(item.kind==='series'&&item.catalogType==='series'))&&(item.year||item.rating>0||item.genres?.length)){
   const meta=document.createElement('div');meta.className='media-details-meta';
   const parts=[];if(item.year)parts.push(String(item.year));if(item.rating>0)parts.push('★ '+item.rating.toFixed(1));if(item.genres?.length)parts.push(item.genres.join(' · '));
   meta.textContent=parts.join('  •  ');card.append(meta);
@@ -656,7 +720,13 @@ async function openSeriesDetails(item,fromHistory=false){
  $('#series-detail-eyebrow').textContent=isNovel?'DBONLINE • NOVELAS':'DBONLINE • SÉRIES';
  $('#series-detail-description').textContent=isNovel?'Escolha uma temporada e selecione o capítulo para assistir.':'Escolha uma temporada e selecione o episódio para assistir.';
  $('#series-detail-title').textContent=item.name;
- $('#series-detail-meta').textContent=item.episodes+' episódios · '+(item.seasonCount||item.seasonNumbers?.length||0)+' temporadas · '+(isNovel?'Novela':(item.group||'Série'));
+ const detailMeta=[item.episodes+' episódios', (item.seasonCount||item.seasonNumbers?.length||0)+' temporadas'];
+ if(!isNovel&&item.year)detailMeta.push(String(item.year));
+ if(!isNovel&&item.rating>0)detailMeta.push('★ '+item.rating.toFixed(1)+'/10');
+ if(!isNovel&&item.genres?.length)detailMeta.push(item.genres.join(' · '));
+ detailMeta.push(isNovel?'Novela':(item.group||'Série'));
+ $('#series-detail-meta').textContent=detailMeta.join('  •  ');
+ $('#series-detail-description').textContent=!isNovel&&item.synopsis?item.synopsis:(isNovel?'Escolha uma temporada e selecione o capítulo para assistir.':'Escolha uma temporada e selecione o episódio para assistir.');
  const seasons=$('#series-season-list');seasons.innerHTML='<span class="series-loading">Carregando temporadas...</span>';
  $('#series-episodes-heading').textContent='Preparando episódios';$('#series-episode-count').textContent='';
  $('#series-episode-list').innerHTML='<p class="series-loading">Buscando apenas os arquivos necessários para '+(isNovel?'esta novela...':'esta série...')+'</p>';
