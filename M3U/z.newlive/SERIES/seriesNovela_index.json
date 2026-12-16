@@ -1,0 +1,35 @@
+{
+  "arquivo_base": "seriesNovela",
+  "gerado_em": "2026-12-14T22:07:53",
+  "limite_bytes": 5500000,
+  "total_partes": 5,
+  "total_itens": 57019,
+  "total_bytes": 23099080,
+  "partes": [
+    {
+      "arquivo": "seriesNovela_parte01.m3u",
+      "itens": 11657,
+      "bytes": 5510749
+    },
+    {
+      "arquivo": "seriesNovela_parte02.m3u",
+      "itens": 16965,
+      "bytes": 5518821
+    },
+    {
+      "arquivo": "seriesNovela_parte03.m3u",
+      "itens": 16976,
+      "bytes": 5519739
+    },
+    {
+      "arquivo": "seriesNovela_parte04.m3u",
+      "itens": 10785,
+      "bytes": 5492903
+    },
+    {
+      "arquivo": "seriesNovela_parte05.m3u",
+      "itens": 636,
+      "bytes": 1056868
+    }
+  ]
+}

@@ -1,0 +1,1689 @@
+{
+  "mapa": [
+    {
+      "slug": "netflix",
+      "termo": "Netflix",
+      "categoria": "🎬 Plataformas de Streaming (Sob Demanda)"
+    },
+    {
+      "slug": "prime_video",
+      "termo": "Prime Video",
+      "categoria": "🎬 Plataformas de Streaming (Sob Demanda)"
+    },
+    {
+      "slug": "disney",
+      "termo": "Disney+",
+      "categoria": "🎬 Plataformas de Streaming (Sob Demanda)"
+    },
+    {
+      "slug": "max",
+      "termo": "Max",
+      "categoria": "🎬 Plataformas de Streaming (Sob Demanda)"
+    },
+    {
+      "slug": "globoplay",
+      "termo": "Globoplay",
+      "categoria": "🎬 Plataformas de Streaming (Sob Demanda)"
+    },
+    {
+      "slug": "paramount",
+      "termo": "Paramount+",
+      "categoria": "🎬 Plataformas de Streaming (Sob Demanda)"
+    },
+    {
+      "slug": "apple_tv",
+      "termo": "Apple TV+",
+      "categoria": "🎬 Plataformas de Streaming (Sob Demanda)"
+    },
+    {
+      "slug": "mubi",
+      "termo": "MUBI",
+      "categoria": "🎬 Plataformas de Streaming (Sob Demanda)"
+    },
+    {
+      "slug": "telecine",
+      "termo": "Telecine",
+      "categoria": "🎬 Plataformas de Streaming (Sob Demanda)"
+    },
+    {
+      "slug": "looke",
+      "termo": "Looke",
+      "categoria": "🎬 Plataformas de Streaming (Sob Demanda)"
+    },
+    {
+      "slug": "oldflix",
+      "termo": "Oldflix",
+      "categoria": "🎬 Plataformas de Streaming (Sob Demanda)"
+    },
+    {
+      "slug": "belas_artes_a_la_carte",
+      "termo": "Belas Artes À La Carte",
+      "categoria": "🎬 Plataformas de Streaming (Sob Demanda)"
+    },
+    {
+      "slug": "crunchyroll",
+      "termo": "Crunchyroll",
+      "categoria": "🎬 Plataformas de Streaming (Sob Demanda)"
+    },
+    {
+      "slug": "viki",
+      "termo": "Viki",
+      "categoria": "🎬 Plataformas de Streaming (Sob Demanda)"
+    },
+    {
+      "slug": "anime_onegai",
+      "termo": "Anime Onegai",
+      "categoria": "🎬 Plataformas de Streaming (Sob Demanda)"
+    },
+    {
+      "slug": "kocowa",
+      "termo": "Kocowa+",
+      "categoria": "🎬 Plataformas de Streaming (Sob Demanda)"
+    },
+    {
+      "slug": "hulu_internacional",
+      "termo": "Hulu (internacional",
+      "categoria": "🎬 Plataformas de Streaming (Sob Demanda)"
+    },
+    {
+      "slug": "integrado_ao_disney_no_brasil",
+      "termo": "integrado ao Disney+ no Brasil)",
+      "categoria": "🎬 Plataformas de Streaming (Sob Demanda)"
+    },
+    {
+      "slug": "peacock",
+      "termo": "Peacock",
+      "categoria": "🎬 Plataformas de Streaming (Sob Demanda)"
+    },
+    {
+      "slug": "claro_tv",
+      "termo": "Claro tv+",
+      "categoria": "📱 Operadoras de TV ao Vivo via Streaming (IPTV Legal)"
+    },
+    {
+      "slug": "sky",
+      "termo": "SKY+",
+      "categoria": "📱 Operadoras de TV ao Vivo via Streaming (IPTV Legal)"
+    },
+    {
+      "slug": "vivo_play",
+      "termo": "Vivo Play",
+      "categoria": "📱 Operadoras de TV ao Vivo via Streaming (IPTV Legal)"
+    },
+    {
+      "slug": "zapping",
+      "termo": "Zapping",
+      "categoria": "📱 Operadoras de TV ao Vivo via Streaming (IPTV Legal)"
+    },
+    {
+      "slug": "pluto_tv_gratuito",
+      "termo": "Pluto TV (gratuito",
+      "categoria": "📱 Operadoras de TV ao Vivo via Streaming (IPTV Legal)"
+    },
+    {
+      "slug": "fast",
+      "termo": "FAST)",
+      "categoria": "📱 Operadoras de TV ao Vivo via Streaming (IPTV Legal)"
+    },
+    {
+      "slug": "samsung_tv_plus_gratuito",
+      "termo": "Samsung TV Plus (gratuito",
+      "categoria": "📱 Operadoras de TV ao Vivo via Streaming (IPTV Legal)"
+    },
+    {
+      "slug": "lg_channels_gratuito",
+      "termo": "LG Channels (gratuito",
+      "categoria": "📱 Operadoras de TV ao Vivo via Streaming (IPTV Legal)"
+    },
+    {
+      "slug": "mercado_play",
+      "termo": "Mercado Play",
+      "categoria": "📱 Operadoras de TV ao Vivo via Streaming (IPTV Legal)"
+    },
+    {
+      "slug": "runtime",
+      "termo": "Runtime",
+      "categoria": "📱 Operadoras de TV ao Vivo via Streaming (IPTV Legal)"
+    },
+    {
+      "slug": "vix",
+      "termo": "Vix",
+      "categoria": "📱 Operadoras de TV ao Vivo via Streaming (IPTV Legal)"
+    },
+    {
+      "slug": "plex",
+      "termo": "Plex",
+      "categoria": "📱 Operadoras de TV ao Vivo via Streaming (IPTV Legal)"
+    },
+    {
+      "slug": "hbo",
+      "termo": "HBO",
+      "categoria": "🎥 Canais Fechados de Filmes e Séries"
+    },
+    {
+      "slug": "hbo2",
+      "termo": "HBO2",
+      "categoria": "🎥 Canais Fechados de Filmes e Séries"
+    },
+    {
+      "slug": "hbo_plus",
+      "termo": "HBO Plus",
+      "categoria": "🎥 Canais Fechados de Filmes e Séries"
+    },
+    {
+      "slug": "hbo_family",
+      "termo": "HBO Family",
+      "categoria": "🎥 Canais Fechados de Filmes e Séries"
+    },
+    {
+      "slug": "hbo_signature",
+      "termo": "HBO Signature",
+      "categoria": "🎥 Canais Fechados de Filmes e Séries"
+    },
+    {
+      "slug": "hbo_mundi",
+      "termo": "HBO Mundi",
+      "categoria": "🎥 Canais Fechados de Filmes e Séries"
+    },
+    {
+      "slug": "hbo_pop",
+      "termo": "HBO Pop",
+      "categoria": "🎥 Canais Fechados de Filmes e Séries"
+    },
+    {
+      "slug": "hbo_xtreme",
+      "termo": "HBO Xtreme",
+      "categoria": "🎥 Canais Fechados de Filmes e Séries"
+    },
+    {
+      "slug": "premium",
+      "termo": "Premium",
+      "categoria": "🎥 Canais Fechados de Filmes e Séries"
+    },
+    {
+      "slug": "action",
+      "termo": "Action",
+      "categoria": "🎥 Canais Fechados de Filmes e Séries"
+    },
+    {
+      "slug": "touch",
+      "termo": "Touch",
+      "categoria": "🎥 Canais Fechados de Filmes e Séries"
+    },
+    {
+      "slug": "fun",
+      "termo": "Fun",
+      "categoria": "🎥 Canais Fechados de Filmes e Séries"
+    },
+    {
+      "slug": "pipoca",
+      "termo": "Pipoca",
+      "categoria": "🎥 Canais Fechados de Filmes e Séries"
+    },
+    {
+      "slug": "cult",
+      "termo": "Cult",
+      "categoria": "🎥 Canais Fechados de Filmes e Séries"
+    },
+    {
+      "slug": "megapix",
+      "termo": "Megapix",
+      "categoria": "🎥 Canais Fechados de Filmes e Séries"
+    },
+    {
+      "slug": "tnt",
+      "termo": "TNT",
+      "categoria": "🎥 Canais Fechados de Filmes e Séries"
+    },
+    {
+      "slug": "tnt_series",
+      "termo": "TNT Séries",
+      "categoria": "🎥 Canais Fechados de Filmes e Séries"
+    },
+    {
+      "slug": "tnt_novelas",
+      "termo": "TNT Novelas",
+      "categoria": "🎥 Canais Fechados de Filmes e Séries"
+    },
+    {
+      "slug": "space",
+      "termo": "Space",
+      "categoria": "🎥 Canais Fechados de Filmes e Séries"
+    },
+    {
+      "slug": "cinemax",
+      "termo": "Cinemax",
+      "categoria": "🎥 Canais Fechados de Filmes e Séries"
+    },
+    {
+      "slug": "warner_channel",
+      "termo": "Warner Channel",
+      "categoria": "🎥 Canais Fechados de Filmes e Séries"
+    },
+    {
+      "slug": "sony_channel",
+      "termo": "Sony Channel",
+      "categoria": "🎥 Canais Fechados de Filmes e Séries"
+    },
+    {
+      "slug": "sony_movies",
+      "termo": "Sony Movies",
+      "categoria": "🎥 Canais Fechados de Filmes e Séries"
+    },
+    {
+      "slug": "axn",
+      "termo": "AXN",
+      "categoria": "🎥 Canais Fechados de Filmes e Séries"
+    },
+    {
+      "slug": "universal_tv",
+      "termo": "Universal TV",
+      "categoria": "🎥 Canais Fechados de Filmes e Séries"
+    },
+    {
+      "slug": "studio_universal",
+      "termo": "Studio Universal",
+      "categoria": "🎥 Canais Fechados de Filmes e Séries"
+    },
+    {
+      "slug": "usa_network",
+      "termo": "USA Network",
+      "categoria": "🎥 Canais Fechados de Filmes e Séries"
+    },
+    {
+      "slug": "star_channel",
+      "termo": "Star Channel",
+      "categoria": "🎥 Canais Fechados de Filmes e Séries"
+    },
+    {
+      "slug": "fx",
+      "termo": "FX",
+      "categoria": "🎥 Canais Fechados de Filmes e Séries"
+    },
+    {
+      "slug": "amc",
+      "termo": "AMC",
+      "categoria": "🎥 Canais Fechados de Filmes e Séries"
+    },
+    {
+      "slug": "paramount_network",
+      "termo": "Paramount Network",
+      "categoria": "🎥 Canais Fechados de Filmes e Séries"
+    },
+    {
+      "slug": "a_e",
+      "termo": "A&E",
+      "categoria": "🎥 Canais Fechados de Filmes e Séries"
+    },
+    {
+      "slug": "lifetime",
+      "termo": "Lifetime",
+      "categoria": "🎥 Canais Fechados de Filmes e Séries"
+    },
+    {
+      "slug": "canal_brasil",
+      "termo": "Canal Brasil",
+      "categoria": "🎥 Canais Fechados de Filmes e Séries"
+    },
+    {
+      "slug": "tcm",
+      "termo": "TCM",
+      "categoria": "🎥 Canais Fechados de Filmes e Séries"
+    },
+    {
+      "slug": "film_arts",
+      "termo": "Film & Arts",
+      "categoria": "🎥 Canais Fechados de Filmes e Séries"
+    },
+    {
+      "slug": "arte1",
+      "termo": "Arte1",
+      "categoria": "🎥 Canais Fechados de Filmes e Séries"
+    },
+    {
+      "slug": "curta",
+      "termo": "Curta!",
+      "categoria": "🎥 Canais Fechados de Filmes e Séries"
+    },
+    {
+      "slug": "sportv",
+      "termo": "SporTV",
+      "categoria": "⚽ Canais Fechados e Streamings de Esportes"
+    },
+    {
+      "slug": "sportv_2",
+      "termo": "SporTV 2",
+      "categoria": "⚽ Canais Fechados e Streamings de Esportes"
+    },
+    {
+      "slug": "sportv_3",
+      "termo": "SporTV 3",
+      "categoria": "⚽ Canais Fechados e Streamings de Esportes"
+    },
+    {
+      "slug": "espn",
+      "termo": "ESPN",
+      "categoria": "⚽ Canais Fechados e Streamings de Esportes"
+    },
+    {
+      "slug": "espn_2",
+      "termo": "ESPN 2",
+      "categoria": "⚽ Canais Fechados e Streamings de Esportes"
+    },
+    {
+      "slug": "espn_3",
+      "termo": "ESPN 3",
+      "categoria": "⚽ Canais Fechados e Streamings de Esportes"
+    },
+    {
+      "slug": "espn_4",
+      "termo": "ESPN 4",
+      "categoria": "⚽ Canais Fechados e Streamings de Esportes"
+    },
+    {
+      "slug": "espn_5",
+      "termo": "ESPN 5",
+      "categoria": "⚽ Canais Fechados e Streamings de Esportes"
+    },
+    {
+      "slug": "espn_6",
+      "termo": "ESPN 6",
+      "categoria": "⚽ Canais Fechados e Streamings de Esportes"
+    },
+    {
+      "slug": "bandsports",
+      "termo": "BandSports",
+      "categoria": "⚽ Canais Fechados e Streamings de Esportes"
+    },
+    {
+      "slug": "premiere",
+      "termo": "Premiere",
+      "categoria": "⚽ Canais Fechados e Streamings de Esportes"
+    },
+    {
+      "slug": "combate",
+      "termo": "Combate",
+      "categoria": "⚽ Canais Fechados e Streamings de Esportes"
+    },
+    {
+      "slug": "nosso_futebol",
+      "termo": "Nosso Futebol",
+      "categoria": "⚽ Canais Fechados e Streamings de Esportes"
+    },
+    {
+      "slug": "cazetv",
+      "termo": "CazéTV",
+      "categoria": "⚽ Canais Fechados e Streamings de Esportes"
+    },
+    {
+      "slug": "dazn",
+      "termo": "DAZN",
+      "categoria": "⚽ Canais Fechados e Streamings de Esportes"
+    },
+    {
+      "slug": "nba_league_pass",
+      "termo": "NBA League Pass",
+      "categoria": "⚽ Canais Fechados e Streamings de Esportes"
+    },
+    {
+      "slug": "nfl_game_pass",
+      "termo": "NFL Game Pass",
+      "categoria": "⚽ Canais Fechados e Streamings de Esportes"
+    },
+    {
+      "slug": "f1_tv",
+      "termo": "F1 TV",
+      "categoria": "⚽ Canais Fechados e Streamings de Esportes"
+    },
+    {
+      "slug": "ufc_fight_pass",
+      "termo": "UFC Fight Pass",
+      "categoria": "⚽ Canais Fechados e Streamings de Esportes"
+    },
+    {
+      "slug": "nsports",
+      "termo": "NSports",
+      "categoria": "⚽ Canais Fechados e Streamings de Esportes"
+    },
+    {
+      "slug": "off",
+      "termo": "Off",
+      "categoria": "⚽ Canais Fechados e Streamings de Esportes"
+    },
+    {
+      "slug": "woohoo",
+      "termo": "Woohoo",
+      "categoria": "⚽ Canais Fechados e Streamings de Esportes"
+    },
+    {
+      "slug": "globonews",
+      "termo": "GloboNews",
+      "categoria": "📰 Canais Fechados de Notícias"
+    },
+    {
+      "slug": "cnn_brasil",
+      "termo": "CNN Brasil",
+      "categoria": "📰 Canais Fechados de Notícias"
+    },
+    {
+      "slug": "bandnews_tv",
+      "termo": "BandNews TV",
+      "categoria": "📰 Canais Fechados de Notícias"
+    },
+    {
+      "slug": "jovem_pan_news",
+      "termo": "Jovem Pan News",
+      "categoria": "📰 Canais Fechados de Notícias"
+    },
+    {
+      "slug": "record_news",
+      "termo": "Record News",
+      "categoria": "📰 Canais Fechados de Notícias"
+    },
+    {
+      "slug": "bloomberg",
+      "termo": "Bloomberg",
+      "categoria": "📰 Canais Fechados de Notícias"
+    },
+    {
+      "slug": "bbc_news",
+      "termo": "BBC News",
+      "categoria": "📰 Canais Fechados de Notícias"
+    },
+    {
+      "slug": "cnn_international",
+      "termo": "CNN International",
+      "categoria": "📰 Canais Fechados de Notícias"
+    },
+    {
+      "slug": "france_24",
+      "termo": "France 24",
+      "categoria": "📰 Canais Fechados de Notícias"
+    },
+    {
+      "slug": "dw",
+      "termo": "DW",
+      "categoria": "📰 Canais Fechados de Notícias"
+    },
+    {
+      "slug": "rai_italia",
+      "termo": "Rai Italia",
+      "categoria": "📰 Canais Fechados de Notícias"
+    },
+    {
+      "slug": "sic_noticias",
+      "termo": "SIC Notícias",
+      "categoria": "📰 Canais Fechados de Notícias"
+    },
+    {
+      "slug": "tv5monde",
+      "termo": "TV5MONDE",
+      "categoria": "📰 Canais Fechados de Notícias"
+    },
+    {
+      "slug": "discovery_channel",
+      "termo": "Discovery Channel",
+      "categoria": "🌍 Documentários, Variedades e Estilo de Vida"
+    },
+    {
+      "slug": "discovery_turbo",
+      "termo": "Discovery Turbo",
+      "categoria": "🌍 Documentários, Variedades e Estilo de Vida"
+    },
+    {
+      "slug": "discovery_science",
+      "termo": "Discovery Science",
+      "categoria": "🌍 Documentários, Variedades e Estilo de Vida"
+    },
+    {
+      "slug": "discovery_world",
+      "termo": "Discovery World",
+      "categoria": "🌍 Documentários, Variedades e Estilo de Vida"
+    },
+    {
+      "slug": "discovery_theater",
+      "termo": "Discovery Theater",
+      "categoria": "🌍 Documentários, Variedades e Estilo de Vida"
+    },
+    {
+      "slug": "discovery_home_health",
+      "termo": "Discovery Home & Health",
+      "categoria": "🌍 Documentários, Variedades e Estilo de Vida"
+    },
+    {
+      "slug": "id",
+      "termo": "ID",
+      "categoria": "🌍 Documentários, Variedades e Estilo de Vida"
+    },
+    {
+      "slug": "national_geographic",
+      "termo": "National Geographic",
+      "categoria": "🌍 Documentários, Variedades e Estilo de Vida"
+    },
+    {
+      "slug": "history",
+      "termo": "History",
+      "categoria": "🌍 Documentários, Variedades e Estilo de Vida"
+    },
+    {
+      "slug": "history_2",
+      "termo": "History 2",
+      "categoria": "🌍 Documentários, Variedades e Estilo de Vida"
+    },
+    {
+      "slug": "animal_planet",
+      "termo": "Animal Planet",
+      "categoria": "🌍 Documentários, Variedades e Estilo de Vida"
+    },
+    {
+      "slug": "multishow",
+      "termo": "Multishow",
+      "categoria": "🌍 Documentários, Variedades e Estilo de Vida"
+    },
+    {
+      "slug": "gnt",
+      "termo": "GNT",
+      "categoria": "🌍 Documentários, Variedades e Estilo de Vida"
+    },
+    {
+      "slug": "viva",
+      "termo": "Viva",
+      "categoria": "🌍 Documentários, Variedades e Estilo de Vida"
+    },
+    {
+      "slug": "modo_viagem",
+      "termo": "Modo Viagem",
+      "categoria": "🌍 Documentários, Variedades e Estilo de Vida"
+    },
+    {
+      "slug": "e_entertainment",
+      "termo": "E! Entertainment",
+      "categoria": "🌍 Documentários, Variedades e Estilo de Vida"
+    },
+    {
+      "slug": "tlc",
+      "termo": "TLC",
+      "categoria": "🌍 Documentários, Variedades e Estilo de Vida"
+    },
+    {
+      "slug": "hgtv",
+      "termo": "HGTV",
+      "categoria": "🌍 Documentários, Variedades e Estilo de Vida"
+    },
+    {
+      "slug": "food_network",
+      "termo": "Food Network",
+      "categoria": "🌍 Documentários, Variedades e Estilo de Vida"
+    },
+    {
+      "slug": "mtv",
+      "termo": "MTV",
+      "categoria": "🌍 Documentários, Variedades e Estilo de Vida"
+    },
+    {
+      "slug": "mtv_live",
+      "termo": "MTV Live",
+      "categoria": "🌍 Documentários, Variedades e Estilo de Vida"
+    },
+    {
+      "slug": "mtv_00s",
+      "termo": "MTV 00s",
+      "categoria": "🌍 Documentários, Variedades e Estilo de Vida"
+    },
+    {
+      "slug": "bis",
+      "termo": "BIS",
+      "categoria": "🌍 Documentários, Variedades e Estilo de Vida"
+    },
+    {
+      "slug": "music_box_brazil",
+      "termo": "Music Box Brazil",
+      "categoria": "🌍 Documentários, Variedades e Estilo de Vida"
+    },
+    {
+      "slug": "fashiontv",
+      "termo": "FashionTV",
+      "categoria": "🌍 Documentários, Variedades e Estilo de Vida"
+    },
+    {
+      "slug": "sabor_arte",
+      "termo": "Sabor & Arte",
+      "categoria": "🌍 Documentários, Variedades e Estilo de Vida"
+    },
+    {
+      "slug": "agromais",
+      "termo": "AgroMais",
+      "categoria": "🌍 Documentários, Variedades e Estilo de Vida"
+    },
+    {
+      "slug": "canal_rural",
+      "termo": "Canal Rural",
+      "categoria": "🌍 Documentários, Variedades e Estilo de Vida"
+    },
+    {
+      "slug": "terra_viva",
+      "termo": "Terra Viva",
+      "categoria": "🌍 Documentários, Variedades e Estilo de Vida"
+    },
+    {
+      "slug": "cartoon_network",
+      "termo": "Cartoon Network",
+      "categoria": "🧸 Canais Fechados Infantis"
+    },
+    {
+      "slug": "cartoonito",
+      "termo": "Cartoonito",
+      "categoria": "🧸 Canais Fechados Infantis"
+    },
+    {
+      "slug": "discovery_kids",
+      "termo": "Discovery Kids",
+      "categoria": "🧸 Canais Fechados Infantis"
+    },
+    {
+      "slug": "nickelodeon",
+      "termo": "Nickelodeon",
+      "categoria": "🧸 Canais Fechados Infantis"
+    },
+    {
+      "slug": "nick_jr",
+      "termo": "Nick Jr.",
+      "categoria": "🧸 Canais Fechados Infantis"
+    },
+    {
+      "slug": "gloob",
+      "termo": "Gloob",
+      "categoria": "🧸 Canais Fechados Infantis"
+    },
+    {
+      "slug": "gloobinho",
+      "termo": "Gloobinho",
+      "categoria": "🧸 Canais Fechados Infantis"
+    },
+    {
+      "slug": "disney_channel",
+      "termo": "Disney Channel",
+      "categoria": "🧸 Canais Fechados Infantis"
+    },
+    {
+      "slug": "disney_junior",
+      "termo": "Disney Junior",
+      "categoria": "🧸 Canais Fechados Infantis"
+    },
+    {
+      "slug": "encerrados_na_tv_paga_no_brasil",
+      "termo": "encerrados na TV paga no Brasil",
+      "categoria": "🧸 Canais Fechados Infantis"
+    },
+    {
+      "slug": "migrados_para_o_disney",
+      "termo": "migrados para o Disney+",
+      "categoria": "🧸 Canais Fechados Infantis"
+    },
+    {
+      "slug": "babytv",
+      "termo": "BabyTV",
+      "categoria": "🧸 Canais Fechados Infantis"
+    },
+    {
+      "slug": "zoomoo_kids",
+      "termo": "ZooMoo Kids",
+      "categoria": "🧸 Canais Fechados Infantis"
+    },
+    {
+      "slug": "tv_ra_tim_bum",
+      "termo": "TV Rá-Tim-Bum",
+      "categoria": "🧸 Canais Fechados Infantis"
+    },
+    {
+      "slug": "twitch",
+      "termo": "Twitch",
+      "categoria": "🎮 Plataformas de Lives (Streamers)"
+    },
+    {
+      "slug": "youtube_live",
+      "termo": "YouTube Live",
+      "categoria": "🎮 Plataformas de Lives (Streamers)"
+    },
+    {
+      "slug": "youtube_gaming",
+      "termo": "YouTube Gaming",
+      "categoria": "🎮 Plataformas de Lives (Streamers)"
+    },
+    {
+      "slug": "kick",
+      "termo": "Kick",
+      "categoria": "🎮 Plataformas de Lives (Streamers)"
+    },
+    {
+      "slug": "tiktok_live",
+      "termo": "TikTok Live",
+      "categoria": "🎮 Plataformas de Lives (Streamers)"
+    },
+    {
+      "slug": "trovo",
+      "termo": "Trovo",
+      "categoria": "🎮 Plataformas de Lives (Streamers)"
+    }
+  ],
+  "relatorio": [
+    {
+      "slug": "netflix",
+      "termo": "Netflix",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "prime_video",
+      "termo": "Prime Video",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "disney",
+      "termo": "Disney+",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "max",
+      "termo": "Max",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "globoplay",
+      "termo": "Globoplay",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "paramount",
+      "termo": "Paramount+",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "apple_tv",
+      "termo": "Apple TV+",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "mubi",
+      "termo": "MUBI",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "telecine",
+      "termo": "Telecine",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "looke",
+      "termo": "Looke",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "oldflix",
+      "termo": "Oldflix",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "belas_artes_a_la_carte",
+      "termo": "Belas Artes À La Carte",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "crunchyroll",
+      "termo": "Crunchyroll",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "viki",
+      "termo": "Viki",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "anime_onegai",
+      "termo": "Anime Onegai",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "kocowa",
+      "termo": "Kocowa+",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "hulu_internacional",
+      "termo": "Hulu (internacional",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "integrado_ao_disney_no_brasil",
+      "termo": "integrado ao Disney+ no Brasil)",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "peacock",
+      "termo": "Peacock",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "claro_tv",
+      "termo": "Claro tv+",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "sky",
+      "termo": "SKY+",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "vivo_play",
+      "termo": "Vivo Play",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "zapping",
+      "termo": "Zapping",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "pluto_tv_gratuito",
+      "termo": "Pluto TV (gratuito",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "fast",
+      "termo": "FAST)",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "samsung_tv_plus_gratuito",
+      "termo": "Samsung TV Plus (gratuito",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "lg_channels_gratuito",
+      "termo": "LG Channels (gratuito",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "mercado_play",
+      "termo": "Mercado Play",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "runtime",
+      "termo": "Runtime",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "vix",
+      "termo": "Vix",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "plex",
+      "termo": "Plex",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "hbo",
+      "termo": "HBO",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "hbo2",
+      "termo": "HBO2",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "hbo_plus",
+      "termo": "HBO Plus",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "hbo_family",
+      "termo": "HBO Family",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "hbo_signature",
+      "termo": "HBO Signature",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "hbo_mundi",
+      "termo": "HBO Mundi",
+      "status": "nao_encontrado",
+      "msg": "'HBO Mundi'"
+    },
+    {
+      "slug": "hbo_pop",
+      "termo": "HBO Pop",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "hbo_xtreme",
+      "termo": "HBO Xtreme",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "premium",
+      "termo": "Premium",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "action",
+      "termo": "Action",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "touch",
+      "termo": "Touch",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "fun",
+      "termo": "Fun",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "pipoca",
+      "termo": "Pipoca",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "cult",
+      "termo": "Cult",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "megapix",
+      "termo": "Megapix",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "tnt",
+      "termo": "TNT",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "tnt_series",
+      "termo": "TNT Séries",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "tnt_novelas",
+      "termo": "TNT Novelas",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "space",
+      "termo": "Space",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "cinemax",
+      "termo": "Cinemax",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "warner_channel",
+      "termo": "Warner Channel",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "sony_channel",
+      "termo": "Sony Channel",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "sony_movies",
+      "termo": "Sony Movies",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "axn",
+      "termo": "AXN",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "universal_tv",
+      "termo": "Universal TV",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "studio_universal",
+      "termo": "Studio Universal",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "usa_network",
+      "termo": "USA Network",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "star_channel",
+      "termo": "Star Channel",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "fx",
+      "termo": "FX",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "amc",
+      "termo": "AMC",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "paramount_network",
+      "termo": "Paramount Network",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "a_e",
+      "termo": "A&E",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "lifetime",
+      "termo": "Lifetime",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "canal_brasil",
+      "termo": "Canal Brasil",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "tcm",
+      "termo": "TCM",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "film_arts",
+      "termo": "Film & Arts",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "arte1",
+      "termo": "Arte1",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "curta",
+      "termo": "Curta!",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "sportv",
+      "termo": "SporTV",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "sportv_2",
+      "termo": "SporTV 2",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "sportv_3",
+      "termo": "SporTV 3",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "espn",
+      "termo": "ESPN",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "espn_2",
+      "termo": "ESPN 2",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "espn_3",
+      "termo": "ESPN 3",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "espn_4",
+      "termo": "ESPN 4",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "espn_5",
+      "termo": "ESPN 5",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "espn_6",
+      "termo": "ESPN 6",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "bandsports",
+      "termo": "BandSports",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "premiere",
+      "termo": "Premiere",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "combate",
+      "termo": "Combate",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "nosso_futebol",
+      "termo": "Nosso Futebol",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "cazetv",
+      "termo": "CazéTV",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "dazn",
+      "termo": "DAZN",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "nba_league_pass",
+      "termo": "NBA League Pass",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "nfl_game_pass",
+      "termo": "NFL Game Pass",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "f1_tv",
+      "termo": "F1 TV",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "ufc_fight_pass",
+      "termo": "UFC Fight Pass",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "nsports",
+      "termo": "NSports",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "off",
+      "termo": "Off",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "woohoo",
+      "termo": "Woohoo",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "globonews",
+      "termo": "GloboNews",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "cnn_brasil",
+      "termo": "CNN Brasil",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "bandnews_tv",
+      "termo": "BandNews TV",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "jovem_pan_news",
+      "termo": "Jovem Pan News",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "record_news",
+      "termo": "Record News",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "bloomberg",
+      "termo": "Bloomberg",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "bbc_news",
+      "termo": "BBC News",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "cnn_international",
+      "termo": "CNN International",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "france_24",
+      "termo": "France 24",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "dw",
+      "termo": "DW",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "rai_italia",
+      "termo": "Rai Italia",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "sic_noticias",
+      "termo": "SIC Notícias",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "tv5monde",
+      "termo": "TV5MONDE",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "discovery_channel",
+      "termo": "Discovery Channel",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "discovery_turbo",
+      "termo": "Discovery Turbo",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "discovery_science",
+      "termo": "Discovery Science",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "discovery_world",
+      "termo": "Discovery World",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "discovery_theater",
+      "termo": "Discovery Theater",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "discovery_home_health",
+      "termo": "Discovery Home & Health",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "id",
+      "termo": "ID",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "national_geographic",
+      "termo": "National Geographic",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "history",
+      "termo": "History",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "history_2",
+      "termo": "History 2",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "animal_planet",
+      "termo": "Animal Planet",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "multishow",
+      "termo": "Multishow",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "gnt",
+      "termo": "GNT",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "viva",
+      "termo": "Viva",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "modo_viagem",
+      "termo": "Modo Viagem",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "e_entertainment",
+      "termo": "E! Entertainment",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "tlc",
+      "termo": "TLC",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "hgtv",
+      "termo": "HGTV",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "food_network",
+      "termo": "Food Network",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "mtv",
+      "termo": "MTV",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "mtv_live",
+      "termo": "MTV Live",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "mtv_00s",
+      "termo": "MTV 00s",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "bis",
+      "termo": "BIS",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "music_box_brazil",
+      "termo": "Music Box Brazil",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "fashiontv",
+      "termo": "FashionTV",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "sabor_arte",
+      "termo": "Sabor & Arte",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "agromais",
+      "termo": "AgroMais",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "canal_rural",
+      "termo": "Canal Rural",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "terra_viva",
+      "termo": "Terra Viva",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "cartoon_network",
+      "termo": "Cartoon Network",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "cartoonito",
+      "termo": "Cartoonito",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "discovery_kids",
+      "termo": "Discovery Kids",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "nickelodeon",
+      "termo": "Nickelodeon",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "nick_jr",
+      "termo": "Nick Jr.",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "gloob",
+      "termo": "Gloob",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "gloobinho",
+      "termo": "Gloobinho",
+      "status": "nao_encontrado",
+      "msg": "'Gloobinho'"
+    },
+    {
+      "slug": "disney_channel",
+      "termo": "Disney Channel",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "disney_junior",
+      "termo": "Disney Junior",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "encerrados_na_tv_paga_no_brasil",
+      "termo": "encerrados na TV paga no Brasil",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "migrados_para_o_disney",
+      "termo": "migrados para o Disney+",
+      "status": "nao_encontrado",
+      "msg": "'migrados para o Disney+'"
+    },
+    {
+      "slug": "babytv",
+      "termo": "BabyTV",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "zoomoo_kids",
+      "termo": "ZooMoo Kids",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "tv_ra_tim_bum",
+      "termo": "TV Rá-Tim-Bum",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "twitch",
+      "termo": "Twitch",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "youtube_live",
+      "termo": "YouTube Live",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "youtube_gaming",
+      "termo": "YouTube Gaming",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "kick",
+      "termo": "Kick",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "tiktok_live",
+      "termo": "TikTok Live",
+      "status": "ok",
+      "msg": "já existia"
+    },
+    {
+      "slug": "trovo",
+      "termo": "Trovo",
+      "status": "ok",
+      "msg": "já existia"
+    }
+  ]
+}

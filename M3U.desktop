@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Gerar Lista de Consulta
+Comment=Abrir o app de listas, consulta e organização
+Exec=bash -c 'cd "/home/serrabr/Área de trabalho/M3U/APP Auxiliares/Padronizar" && python3 app.py; echo; read -p "Pressione ENTER para fechar..."'
+Path=/home/serrabr/Área de trabalho/M3U/APP Auxiliares/Padronizar
+Icon=victor-vran
+Terminal=true
+Categories=Utility;
+StartupNotify=false
