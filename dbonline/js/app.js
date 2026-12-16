@@ -444,7 +444,12 @@ function renderContinue(){
 function sortItems(items){
  if(state.tab==='filmes'&&items===state.items.filmes&&filmCatalogIndex.source===items)return filmCatalogIndex.sorted;
  return [...items].sort((a,b)=>{
-  if(state.tab==='filmes'){
+  if(state.tab==='series'){
+   const ar=Number(a.rating)||0,br=Number(b.rating)||0;
+   if(ar!==br)return br-ar;
+   const ay=Number(a.year)||0,by=Number(b.year)||0;
+   if(ay!==by)return by-ay;
+  }else if(state.tab==='filmes'){
    const ay=Number(a.year)||0,by=Number(b.year)||0;
    if(ay!==by)return by-ay;
   }
