@@ -8,7 +8,7 @@ const CONFIG={
 };
 const PAGE_SIZE=30;
 const state={tab:'filmes',loaded:{},loading:{},items:{filmes:[],series:[],novelas:[]},filtered:[],page:1,selectedCategory:null,selectedYear:'',selected:null,selectedEpisode:null,activeUrl:null,resumeAt:0,activeProgressKey:null,lastProgressWrite:0,seriesDetailOpen:false,detailScrollY:0,detailLoadToken:0,restoringRoute:false};
-const filmCatalogIndex={source:null,sorted:[],byCategory:new Map(),searchText:new WeakMap()};
+const filmCatalogIndex={source:null,sorted:[],byCategory:new Map(),byYear:new Map(),searchText:new WeakMap(),searchCache:new Map(),shelves:[]};
 const $=s=>document.querySelector(s);
 function rememberRoute(route,replace=false){if(state.restoringRoute)return;try{const data={...(history.state||{}),dbonline:route};history[replace?'replaceState':'pushState'](data,'',location.href)}catch{}}
 const shelf=$('#shelf'),loading=$('#loading'),error=$('#error'),empty=$('#empty');
@@ -374,17 +374,40 @@ function rebuildFilmCatalogIndex(items){
   if(ay!==by)return by-ay;
   return a.name.localeCompare(b.name,'pt-BR');
  });
- const byCategory=new Map(),searchText=new WeakMap();
+ const byCategory=new Map(),byYear=new Map(),searchText=new WeakMap();
  for(const item of sorted){
   const category=clean(item.group)||'Sem categoria';
   if(!byCategory.has(category))byCategory.set(category,[]);
   byCategory.get(category).push(item);
+  const year=Number(item.year)||0;
+  if(year){if(!byYear.has(year))byYear.set(year,[]);byYear.get(year).push(item)}
   searchText.set(item,normalizeFilmSearch([item.name,item.group,item.year,(item.genres||[]).join(' '),item.synopsis].join(' ')));
  }
  filmCatalogIndex.source=items;
  filmCatalogIndex.sorted=sorted;
  filmCatalogIndex.byCategory=byCategory;
+ filmCatalogIndex.byYear=byYear;
  filmCatalogIndex.searchText=searchText;
+ filmCatalogIndex.searchCache.clear();
+ filmCatalogIndex.shelves=categoriesFor('filmes')
+  .map(name=>({name,items:byCategory.get(name)||[]}))
+  .filter(group=>group.items.length);
+ if(sorted.length)filmCatalogIndex.shelves.push({name:'Todos os filmes',items:sorted,all:true});
+}
+function getFilmFilteredItems(query,year,category){
+ const normalized=normalizeFilmSearch(query);
+ const categoryKey=category&&category!=='__all__'&&category!=='__search__'&&category!=='__year__'?category:'*';
+ const yearKey=year?String(year):'*';
+ const key=[normalized,yearKey,categoryKey].join('|');
+ if(!normalized&&!year&&categoryKey==='*')return filmCatalogIndex.sorted;
+ const cached=filmCatalogIndex.searchCache.get(key);
+ if(cached){filmCatalogIndex.searchCache.delete(key);filmCatalogIndex.searchCache.set(key,cached);return cached}
+ let base=year?filmCatalogIndex.byYear.get(Number(year))||[]:
+  categoryKey!=='*'?filmCatalogIndex.byCategory.get(categoryKey)||[]:filmCatalogIndex.sorted;
+ const result=normalized?base.filter(item=>filmCatalogIndex.searchText.get(item).includes(normalized)):base;
+ filmCatalogIndex.searchCache.set(key,result);
+ if(filmCatalogIndex.searchCache.size>60)filmCatalogIndex.searchCache.delete(filmCatalogIndex.searchCache.keys().next().value);
+ return result;
 }
 function renderShelves(){
  if(state.tab==='filmes'&&state.selectedYear){state.selectedCategory='__year__';render();return}
@@ -396,11 +419,10 @@ function renderShelves(){
  if(state.tab==='filmes'&&filmCatalogIndex.source===state.items.filmes){
   const normalizedTerm=normalizeFilmSearch(term);
   if(normalizedTerm){
-   const matches=filmCatalogIndex.sorted.filter(item=>filmCatalogIndex.searchText.get(item).includes(normalizedTerm));
+   const matches=getFilmFilteredItems(normalizedTerm,'',null);
    if(matches.length)groups.push({name:'Resultados da busca',items:matches,search:true});
   }else{
-   groups=categoriesFor('filmes').map(name=>({name,items:filmCatalogIndex.byCategory.get(name)||[]})).filter(group=>group.items.length);
-   if(filmCatalogIndex.sorted.length)groups.push({name:'Todos os filmes',items:filmCatalogIndex.sorted,all:true});
+   groups=filmCatalogIndex.shelves;
   }
  }else if(term){
   const matches=sortItems(state.items[state.tab].filter(x=>x.name.toLocaleLowerCase('pt-BR').includes(term)||clean(x.group).toLocaleLowerCase('pt-BR').includes(term)));
@@ -465,15 +487,19 @@ function render(){
  if(annualView)state.selectedCategory='__year__';
  rememberRoute({view:'category',tab:state.tab,category:annualView?'__year__':category,year:state.selectedYear,page:state.page,search:clean($('#search').value)},true);
  const filmView=state.tab==='filmes'&&filmCatalogIndex.source===state.items.filmes;
- const normalizedQuery=filmView?normalizeFilmSearch(query):'';
- const sourceItems=filmView?filmCatalogIndex.sorted:state.items[state.tab];
- let items=sourceItems.filter(x=>{
-  const categoryMatch=annualView?Number(x.year)===Number(state.selectedYear):(category===null||category==='__all__'||category==='__search__'||(clean(x.group)||'Sem categoria')===category);
-  const queryMatch=!query||(filmView?filmCatalogIndex.searchText.get(x).includes(normalizedQuery):(x.name.toLocaleLowerCase('pt-BR').includes(query)||clean(x.group).toLocaleLowerCase('pt-BR').includes(query)));
-  return categoryMatch&&queryMatch;
- });
- if($('#category').value&&category!=='__all__'&&category!=='__search__')items=items.filter(x=>(clean(x.group)||'Sem categoria')===$('#category').value);
- if(!filmView)items=sortItems(items);
+ let items;
+ if(filmView){
+  const selectedCategory=annualView?null:category;
+  items=getFilmFilteredItems(query,annualView?state.selectedYear:'',selectedCategory);
+ }else{
+  items=state.items[state.tab].filter(x=>{
+   const categoryMatch=category===null||category==='__all__'||category==='__search__'||(clean(x.group)||'Sem categoria')===category;
+   const queryMatch=!query||x.name.toLocaleLowerCase('pt-BR').includes(query)||clean(x.group).toLocaleLowerCase('pt-BR').includes(query);
+   return categoryMatch&&queryMatch;
+  });
+  if($('#category').value&&category!=='__all__'&&category!=='__search__')items=items.filter(x=>(clean(x.group)||'Sem categoria')===$('#category').value);
+  items=sortItems(items);
+ }
  state.filtered=items;
  const pages=Math.max(1,Math.ceil(items.length/PAGE_SIZE));state.page=Math.min(Math.max(1,state.page),pages);
  const start=(state.page-1)*PAGE_SIZE;
