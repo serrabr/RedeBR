@@ -797,7 +797,22 @@ async function switchTab(key,fromHistory=false){
 }
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{$('#catalog').scrollIntoView({behavior:'smooth'});switchTab(b.dataset.go)}));
-$('#search').addEventListener('input',()=>{state.selectedCategory=null;$('#category').value='';state.page=1;applyFilters()});$('#category').addEventListener('change',()=>{if(state.tab==='filmes'||state.tab==='series'){state.selectedCategory=$('#category').value||null;state.page=1;applyFilters()}else applyFilters()});
+let searchDebounceTimer=0,searchComposing=false;
+function updateSearchResults(){
+ if(searchDebounceTimer){clearTimeout(searchDebounceTimer);searchDebounceTimer=0}
+ state.selectedCategory=null;$('#category').value='';state.page=1;applyFilters();
+}
+function scheduleSearchResults(){
+ if(searchComposing)return;
+ if(searchDebounceTimer)clearTimeout(searchDebounceTimer);
+ searchDebounceTimer=setTimeout(()=>{searchDebounceTimer=0;state.selectedCategory=null;$('#category').value='';state.page=1;applyFilters()},140);
+}
+$('#search').addEventListener('compositionstart',()=>{searchComposing=true;if(searchDebounceTimer){clearTimeout(searchDebounceTimer);searchDebounceTimer=0}});
+$('#search').addEventListener('compositionend',()=>{searchComposing=false;scheduleSearchResults()});
+$('#search').addEventListener('input',scheduleSearchResults);
+$('#search').addEventListener('keydown',event=>{if(event.key==='Enter'&&!searchComposing)updateSearchResults()});
+$('#search').addEventListener('blur',()=>{if(searchDebounceTimer)updateSearchResults()});
+$('#category').addEventListener('change',()=>{if(searchDebounceTimer){clearTimeout(searchDebounceTimer);searchDebounceTimer=0}if(state.tab==='filmes'||state.tab==='series'){state.selectedCategory=$('#category').value||null;state.page=1;applyFilters()}else applyFilters()});
 $('#year').addEventListener('change',()=>{state.selectedYear=$('#year').value||'';state.selectedCategory=state.selectedYear?'__year__':null;$('#category').value='';state.page=1;updateFilterVisibility('filmes');if(state.selectedYear)render();else renderShelves()});
 $('#category-back').addEventListener('click',showShelves);
 $('#prev').addEventListener('click',()=>{state.page--;render();$('#catalog').scrollIntoView({behavior:'smooth',block:'start'})});
