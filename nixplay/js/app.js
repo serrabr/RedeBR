@@ -33,6 +33,23 @@ $('#category-rows').addEventListener('keydown',handleFilmCardKeydown);
 function setLoading(show){loading.hidden=!show;error.hidden=true;}
 const format=n=>Number(n||0).toLocaleString('pt-BR');
 const clean=s=>(s||'').replace(/\s+/g,' ').trim();
+function normalizeSeriesGenre(value){
+ const genre=clean(value).replace(/\/A\s*$/i,'');
+ const key=genre.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').replace(/[^a-z0-9]+/g,' ').trim();
+ const labels={
+  'action adventure':'Ação e Aventura',
+  'sci fi fantasy':'Ficção Científica e Fantasia',
+  kids:'Infantil',
+  soap:'Novela',
+  'war politics':'Guerra e Política',
+  talk:'Talk Shows',
+  news:'Notícias'
+ };
+ return labels[key]||genre;
+}
+function seriesGenresFor(item){
+ return item?.genres?.length?item.genres:['Sem gênero'];
+}
 
 
 
@@ -53,7 +70,7 @@ function parseSeriesDetailsText(raw){
   const title=clean(fields[1]),key=normalizeSeriesDetailKey(fields[5]);
   if(!key){skipped++;continue;}
   const yearMatch=title.match(/\(((?:19|20)\d{2})\)\s*$/);
-  const genres=clean(fields[3]).replace(/\/A\s*$/i,'').split(/\s*,\s*/).filter(value=>value&&!/^gênero não informado$/i.test(value));
+  const genres=clean(fields[3]).split(/\s*,\s*/).map(normalizeSeriesGenre).filter(value=>value&&!/^gênero não informado$/i.test(value));
   const rating=Number(String(fields[2]).replace(',','.'))||0;
   const record={year:yearMatch?Number(yearMatch[1]):null,rating,genres,synopsis:clean(fields[4]||'')};
   const previous=index.get(key);
@@ -311,9 +328,11 @@ function groupEpisodes(entries,catalogType='series'){
  const map=new Map();addGroupedEpisodes(map,entries,catalogType);return materializeGroupedItems(map,catalogType);
 }
 function categoriesFor(key){
- const groups=key==='filmes'&&filmCatalogIndex.source===state.items.filmes
-  ?new Set(filmCatalogIndex.byCategory.keys())
-  :new Set(state.items[key].map(x=>clean(x.group)||'Sem categoria'));
+ const groups=key==='series'
+  ?new Set(state.items.series.flatMap(seriesGenresFor))
+  :key==='filmes'&&filmCatalogIndex.source===state.items.filmes
+   ?new Set(filmCatalogIndex.byCategory.keys())
+   :new Set(state.items[key].map(x=>clean(x.group)||'Sem categoria'));
  const orderByTab={
   filmes:[
    'Cinema','Filmes | Lançamentos','Filmes | Ação','Filmes | Comédia','Filmes | Terror',
@@ -323,11 +342,9 @@ function categoriesFor(key){
    'Filmes | Religiosos','Filmes | Legendados','Filmes | Doramas Curtos','Filmes | Faroeste','Filmes | Natalino'
   ],
   series:[
-   'Séries | Netflix','Séries | Apple TV+','Séries | Max','Séries | Amazon Prime Video','Séries | Disney+',
-   'Séries | Globoplay','Séries | Novelas','Séries | Brasil Paralelo','Séries | Doramas','Séries | Paramount+',
-   'Séries | Discovery+','Séries | AMC+','Séries | Star+','Séries | Crunchyroll','Séries | Lionsgate+',
-   'Séries | SBT','Séries | Pluto TV','Séries | Funimation','Séries | Claro Video','Séries | Turcas',
-   'Séries | Mexicanas','Séries | DirecTV','Séries | Portuguesas','Séries | Indianas','Séries | Outras Produtoras'
+   'Ação e Aventura','Animação','Comédia','Crime','Documentário','Drama','Família',
+   'Ficção Científica e Fantasia','Faroeste','Guerra e Política','História','Infantil',
+   'Mistério','Novela','Notícias','Reality','Romance','Talk Shows','Sem gênero'
   ]
  };
  const order=orderByTab[key];
@@ -541,10 +558,10 @@ function renderShelves(){
    groups=filmCatalogIndex.shelves;
   }
  }else if(term){
-  const matches=sortItems(state.items[state.tab].filter(x=>x.name.toLocaleLowerCase('pt-BR').includes(term)||clean(x.group).toLocaleLowerCase('pt-BR').includes(term)||(x.year&&String(x.year).includes(term))));
+  const matches=sortItems(state.items[state.tab].filter(x=>x.name.toLocaleLowerCase('pt-BR').includes(term)||clean(x.group).toLocaleLowerCase('pt-BR').includes(term)||(state.tab==='series'&&seriesGenresFor(x).some(genre=>genre.toLocaleLowerCase('pt-BR').includes(term)))||(x.year&&String(x.year).includes(term))));
   if(matches.length)groups.push({name:'Resultados da busca',items:matches,search:true});
  }else{
-  groups=categoriesFor(state.tab).map(name=>({name,items:sortItems(state.items[state.tab].filter(x=>(clean(x.group)||'Sem categoria')===name))})).filter(g=>g.items.length);
+  groups=categoriesFor(state.tab).map(name=>({name,items:sortItems(state.items[state.tab].filter(x=>state.tab==='series'?seriesGenresFor(x).includes(name):(clean(x.group)||'Sem categoria')===name))})).filter(g=>g.items.length);
   const all=sortItems(state.items[state.tab]);
   if(all.length)groups.push({name:state.tab==='filmes'?'Todos os filmes':'Todas as séries',items:all,all:true});
  }
@@ -612,12 +629,12 @@ function render(){
   items=getFilmFilteredItems(query,annualView?state.selectedYear:'',selectedCategory);
  }else{
   items=state.items[state.tab].filter(x=>{
-   const categoryMatch=category===null||category==='__all__'||category==='__search__'||(clean(x.group)||'Sem categoria')===category;
-   const queryMatch=!query||x.name.toLocaleLowerCase('pt-BR').includes(query)||clean(x.group).toLocaleLowerCase('pt-BR').includes(query)||(x.year&&String(x.year).includes(query));
+   const categoryMatch=category===null||category==='__all__'||category==='__search__'||(state.tab==='series'?seriesGenresFor(x).includes(category):(clean(x.group)||'Sem categoria')===category);
+   const queryMatch=!query||x.name.toLocaleLowerCase('pt-BR').includes(query)||clean(x.group).toLocaleLowerCase('pt-BR').includes(query)||(state.tab==='series'&&seriesGenresFor(x).some(genre=>genre.toLocaleLowerCase('pt-BR').includes(query)))||(x.year&&String(x.year).includes(query));
    const yearMatch=!annualView||String(x.year||'')===state.selectedYear;
    return categoryMatch&&queryMatch&&yearMatch;
   });
-  if(!annualView&&$('#category').value&&category!=='__all__'&&category!=='__search__')items=items.filter(x=>(clean(x.group)||'Sem categoria')===$('#category').value);
+  if(!annualView&&$('#category').value&&category!=='__all__'&&category!=='__search__')items=items.filter(x=>state.tab==='series'?seriesGenresFor(x).includes($('#category').value):(clean(x.group)||'Sem categoria')===$('#category').value);
   items=sortItems(items);
  }
  state.filtered=items;
