@@ -62,7 +62,9 @@ function applyNovelDetails(item,index=seriesDetailsIndex){
  const record=matches?.length?(matches.length===1?matches[0]:matches.find(candidate=>candidate.year&&!item.year)||matches[0]):index.titleIndex?.get(normalizeSeriesDetailKey(item.name));
  if(!record)return false;
  if(record.year)item.year=record.year;
- item.rating=record.rating;item.synopsis=record.synopsis||'';item.detailsSource='txt';
+ if(record.rating>0)item.rating=record.rating;
+ if(record.synopsis)item.synopsis=record.synopsis;
+ item.detailsSource='txt';
  return true;
 }
 async function loadSeriesDetails(){

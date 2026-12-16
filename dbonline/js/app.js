@@ -84,7 +84,9 @@ function applyNovelDetails(item,index=seriesDetailsIndex){
  const key=normalizeSeriesDetailKey(item.name),record=index.get(key)||index.titleIndex?.get(key);
  if(!record)return false;
  if(record.year)item.year=record.year;
- item.rating=record.rating;item.synopsis=record.synopsis||'';item.detailsSource='txt';
+ if(record.rating>0)item.rating=record.rating;
+ if(record.synopsis)item.synopsis=record.synopsis;
+ item.detailsSource='txt';
  return true;
 }
 async function loadSeriesDetails(){
