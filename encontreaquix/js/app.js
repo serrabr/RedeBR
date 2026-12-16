@@ -17,6 +17,59 @@ const format=n=>Number(n||0).toLocaleString('pt-BR');
 const clean=s=>(s||'').replace(/\s+/g,' ').trim();
 
 const FILM_DETAILS_URL='https://raw.githubusercontent.com/serrabr/RedeBR/main/detalhes.txt';
+const SERIES_DETAILS_URL='https://raw.githubusercontent.com/serrabr/RedeBR/main/detalhes_series.txt';
+let seriesDetailsIndex=null,seriesDetailsPromise=null;
+function normalizeSeriesDetailKey(value){
+ return clean(String(value||'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR')
+  .replace(/\[[^\]]*\]/g,' ')
+  .replace(/\s+\((?:19|20)\d{2}\)\s*$/,' ')
+  .replace(/\s+(?:19|20)\d{2}\s*$/,' ')
+  .replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();
+}
+function parseSeriesDetailsText(raw){
+ const index=new Map();let parsed=0;
+ for(const line of String(raw||'').replace(/^\uFEFF/,'').split(/\r?\n/)){
+  const entryMatch=line.match(/\|\s*Entrada:\s*(.*?)\s*$/i);
+  const fields=line.match(/(?:^|\s)Titulo:\s*(.*?)\s*\|\s*Nota TMDB:\s*([\d.,]+)\s*\/\s*10\s*\|\s*Gêneros:\s*(.*?)\s*(?:\|\s*Sinopse:|$)/i);
+  if(!entryMatch||!fields)continue;
+  const key=normalizeSeriesDetailKey(entryMatch[1]);if(!key)continue;
+  const title=clean(fields[1]);
+  const yearMatch=title.match(/\(((?:19|20)\d{2})\)\s*$/)||entryMatch[1].match(/\(((?:19|20)\d{2})\)\s*$/)||title.match(/\s((?:19|20)\d{2})\s*$/)||entryMatch[1].match(/\s((?:19|20)\d{2})\s*$/);
+  const synopsisMatch=line.match(/\|\s*Sinopse:\s*(.*?)\s*\|\s*Entrada:/i);
+  const genres=clean(fields[3]).split(/\s*,\s*/).filter(value=>value&&!/^gênero não informado$/i.test(value));
+  if(!index.has(key))index.set(key,[]);
+  index.get(key).push({year:yearMatch?Number(yearMatch[1]):null,rating:Number(String(fields[2]).replace(',','.'))||0,genres,synopsis:synopsisMatch?clean(synopsisMatch[1]):''});
+  parsed++;
+ }
+ return {index,parsed};
+}
+function applySeriesDetails(item,index=seriesDetailsIndex){
+ if(!index||!item||item.kind!=='series'||item.catalogType!=='series')return false;
+ const matches=index.get(normalizeSeriesDetailKey(item.name));
+ if(!matches?.length)return false;
+ const record=matches.length===1?matches[0]:matches.find(candidate=>candidate.year&&!item.year)||matches[0];
+ if(record.year)item.year=record.year;
+ item.rating=record.rating;item.genres=record.genres;item.synopsis=record.synopsis;item.detailsSource='txt';
+ return true;
+}
+async function loadSeriesDetails(){
+ if(seriesDetailsPromise)return seriesDetailsPromise;
+ seriesDetailsPromise=(async()=>{
+  try{
+   const response=await fetch(SERIES_DETAILS_URL+'?v=20261216',{cache:'default'});
+   if(!response.ok)throw new Error('HTTP '+response.status);
+   const parsed=parseSeriesDetailsText(await response.text());
+   seriesDetailsIndex=parsed.index;
+   console.info('Detalhes TXT das séries carregados:',parsed.parsed,'registros; chaves:',parsed.index.size);
+   return parsed.index;
+  }catch(error){
+   console.warn('Detalhes TXT das séries indisponíveis; catálogo seguirá normalmente:',error);
+   return null;
+  }
+ })();
+ return seriesDetailsPromise;
+}
+
 let filmDetailsIndex=null,filmDetailsPromise=null;
 function normalizeFilmDetailKey(value){
  return clean(String(value||'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR')
@@ -185,6 +238,10 @@ async function loadCatalog(key){
   const {base,index,catalog}=await getIndex(key);
   if(catalog){
    state.items[key]=catalog.items.map(item=>({...item,kind:'series',catalogType:key,seasons:[],episodesLoaded:false}));
+   if(key==='series'){
+    await loadSeriesDetails();
+    if(seriesDetailsIndex)for(const item of state.items.series)applySeriesDetails(item);
+   }
    return;
   }
   const movies=[],grouped=new Map();
@@ -390,6 +447,10 @@ function renderContinue(){
 const titleCollator=new Intl.Collator('pt-BR');
 function sortItems(items){
  return [...items].sort((a,b)=>{
+  if(state.tab==='series'){
+   const ratingA=Number(a.rating)||0,ratingB=Number(b.rating)||0;
+   if(ratingA!==ratingB)return ratingB-ratingA;
+  }
   const yearA=Number(a.year)||0,yearB=Number(b.year)||0;
   if(yearA!==yearB)return yearB-yearA;
   return titleCollator.compare(a.name||'',b.name||'');
@@ -675,7 +736,13 @@ async function openSeriesDetails(item,fromHistory=false){
  $('#series-detail-eyebrow').textContent=isNovel?'ENCONTREAQUIX • NOVELAS':'ENCONTREAQUIX • SÉRIES';
  $('#series-detail-description').textContent=isNovel?'Escolha uma temporada e selecione o capítulo para assistir.':'Escolha uma temporada e selecione o episódio para assistir.';
  $('#series-detail-title').textContent=item.name;
- $('#series-detail-meta').textContent=item.episodes+' episódios · '+(item.seasonCount||item.seasonNumbers?.length||0)+' temporadas · '+(isNovel?'Novela':(item.group||'Série'));
+ const detailMeta=[];
+ if(item.year)detailMeta.push(String(item.year));
+ if(Number(item.rating)>0)detailMeta.push('★ '+Number(item.rating).toFixed(1).replace('.',',')+'/10');
+ if(Array.isArray(item.genres)&&item.genres.length)detailMeta.push(item.genres.join(' · '));
+ detailMeta.push(item.episodes+' episódios · '+(item.seasonCount||item.seasonNumbers?.length||0)+' temporadas');
+ $('#series-detail-meta').textContent=detailMeta.join('  •  ')+' · '+(isNovel?'Novela':(item.group||'Série'));
+ if(!isNovel&&clean(item.synopsis))$('#series-detail-description').textContent=item.synopsis;
  const seasons=$('#series-season-list');seasons.innerHTML='<span class="series-loading">Carregando temporadas...</span>';
  $('#series-episodes-heading').textContent='Preparando episódios';$('#series-episode-count').textContent='';
  $('#series-episode-list').innerHTML='<p class="series-loading">Buscando apenas os arquivos necessários para '+(isNovel?'esta novela...':'esta série...')+'</p>';
