@@ -408,7 +408,14 @@ function renderShelves(){
   const matches=sortItems(yearFiltered.filter(x=>x.name.toLocaleLowerCase('pt-BR').includes(term)||clean(x.group).toLocaleLowerCase('pt-BR').includes(term)||(x.year&&String(x.year).includes(term))));
   if(matches.length)groups.push({name:'Resultados da busca',items:matches,search:true});
  }else{
-  groups=categoriesFor(state.tab).map(name=>({name,items:sortItems(yearFiltered.filter(x=>(clean(x.group)||'Sem categoria')===name))})).filter(g=>g.items.length);
+  const categoryNames=categoriesFor(state.tab);
+  const grouped=new Map(categoryNames.map(name=>[name,[]]));
+  for(const item of yearFiltered){
+   const name=clean(item.group)||'Sem categoria';
+   const bucket=grouped.get(name);
+   if(bucket)bucket.push(item);
+  }
+  groups=categoryNames.map(name=>({name,items:sortItems(grouped.get(name))})).filter(group=>group.items.length);
   const all=sortItems(yearFiltered);
   if(all.length)groups.push({name:state.tab==='filmes'?'Todos os filmes':state.tab==='channels'?'Todos os canais':state.tab==='novelas'?'Todas as novelas':'Todas as séries',items:all,all:true});
  }
