@@ -749,6 +749,9 @@ window.addEventListener('popstate',async()=>{
    const tab=CONFIG[route.tab]?route.tab:'filmes';
    await switchTab(tab,true);
    $('#search').value=route.search||'';
+   state.selectedYear=tab==='filmes'?(route.year||''):'';
+   $('#year').value=state.selectedYear;
+   updateFilterVisibility(tab);
    state.page=route.page||1;
    if(route.view==='category'){
     state.selectedCategory=route.category??null;
