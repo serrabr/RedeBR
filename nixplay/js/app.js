@@ -3,7 +3,8 @@
 const SOURCE='https://raw.githubusercontent.com/serrabr/CatalogoBR/main/nixplay.lat/';
 const CONFIG={
  filmes:{folder:'FILMES',index:'filmes_index.json',label:'Filmes',kind:'movie'},
- series:{folder:'SERIES',index:'series_index.json',label:'Séries',kind:'series'}
+ series:{folder:'SERIES',index:'series_index.json',label:'Séries',kind:'series'},
+ novelas:{folder:'SERIES',index:'series_index.json',label:'Novelas',kind:'series'}
 };
 const PAGE_SIZE=30;
 const state={tab:'filmes',loaded:{},loading:{},items:{filmes:[],series:[],novelas:[]},filtered:[],page:1,selectedCategory:null,selectedYear:'',selected:null,selectedEpisode:null,activeUrl:null,resumeAt:0,activeProgressKey:null,lastProgressWrite:0,seriesDetailOpen:false,detailScrollY:0,detailLoadToken:0,restoringRoute:false};
@@ -49,6 +50,13 @@ function normalizeSeriesGenre(value){
 }
 function seriesGenresFor(item){
  return item?.genres?.length?item.genres:['Sem gênero'];
+}
+function isNovelItem(item){return item?.genres?.some(genre=>normalizeSeriesGenre(genre)==='Novela')===true;}
+function separateSeriesAndNovelas(items){
+ if(seriesDetailsIndex)items.forEach(item=>applySeriesDetails(item));
+ state.items.novelas=items.filter(isNovelItem).map(item=>({...item,catalogType:'novelas'}));
+ state.items.series=items.filter(item=>!isNovelItem(item));
+ state.loaded.novelas=true;
 }
 
 
@@ -265,23 +273,30 @@ async function getIndex(key){
 async function loadCatalog(key){
  if(state.loaded[key])return;
  if(state.loading[key])return state.loading[key];
+ if(key==='novelas'){
+  await loadCatalog('series');
+  state.loaded.novelas=true;
+  if(state.tab==='novelas'){loading.hidden=true;refreshFilters();applyFilters()}
+  return;
+ }
  const task=(async()=>{
   const {base,index,catalog}=await getIndex(key);
   if(catalog){
    if(key==='series'||key==='novelas')await loadSeriesDetails();
-   state.items[key]=catalog.items.map(item=>({...item,kind:'series',catalogType:key,seasons:[],episodesLoaded:false}));
-   if(key==='series'&&seriesDetailsIndex)state.items[key].forEach(item=>applySeriesDetails(item));
-   if(key==='novelas'&&seriesDetailsIndex)state.items[key].forEach(item=>applyNovelDetails(item));
+   const catalogItems=catalog.items.map(item=>({...item,kind:'series',catalogType:'series',seasons:[],episodesLoaded:false}));
+   if(key==='series')separateSeriesAndNovelas(catalogItems);
+   else state.items[key]=catalogItems;
    if(state.tab===key){loading.hidden=true;refreshFilters();applyFilters()}
    return;
   }
   const movies=[],grouped=new Map();
   const detailsTask=key==='filmes'?loadFilmDetails():(key==='series'||key==='novelas')?loadSeriesDetails():null;
   const publish=()=>{
-   state.items[key]=key==='filmes'?movies.slice():materializeGroupedItems(grouped,key);
-   if(key==='filmes')rebuildFilmCatalogIndex(state.items.filmes);
-   if(key==='series'&&seriesDetailsIndex)state.items[key].forEach(item=>applySeriesDetails(item));
-   if(key==='novelas'&&seriesDetailsIndex)state.items[key].forEach(item=>applyNovelDetails(item));
+   if(key==='filmes'){
+    state.items.filmes=movies.slice();
+    rebuildFilmCatalogIndex(state.items.filmes);
+   }else if(key==='series')separateSeriesAndNovelas(materializeGroupedItems(grouped,'series'));
+   else state.items[key]=materializeGroupedItems(grouped,key);
    if(state.tab===key){loading.hidden=true;refreshFilters();applyFilters()}
   };
   const readPart=async part=>{
