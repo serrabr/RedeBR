@@ -387,11 +387,12 @@ function renderContinue(){
   grid.append(card);
  });
 }
+const titleCollator=new Intl.Collator('pt-BR');
 function sortItems(items){
  return [...items].sort((a,b)=>{
   const yearA=Number(a.year)||0,yearB=Number(b.year)||0;
   if(yearA!==yearB)return yearB-yearA;
-  return a.name.localeCompare(b.name,'pt-BR');
+  return titleCollator.compare(a.name||'',b.name||'');
  });
 }
 function renderShelves(){
@@ -403,23 +404,21 @@ function renderShelves(){
  const yearFiltered=state.items[state.tab].filter(item=>!selectedYear||String(item.year||'')===selectedYear);
  if(selectedYear){state.selectedCategory='__all__';render();return}
  let groups=[];
- if(selectedYear){
-  const matches=sortItems(yearFiltered.filter(x=>!term||x.name.toLocaleLowerCase('pt-BR').includes(term)||clean(x.group).toLocaleLowerCase('pt-BR').includes(term)||(x.year&&String(x.year).includes(term))));
-  if(matches.length)groups.push({name:'Filmes de '+selectedYear,items:matches,all:true});
- }else if(term){
+ if(term){
   const matches=sortItems(yearFiltered.filter(x=>x.name.toLocaleLowerCase('pt-BR').includes(term)||clean(x.group).toLocaleLowerCase('pt-BR').includes(term)||(x.year&&String(x.year).includes(term))));
   if(matches.length)groups.push({name:'Resultados da busca',items:matches,search:true});
  }else{
+  // Uma única ordenação mantém a ordem dos itens em todas as prateleiras.
+  const ordered=sortItems(yearFiltered);
   const categoryNames=categoriesFor(state.tab);
   const grouped=new Map(categoryNames.map(name=>[name,[]]));
-  for(const item of yearFiltered){
+  for(const item of ordered){
    const name=clean(item.group)||'Sem categoria';
    const bucket=grouped.get(name);
    if(bucket)bucket.push(item);
   }
-  groups=categoryNames.map(name=>({name,items:sortItems(grouped.get(name))})).filter(group=>group.items.length);
-  const all=sortItems(yearFiltered);
-  if(all.length)groups.push({name:state.tab==='filmes'?'Todos os filmes':state.tab==='channels'?'Todos os canais':state.tab==='novelas'?'Todas as novelas':'Todas as séries',items:all,all:true});
+  groups=categoryNames.map(name=>({name,items:grouped.get(name)})).filter(group=>group.items.length);
+  if(ordered.length)groups.push({name:state.tab==='filmes'?'Todos os filmes':state.tab==='channels'?'Todos os canais':state.tab==='novelas'?'Todas as novelas':'Todas as séries',items:ordered,all:true});
  }
  for(const group of groups){
   const section=document.createElement('section');section.className='category-row';
@@ -433,7 +432,7 @@ function renderShelves(){
   group.items.slice(0,mobilePreviewLimit).forEach(item=>preview.append(createCard(item)));
   section.append(header,preview);rows.append(section);
  }
- $('#result-count').textContent=format(yearFiltered.length)+' títulos'+(selectedYear?' · '+selectedYear:'');
+ $('#result-count').textContent=format(yearFiltered.length)+' títulos';
  if(!groups.length){const note=document.createElement('p');note.className='empty-state';note.textContent='Nenhum título encontrado nesta busca.';rows.append(note)}
  $('#empty').hidden=true;
  $('#shelves-view').hidden=false;$('#category-view').hidden=true;
