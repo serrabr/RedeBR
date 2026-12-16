@@ -392,7 +392,11 @@ function renderContinue(){
  });
 }
 function sortItems(items){
- return [...items].sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+ return [...items].sort((a,b)=>{
+  const yearA=Number(a.year)||0,yearB=Number(b.year)||0;
+  if(yearA!==yearB)return yearB-yearA;
+  return a.name.localeCompare(b.name,'pt-BR');
+ });
 }
 function renderShelves(){
  if(state.tab==='channels'){renderChannelsView();return}
