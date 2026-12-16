@@ -396,7 +396,6 @@ function sortItems(items){
 }
 function renderShelves(){
  if(state.tab==='channels'){renderChannelsView();return}
- renderContinue();
  rememberRoute({view:'catalog',tab:state.tab,search:clean($('#search').value),year:state.tab==='filmes'?$('#year').value:''},true);
  const rows=$('#category-rows');rows.innerHTML='';
  const term=clean($('#search').value).toLocaleLowerCase('pt-BR');
@@ -470,7 +469,6 @@ function applyFilters(){
 }
 function render(){
  if(state.tab==='channels'){renderChannelsView();return}
- renderContinue();
  const query=clean($('#search').value).toLocaleLowerCase('pt-BR');
  const category=state.selectedCategory;
  rememberRoute({view:'category',tab:state.tab,category,page:state.page,search:clean($('#search').value),year:state.tab==='filmes'?$('#year').value:''},true);
@@ -1025,6 +1023,7 @@ async function switchTab(key,fromHistory=false){
  $('#channels-view').hidden=key!=='channels';
  $('#shelves-view').hidden=key==='novelas'||key==='channels';$('#category-view').hidden=key==='novelas'||key==='channels';
  $('#continue-section').hidden=key==='channels';
+ if(key!=='channels')renderContinue();
  if(state.loaded[key]){
   loading.hidden=true;refreshFilters();applyFilters();return;
  }
