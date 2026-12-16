@@ -372,10 +372,10 @@ function categoriesFor(key){
  });
 }
 function updateFilterVisibility(key){
- const annualView=(key==='filmes'||key==='series')&&!!state.selectedYear;
+ const annualView=!!state.selectedYear;
  const hideCategory=key==='novelas'||annualView;
  $('#category-filter').hidden=hideCategory;
- $('#year-filter').hidden=key!=='filmes'&&key!=='series';
+ $('#year-filter').hidden=!['filmes','series','novelas'].includes(key);
  if(hideCategory)$('#category').value='';
 }
 function refreshFilters(){
@@ -385,7 +385,7 @@ function refreshFilters(){
  const yearSelect=$('#year');
  if(yearSelect){
   const selected=state.selectedYear;
-  const sourceItems=state.tab==='series'?state.items.series:state.items.filmes;
+  const sourceItems=state.tab==='series'?state.items.series:state.tab==='novelas'?state.items.novelas:state.items.filmes;
   const years=state.tab==='filmes'&&filmCatalogIndex.source===state.items.filmes?filmCatalogIndex.years:[...new Set(sourceItems.map(item=>Number(item.year)).filter(year=>Number.isInteger(year)&&year>=1900&&year<=2100))].sort((a,b)=>b-a);
   yearSelect.innerHTML='<option value="">Todos os anos</option>';
   years.forEach(year=>{const option=document.createElement('option');option.value=String(year);option.textContent=String(year);yearSelect.append(option)});
@@ -551,7 +551,7 @@ function getFilmFilteredItems(query,year,category){
 function renderShelves(){
  if((state.tab==='filmes'||state.tab==='series')&&state.selectedYear){state.selectedCategory='__year__';render();return}
  renderContinue();
- rememberRoute({view:'catalog',tab:state.tab,search:clean($('#search').value),year:(state.tab==='filmes'||state.tab==='series')?state.selectedYear:''},true);
+ rememberRoute({view:'catalog',tab:state.tab,search:clean($('#search').value),year:state.selectedYear},true);
  const rows=$('#category-rows');
  const rowsFragment=document.createDocumentFragment();
  const term=clean($('#search').value).toLocaleLowerCase('pt-BR');
@@ -617,7 +617,7 @@ function showShelves(){
  renderShelves();
 }
 function applyFilters(){
- if((state.tab==='filmes'||state.tab==='series')&&state.selectedYear){state.selectedCategory='__year__';updateFilterVisibility(state.tab);render();return}
+ if(state.selectedYear){state.selectedCategory='__year__';updateFilterVisibility(state.tab);render();return}
  if(state.tab==='filmes'){if(state.selectedCategory!==null)render();else renderShelves();return}
  if(state.tab==='novelas'){
   state.selectedCategory=null;
@@ -633,7 +633,7 @@ function applyFilters(){
 function render(){
  renderContinue();
  const query=clean($('#search').value).toLocaleLowerCase('pt-BR');
- const annualView=(state.tab==='filmes'||state.tab==='series')&&!!state.selectedYear;
+ const annualView=!!state.selectedYear;
  const category=annualView?null:state.selectedCategory;
  if(annualView)state.selectedCategory='__year__';
  rememberRoute({view:'category',tab:state.tab,category:annualView?'__year__':category,year:state.selectedYear,page:state.page,search:clean($('#search').value)},true);
@@ -935,7 +935,7 @@ $('#search').addEventListener('input',scheduleSearchResults);
 $('#search').addEventListener('keydown',event=>{if(event.key==='Enter'&&!searchComposing)updateSearchResults()});
 $('#search').addEventListener('blur',()=>{if(searchDebounceTimer)updateSearchResults()});
 $('#category').addEventListener('change',()=>{if(searchDebounceTimer){clearTimeout(searchDebounceTimer);searchDebounceTimer=0}if(state.tab==='filmes'||state.tab==='series'){state.selectedCategory=$('#category').value||null;state.page=1;applyFilters()}else applyFilters()});
-$('#year').addEventListener('change',()=>{state.selectedYear=$('#year').value||'';state.selectedCategory=state.selectedYear?'__year__':null;$('#category').value='';state.page=1;updateFilterVisibility(state.tab);if(state.selectedYear)render();else renderShelves()});
+$('#year').addEventListener('change',()=>{state.selectedYear=$('#year').value||'';state.selectedCategory=state.selectedYear?'__year__':null;$('#category').value='';state.page=1;updateFilterVisibility(state.tab);if(state.selectedYear||state.tab==='novelas')render();else renderShelves()});
 $('#category-back').addEventListener('click',showShelves);
 $('#prev').addEventListener('click',()=>{state.page--;render();$('#catalog').scrollIntoView({behavior:'smooth',block:'start'})});
 $('#next').addEventListener('click',()=>{state.page++;render();$('#catalog').scrollIntoView({behavior:'smooth',block:'start'})});
