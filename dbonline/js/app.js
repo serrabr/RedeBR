@@ -8,7 +8,7 @@ const CONFIG={
 };
 const PAGE_SIZE=30;
 const state={tab:'filmes',loaded:{},loading:{},items:{filmes:[],series:[],novelas:[]},filtered:[],page:1,selectedCategory:null,selectedYear:'',selected:null,selectedEpisode:null,activeUrl:null,resumeAt:0,activeProgressKey:null,lastProgressWrite:0,seriesDetailOpen:false,detailScrollY:0,detailLoadToken:0,restoringRoute:false};
-const filmCatalogIndex={source:null,sorted:[],byCategory:new Map(),byYear:new Map(),searchText:new WeakMap(),searchCache:new Map(),shelves:[]};
+const filmCatalogIndex={source:null,sorted:[],byCategory:new Map(),byYear:new Map(),searchText:new WeakMap(),searchCache:new Map(),shelves:[],shelfNodes:[],shelfPreviewLimit:null};
 const filmCardItems=new WeakMap();
 const $=s=>document.querySelector(s);
 function rememberRoute(route,replace=false){if(state.restoringRoute)return;try{const data={...(history.state||{}),dbonline:route};history[replace?'replaceState':'pushState'](data,'',location.href)}catch{}}
@@ -411,6 +411,8 @@ function rebuildFilmCatalogIndex(items){
  filmCatalogIndex.byYear=byYear;
  filmCatalogIndex.searchText=searchText;
  filmCatalogIndex.searchCache.clear();
+ filmCatalogIndex.shelfNodes=[];
+ filmCatalogIndex.shelfPreviewLimit=null;
  filmCatalogIndex.shelves=categoriesFor('filmes')
   .map(name=>({name,items:byCategory.get(name)||[]}))
   .filter(group=>group.items.length);
@@ -438,6 +440,14 @@ function renderShelves(){
  const rows=$('#category-rows');
  const rowsFragment=document.createDocumentFragment();
  const term=clean($('#search').value).toLocaleLowerCase('pt-BR');
+ const previewLimit=window.matchMedia('(max-width: 720px)').matches?6:8;
+ const cacheableFilmShelves=state.tab==='filmes'&&filmCatalogIndex.source===state.items.filmes&&!normalizeFilmSearch(term);
+ if(cacheableFilmShelves&&filmCatalogIndex.shelfNodes.length&&filmCatalogIndex.shelfPreviewLimit===previewLimit){
+  rows.replaceChildren(...filmCatalogIndex.shelfNodes);
+  $('#result-count').textContent=format(state.items[state.tab].length)+' títulos';
+  $('#empty').hidden=true;$('#shelves-view').hidden=false;$('#category-view').hidden=true;$('#pagination').hidden=true;
+  return;
+ }
  let groups=[];
  if(state.tab==='filmes'&&filmCatalogIndex.source===state.items.filmes){
   const normalizedTerm=normalizeFilmSearch(term);
@@ -463,15 +473,15 @@ function renderShelves(){
   view.addEventListener('click',()=>openCategory(group.search?'__search__':group.all?'__all__':group.name));
   header.append(title,view);
   const preview=document.createElement('div');preview.className='category-preview-grid';
-  const mobilePreviewLimit=window.matchMedia('(max-width: 720px)').matches?6:8;
   const cardsFragment=document.createDocumentFragment();
-  group.items.slice(0,mobilePreviewLimit).forEach(item=>cardsFragment.append(createCard(item)));
+  group.items.slice(0,previewLimit).forEach(item=>cardsFragment.append(createCard(item)));
   preview.append(cardsFragment);
   section.append(header,preview);rowsFragment.append(section);
  }
  $('#result-count').textContent=format(state.items[state.tab].length)+' títulos';
  if(!groups.length){const note=document.createElement('p');note.className='empty-state';note.textContent='Nenhum título encontrado nesta busca.';rowsFragment.append(note)}
  rows.replaceChildren(rowsFragment);
+ if(cacheableFilmShelves){filmCatalogIndex.shelfNodes=[...rows.childNodes];filmCatalogIndex.shelfPreviewLimit=previewLimit}
  $('#empty').hidden=true;
  $('#shelves-view').hidden=false;$('#category-view').hidden=true;
  $('#pagination').hidden=true;
