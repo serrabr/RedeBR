@@ -878,7 +878,7 @@ function playCurrent(){
  $('#player-title').textContent=(state.selected?.name||'NIXPLAY')+(ep.episode?' · '+(ep.display||('Episódio '+ep.episode)):'');
  const external=$('#external-play');external.href=ep.url;external.hidden=false;
  updateEpisodeNavigation(ep);playerStatus('');
- video.pause();video.removeAttribute('crossorigin');video.removeAttribute('src');video.load();video.src=proxiedMediaUrl(ep.url);
+ video.pause();video.removeAttribute('src');video.load();video.src=proxiedMediaUrl(ep.url);
  if(!state.seriesDetailOpen){const route=history.state?.dbonline;if(route?.view==='detail-modal')rememberRoute(route.returnRoute||{view:'catalog',tab:state.tab},true);$('#detail-modal').classList.remove('open');$('#detail-modal').setAttribute('aria-hidden','true')}
  playerReturnFocus=state.seriesDetailOpen?document.activeElement:detailFocusReturn;
  playerHistoryRoute=history.state?.dbonline||{view:'catalog',tab:state.tab,search:clean($('#search').value)};
