@@ -329,9 +329,10 @@ function categoriesFor(key){
  });
 }
 function updateFilterVisibility(key){
- const hideCategory=key==='novelas'||(key==='filmes'&&!!state.selectedYear);
+ const annualView=(key==='filmes'||key==='series')&&!!state.selectedYear;
+ const hideCategory=key==='novelas'||annualView;
  $('#category-filter').hidden=hideCategory;
- $('#year-filter').hidden=key!=='filmes';
+ $('#year-filter').hidden=key!=='filmes'&&key!=='series';
  if(hideCategory)$('#category').value='';
 }
 function refreshFilters(){
@@ -341,7 +342,8 @@ function refreshFilters(){
  const yearSelect=$('#year');
  if(yearSelect){
   const selected=state.selectedYear;
-  const years=filmCatalogIndex.source===state.items.filmes?filmCatalogIndex.years:[...new Set(state.items.filmes.map(item=>Number(item.year)).filter(year=>year>=1900&&year<=2100))].sort((a,b)=>b-a);
+  const sourceItems=state.tab==='series'?state.items.series:state.items.filmes;
+  const years=state.tab==='filmes'&&filmCatalogIndex.source===state.items.filmes?filmCatalogIndex.years:[...new Set(sourceItems.map(item=>Number(item.year)).filter(year=>Number.isInteger(year)&&year>=1900&&year<=2100))].sort((a,b)=>b-a);
   yearSelect.innerHTML='<option value="">Todos os anos</option>';
   years.forEach(year=>{const option=document.createElement('option');option.value=String(year);option.textContent=String(year);yearSelect.append(option)});
   yearSelect.value=years.includes(Number(selected))?selected:'';
@@ -504,9 +506,9 @@ function getFilmFilteredItems(query,year,category){
  return result;
 }
 function renderShelves(){
- if(state.tab==='filmes'&&state.selectedYear){state.selectedCategory='__year__';render();return}
+ if((state.tab==='filmes'||state.tab==='series')&&state.selectedYear){state.selectedCategory='__year__';render();return}
  renderContinue();
- rememberRoute({view:'catalog',tab:state.tab,search:clean($('#search').value)},true);
+ rememberRoute({view:'catalog',tab:state.tab,search:clean($('#search').value),year:(state.tab==='filmes'||state.tab==='series')?state.selectedYear:''},true);
  const rows=$('#category-rows');
  const rowsFragment=document.createDocumentFragment();
  const term=clean($('#search').value).toLocaleLowerCase('pt-BR');
@@ -528,7 +530,7 @@ function renderShelves(){
    groups=filmCatalogIndex.shelves;
   }
  }else if(term){
-  const matches=sortItems(state.items[state.tab].filter(x=>x.name.toLocaleLowerCase('pt-BR').includes(term)||clean(x.group).toLocaleLowerCase('pt-BR').includes(term)));
+  const matches=sortItems(state.items[state.tab].filter(x=>x.name.toLocaleLowerCase('pt-BR').includes(term)||clean(x.group).toLocaleLowerCase('pt-BR').includes(term)||(x.year&&String(x.year).includes(term))));
   if(matches.length)groups.push({name:'Resultados da busca',items:matches,search:true});
  }else{
   groups=categoriesFor(state.tab).map(name=>({name,items:sortItems(state.items[state.tab].filter(x=>(clean(x.group)||'Sem categoria')===name))})).filter(g=>g.items.length);
@@ -572,7 +574,7 @@ function showShelves(){
  renderShelves();
 }
 function applyFilters(){
- if(state.tab==='filmes'&&state.selectedYear){state.selectedCategory='__year__';updateFilterVisibility('filmes');render();return}
+ if((state.tab==='filmes'||state.tab==='series')&&state.selectedYear){state.selectedCategory='__year__';updateFilterVisibility(state.tab);render();return}
  if(state.tab==='filmes'){if(state.selectedCategory!==null)render();else renderShelves();return}
  if(state.tab==='novelas'){
   state.selectedCategory=null;
@@ -588,8 +590,8 @@ function applyFilters(){
 function render(){
  renderContinue();
  const query=clean($('#search').value).toLocaleLowerCase('pt-BR');
- const category=state.selectedCategory;
- const annualView=state.tab==='filmes'&&!!state.selectedYear;
+ const annualView=(state.tab==='filmes'||state.tab==='series')&&!!state.selectedYear;
+ const category=annualView?null:state.selectedCategory;
  if(annualView)state.selectedCategory='__year__';
  rememberRoute({view:'category',tab:state.tab,category:annualView?'__year__':category,year:state.selectedYear,page:state.page,search:clean($('#search').value)},true);
  const filmView=state.tab==='filmes'&&filmCatalogIndex.source===state.items.filmes;
@@ -600,10 +602,11 @@ function render(){
  }else{
   items=state.items[state.tab].filter(x=>{
    const categoryMatch=category===null||category==='__all__'||category==='__search__'||(clean(x.group)||'Sem categoria')===category;
-   const queryMatch=!query||x.name.toLocaleLowerCase('pt-BR').includes(query)||clean(x.group).toLocaleLowerCase('pt-BR').includes(query);
-   return categoryMatch&&queryMatch;
+   const queryMatch=!query||x.name.toLocaleLowerCase('pt-BR').includes(query)||clean(x.group).toLocaleLowerCase('pt-BR').includes(query)||(x.year&&String(x.year).includes(query));
+   const yearMatch=!annualView||String(x.year||'')===state.selectedYear;
+   return categoryMatch&&queryMatch&&yearMatch;
   });
-  if($('#category').value&&category!=='__all__'&&category!=='__search__')items=items.filter(x=>(clean(x.group)||'Sem categoria')===$('#category').value);
+  if(!annualView&&$('#category').value&&category!=='__all__'&&category!=='__search__')items=items.filter(x=>(clean(x.group)||'Sem categoria')===$('#category').value);
   items=sortItems(items);
  }
  state.filtered=items;
@@ -613,7 +616,7 @@ function render(){
  items.slice(start,start+PAGE_SIZE).forEach(item=>cardsFragment.append(createCard(item)));
  shelf.replaceChildren(cardsFragment);
  const defaultTitle=state.tab==='filmes'?'Todos os filmes':state.tab==='novelas'?'Novelas':'Todas as séries';
- const title=annualView?'Filmes de '+state.selectedYear:category==='__search__'?'Resultados da busca':category==='__all__'?defaultTitle:(category||defaultTitle);
+ const title=annualView?(state.tab==='filmes'?'Filmes de ':'Séries de ')+state.selectedYear:category==='__search__'?'Resultados da busca':category==='__all__'?defaultTitle:(category||defaultTitle);
  $('#category-title').textContent=title;
  $('#category-status').textContent=format(items.length)+(state.tab==='filmes'?' filmes':state.tab==='novelas'?' novelas':' séries')+' · '+PAGE_SIZE+' por página';
  $('#category-count').textContent=format(items.length)+' títulos';
@@ -889,7 +892,7 @@ $('#search').addEventListener('input',scheduleSearchResults);
 $('#search').addEventListener('keydown',event=>{if(event.key==='Enter'&&!searchComposing)updateSearchResults()});
 $('#search').addEventListener('blur',()=>{if(searchDebounceTimer)updateSearchResults()});
 $('#category').addEventListener('change',()=>{if(searchDebounceTimer){clearTimeout(searchDebounceTimer);searchDebounceTimer=0}if(state.tab==='filmes'||state.tab==='series'){state.selectedCategory=$('#category').value||null;state.page=1;applyFilters()}else applyFilters()});
-$('#year').addEventListener('change',()=>{state.selectedYear=$('#year').value||'';state.selectedCategory=state.selectedYear?'__year__':null;$('#category').value='';state.page=1;updateFilterVisibility('filmes');if(state.selectedYear)render();else renderShelves()});
+$('#year').addEventListener('change',()=>{state.selectedYear=$('#year').value||'';state.selectedCategory=state.selectedYear?'__year__':null;$('#category').value='';state.page=1;updateFilterVisibility(state.tab);if(state.selectedYear)render();else renderShelves()});
 $('#category-back').addEventListener('click',showShelves);
 $('#prev').addEventListener('click',()=>{state.page--;render();$('#catalog').scrollIntoView({behavior:'smooth',block:'start'})});
 $('#next').addEventListener('click',()=>{state.page++;render();$('#catalog').scrollIntoView({behavior:'smooth',block:'start'})});
@@ -942,10 +945,7 @@ window.addEventListener('popstate',async()=>{
    const tab=CONFIG[route.tab]?route.tab:'filmes';
    await switchTab(tab,true);
    $('#search').value=route.search||'';
-   state.selectedYear=tab==='filmes'?(route.year||''):'';
-   $('#year').value=state.selectedYear;
-   updateFilterVisibility(tab);
-   state.selectedYear=tab==='filmes'?(route.year||''):'';
+   state.selectedYear=(tab==='filmes'||tab==='series')?(route.year||''):'';
    $('#year').value=state.selectedYear;
    updateFilterVisibility(tab);
    state.page=route.page||1;
