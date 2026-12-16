@@ -842,7 +842,7 @@ const PLAYER_PROXY='https://znewlive-player.serrabrkalli.workers.dev';
 function proxiedMediaUrl(original){
  try{
   const source=new URL(original);
-  if(source.protocol!=='http:'||source.hostname!=='znewlive.tech-cdn.top')return original;
+  if(source.protocol!=='http:'||source.hostname!=='z.newlive.cfd')return original;
   if(!/^\/(?:movie|series)\//.test(source.pathname))return original;
   return PLAYER_PROXY+source.pathname+source.search;
  }catch{return original}
@@ -857,7 +857,7 @@ function playCurrent(){
  $('#player-title').textContent=(state.selected?.name||'Z.NEWLive')+(ep.episode?' · '+(ep.display||('Episódio '+ep.episode)):'');
  const external=$('#external-play');external.href=ep.url;external.hidden=false;
  updateEpisodeNavigation(ep);playerStatus('');
- video.pause();video.removeAttribute('src');video.load();video.src=ep.url;
+ video.pause();video.removeAttribute('src');video.load();video.src=proxiedMediaUrl(ep.url);
  if(!state.seriesDetailOpen){const route=history.state?.znewlive;if(route?.view==='detail-modal')rememberRoute(route.returnRoute||{view:'catalog',tab:state.tab},true);$('#detail-modal').classList.remove('open');$('#detail-modal').setAttribute('aria-hidden','true')}
  playerReturnFocus=state.seriesDetailOpen?document.activeElement:detailFocusReturn;
  playerHistoryRoute=history.state?.znewlive||{view:'catalog',tab:state.tab,search:clean($('#search').value)};
