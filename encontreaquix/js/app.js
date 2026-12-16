@@ -289,9 +289,12 @@ function posterMarkup(item){
  return poster;
 }
 function renderChannelsView(){
- const channels=state.items.channels||[],term=clean($('#search').value).toLocaleLowerCase('pt-BR'),groups=categoriesFor('channels'),categories=$('#channels-categories');categories.innerHTML='';
+ const channels=state.items.channels||[],term=clean($('#search').value).toLocaleLowerCase('pt-BR'),categories=$('#channels-categories');categories.innerHTML='';
+ const counts=new Map();
+ for(const item of channels){const group=clean(item.group)||'Sem categoria';counts.set(group,(counts.get(group)||0)+1)}
+ const groups=[...counts.keys()].sort((a,b)=>a.localeCompare(b,'pt-BR'));
  const makeCategory=(name,count)=>{const button=document.createElement('button');button.type='button';button.className='channel-category'+(state.channelCategory===name?' active':'');const label=document.createElement('span');label.textContent=name==='__all__'?'Todos os canais':name;const total=document.createElement('small');total.textContent=format(count);button.append(label,total);button.addEventListener('click',()=>{state.channelCategory=name;renderChannelsView()});categories.append(button)};
- makeCategory('__all__',channels.length);groups.forEach(group=>makeCategory(group,channels.filter(item=>(clean(item.group)||'Sem categoria')===group).length));
+ makeCategory('__all__',channels.length);groups.forEach(group=>makeCategory(group,counts.get(group)));
  let visible=channels.filter(item=>(state.channelCategory==='__all__'||(clean(item.group)||'Sem categoria')===state.channelCategory)&&(!term||item.name.toLocaleLowerCase('pt-BR').includes(term)||clean(item.group).toLocaleLowerCase('pt-BR').includes(term)));
  visible=sortItems(visible);$('#channels-total').textContent=format(channels.length)+' disponíveis';$('#channels-visible-count').textContent=format(visible.length);$('#result-count').textContent=format(visible.length)+' canais';
  const list=$('#channels-list');list.innerHTML='';
@@ -477,7 +480,6 @@ function render(){
   const yearMatch=state.tab!=='filmes'||!$('#year').value||String(x.year||'')===$('#year').value;
   return categoryMatch&&queryMatch&&yearMatch;
  });
- if($('#category').value&&category!=='__all__'&&category!=='__search__')items=items.filter(x=>(clean(x.group)||'Sem categoria')===$('#category').value);
  items=sortItems(items);
  state.filtered=items;
  const pages=Math.max(1,Math.ceil(items.length/PAGE_SIZE));state.page=Math.min(Math.max(1,state.page),pages);
