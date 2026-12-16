@@ -81,7 +81,7 @@ async function loadFilmDetails(){
 const WALLPAPERS=["1495699-popular-4k-movie-wallpapers-3840x2160-pictures.jpg","1495700-gorgerous-4k-movie-wallpapers-3840x2160-for-android.jpg","1495701-beautiful-4k-movie-wallpapers-2700x1519-for-windows.jpg","1495702-top-4k-movie-wallpapers-3123x1757-for-computer.jpg","1495703-free-4k-movie-wallpapers-2880x1800-for-samsung.jpg","1495704-amazing-4k-movie-wallpapers-3840x2160-large-resolution.jpg","1495705-large-4k-movie-wallpapers-2880x1800.jpg","1495706-download-4k-movie-wallpapers-3840x2160-for-android-40.jpg","1495707-free-download-4k-movie-wallpapers-3158x2123-for-windows-10.jpg","1495708-4k-movie-wallpapers-3840x2160-laptop.jpg","1495709-download-free-4k-movie-wallpapers-3840x2160-desktop.jpg","1495711-popular-4k-movie-wallpapers-2560x1600-for-retina.jpg","1495712-4k-movie-wallpapers-3840x2160-for-windows-10.jpg","1495713-4k-movie-wallpapers-3840x2160-for-android-40.jpg","1495714-4k-movie-wallpapers-2880x1800-for-meizu.jpg","1495715-widescreen-4k-movie-wallpapers-3840x2160-htc.jpg","1495716-4k-movie-wallpapers-3840x2160-windows-xp.jpg","1495717-4k-movie-wallpapers-3840x2160-full-hd.jpg","1495718-top-4k-movie-wallpapers-3840x2160.jpg","1495719-4k-movie-wallpapers-3840x2160-computer.jpg","1495720-4k-movie-wallpapers-3840x2160-macbook.jpg","1495721-download-free-4k-movie-wallpapers-3840x2160-for-retina.jpg","1495722-4k-movie-wallpapers-3840x2160-for-4k.jpg","1495723-4k-movie-wallpapers-2880x1800-for-mobile.jpg","1495724-gorgerous-4k-movie-wallpapers-2126x1196-screen.jpg","1495725-download-4k-movie-wallpapers-3840x2160-mac.jpg","1495726-4k-movie-wallpapers-3840x2160-windows-10.jpg","1495727-download-4k-movie-wallpapers-3840x2160-for-meizu.jpg","1495729-cool-4k-movie-wallpapers-3840x2160-windows.jpg","1495730-free-download-4k-movie-wallpapers-3840x2160-for-iphone-7.jpg","1495731-beautiful-4k-movie-wallpapers-3840x2160.jpg","1495732-most-popular-4k-movie-wallpapers-3840x2160-for-computer.jpg","1495733-4k-movie-wallpapers-2880x1800-for-tablet.jpg","1495734-download-free-4k-movie-wallpapers-3840x2160-macbook.jpg","1495735-popular-4k-movie-wallpapers-3840x2160-for-meizu.jpg","1495736-free-download-4k-movie-wallpapers-3840x2160-picture.jpg","1495737-new-4k-movie-wallpapers-3840x2160.jpg","1495738-4k-movie-wallpapers-3840x2160-iphone.jpg","1495739-4k-movie-wallpapers-3562x1913-720p.jpg","1495740-beautiful-4k-movie-wallpapers-3840x2160-images.jpg","1495741-4k-movie-wallpapers-3840x2160-for-windows-10.jpg","1495742-beautiful-4k-movie-wallpapers-1920x1080-photo.jpg","1495743-cool-4k-movie-wallpapers-3840x2160-iphone.jpg","1495744-free-download-4k-movie-wallpapers-3840x2160-for-macbook.jpg","1495745-4k-movie-wallpapers-3840x2160-for-iphone-6.jpg","1495746-4k-movie-wallpapers-2093x1178-for-android-50.jpg","1495747-4k-movie-wallpapers-3840x2160-windows.jpg","1495748-4k-movie-wallpapers-3840x2160-desktop.jpg","1495749-beautiful-4k-movie-wallpapers-3840x2160.jpg","1495750-widescreen-4k-movie-wallpapers-1920x1080-for-iphone-7.jpg","1495751-gorgerous-4k-movie-wallpapers-3840x2160-for-meizu.jpg","1495752-best-4k-movie-wallpapers-3840x2160.jpg","1495753-4k-movie-wallpapers-3840x2160-for-samsung.jpg","1495754-free-download-4k-movie-wallpapers-1920x1080-full-hd.jpg","1495755-vertical-4k-movie-wallpapers-1920x1200.jpg","1495756-gorgerous-4k-movie-wallpapers-3452x2158-windows-10.jpg","1495757-cool-4k-movie-wallpapers-1920x1200-for-phones.jpg","1495759-4k-movie-wallpapers-3840x2160-free-download.jpg","1495760-large-4k-movie-wallpapers-3840x2160-for-computer.jpg","1495761-most-popular-4k-movie-wallpapers-3840x2160-hd-for-mobile.jpg","1495762-free-download-4k-movie-wallpapers-3840x2160.jpg","1495763-widescreen-4k-movie-wallpapers-1920x1080.jpg","1495764-full-size-4k-movie-wallpapers-3840x2160.jpg","1495765-download-free-4k-movie-wallpapers-3840x2160-hd-1080p.jpg","1495766-4k-movie-wallpapers-3840x2160-for-iphone-5s.jpg","966943-best-letter-c-wallpapers-1920x1080-for-ipad-pro.jpg"];
 let wallpaperRotationTimer=null,wallpaperRotationStep=null,wallpaperPlaybackActive=false;
 function startWallpaperRotationTimer(){
- if(wallpaperPlaybackActive||!wallpaperRotationStep||wallpaperRotationTimer!==null)return;
+ if(wallpaperPlaybackActive||document.hidden||!wallpaperRotationStep||wallpaperRotationTimer!==null)return;
  wallpaperRotationTimer=window.setInterval(wallpaperRotationStep,14000);
 }
 function pauseWallpaperRotation(){
@@ -92,6 +92,11 @@ function resumeWallpaperRotation(){
  wallpaperPlaybackActive=false;
  startWallpaperRotationTimer();
 }
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){
+  if(wallpaperRotationTimer!==null){window.clearInterval(wallpaperRotationTimer);wallpaperRotationTimer=null}
+ }else startWallpaperRotationTimer();
+});
 function startWallpaperRotation(){
  const stage=$('#wallpaper-stage');
  const layers=[$('#wallpaper-a'),$('#wallpaper-b')];
@@ -273,7 +278,7 @@ function refreshYearFilter(){
 function posterMarkup(item){
  const poster=document.createElement('div');poster.className='poster';if(item.kind==='channel')poster.classList.add('channel-poster');
  if(item.logo){
-  const img=document.createElement('img');img.src=item.kind==='channel'?'https://wsrv.nl/?url='+encodeURIComponent(item.logo)+'&w=420&q=78&output=webp':item.logo;img.alt=item.name||'Pôster';img.loading='lazy';img.decoding='async';
+  const img=document.createElement('img');img.alt=item.name||'Pôster';img.loading='lazy';img.decoding='async';img.fetchPriority='low';img.src=item.kind==='channel'?'https://wsrv.nl/?url='+encodeURIComponent(item.logo)+'&w=420&q=78&output=webp':item.logo;
   img.onerror=()=>{img.remove();if(!poster.querySelector('.poster-fallback')){const fallback=document.createElement('div');fallback.className='poster-fallback';fallback.textContent=item.name||'ENCONTREAQUIX';poster.prepend(fallback)}};
   poster.append(img);
  }else{
@@ -291,7 +296,7 @@ function renderChannelsView(){
  visible=sortItems(visible);$('#channels-total').textContent=format(channels.length)+' disponíveis';$('#channels-visible-count').textContent=format(visible.length);$('#result-count').textContent=format(visible.length)+' canais';
  const list=$('#channels-list');list.innerHTML='';
  visible.forEach(item=>{const button=document.createElement('button');button.type='button';button.className='channel-list-item'+(state.selected?.url===item.url?' active':'');const logo=document.createElement('span');logo.className='channel-list-logo';
-  if(item.logo){const img=document.createElement('img');img.src='https://wsrv.nl/?url='+encodeURIComponent(item.logo)+'&w=180&q=76&output=webp';img.alt='';img.loading='lazy';img.onerror=()=>{img.remove();logo.textContent='TV'};logo.append(img)}else logo.textContent='TV';
+  if(item.logo){const img=document.createElement('img');img.alt='';img.loading='lazy';img.decoding='async';img.fetchPriority='low';img.onerror=()=>{img.remove();logo.textContent='TV'};img.src='https://wsrv.nl/?url='+encodeURIComponent(item.logo)+'&w=180&q=76&output=webp';logo.append(img)}else logo.textContent='TV';
   const info=document.createElement('span');info.className='channel-list-info';const name=document.createElement('strong');name.textContent=item.name;const group=document.createElement('small');group.textContent=item.group||'Canal ao vivo';info.append(name,group);const live=document.createElement('span');live.className='channel-list-live';live.textContent='AO VIVO';button.append(logo,info,live);button.addEventListener('click',()=>openChannel(item));list.append(button)});
  if(!visible.length){const note=document.createElement('p');note.className='channels-list-empty';note.textContent='Nenhum canal encontrado.';list.append(note)}
  if(state.selected?.kind==='channel')updateChannelCurrent(state.selected);
@@ -359,7 +364,7 @@ function renderContinue(){
  entries.slice(0,8).forEach(entry=>{
   const card=document.createElement('article');card.className='continue-card';card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-label','Continuar '+entry.name);
   const poster=document.createElement('div');poster.className='continue-poster';
-  if(entry.logo){const img=document.createElement('img');img.src=entry.logo;img.alt='';img.loading='lazy';img.decoding='async';poster.append(img)}
+  if(entry.logo){const img=document.createElement('img');img.alt='';img.loading='lazy';img.decoding='async';img.fetchPriority='low';img.src=entry.logo;poster.append(img)}
   else{const fallback=document.createElement('div');fallback.className='poster-fallback';fallback.textContent=entry.name;poster.append(fallback)}
   const play=document.createElement('span');play.className='continue-play';play.textContent='▶';poster.append(play);
   const remove=document.createElement('button');remove.type='button';remove.className='continue-remove';remove.textContent='×';remove.title='Remover de Continuar assistindo';remove.setAttribute('aria-label','Remover '+entry.name+' de Continuar assistindo');
