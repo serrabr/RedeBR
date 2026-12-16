@@ -15,6 +15,69 @@ function setLoading(show){loading.hidden=!show;error.hidden=true;}
 const format=n=>Number(n||0).toLocaleString('pt-BR');
 const clean=s=>(s||'').replace(/\s+/g,' ').trim();
 
+
+const FILM_DETAILS_URL='https://raw.githubusercontent.com/serrabr/RedeBR/main/detalhes.txt';
+let filmDetailsIndex=null,filmDetailsPromise=null;
+function normalizeFilmDetailKey(value){
+ return clean(String(value||'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR')
+  .replace(/\[[^\]]*\]/g,' ')
+  .replace(/\s+\((?:19|20)\d{2}\)\s*$/,' ')
+  .replace(/\s+(?:19|20)\d{2}\s*$/,' ')
+  .replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();
+}
+function parseFilmDetailsText(raw){
+ const index=new Map();let parsed=0;
+ for(const line of String(raw||'').replace(/^\uFEFF/,'').split(/\r?\n/)){
+  const entryMatch=line.match(/\|\s*Entrada:\s*(.*?)\s*$/i);
+  const fields=line.match(/(?:^|\s)Titulo:\s*(.*?)\s*\|\s*Nota TMDB:\s*([\d.,]+)\s*\/\s*10\s*\|\s*Gêneros:\s*(.*?)\s*(?:\|\s*Sinopse:|$)/i);
+  if(!entryMatch||!fields)continue;
+  const key=normalizeFilmDetailKey(entryMatch[1]);if(!key)continue;
+  const title=clean(fields[1]);
+  const yearMatch=title.match(/\(((?:19|20)\d{2})\)\s*$/)||entryMatch[1].match(/\(((?:19|20)\d{2})\)\s*$/)||title.match(/\s((?:19|20)\d{2})\s*$/)||entryMatch[1].match(/\s((?:19|20)\d{2})\s*$/);
+  const year=yearMatch?Number(yearMatch[1]):null;
+  const synopsisMatch=line.match(/\|\s*Sinopse:\s*(.*?)\s*\|\s*Entrada:/i);
+  const genres=clean(fields[3]).split(/\s*,\s*/).filter(value=>value&&!/^gênero não informado$/i.test(value));
+  const record={year,rating:Number(String(fields[2]).replace(',','.'))||0,genres,synopsis:synopsisMatch?clean(synopsisMatch[1]):''};
+  if(!index.has(key))index.set(key,[]);
+  index.get(key).push(record);parsed++;
+ }
+ return {index,parsed};
+}
+function applyFilmDetails(item,index=filmDetailsIndex){
+ if(!index||!item||item.kind!=='movie')return false;
+ const matches=index.get(normalizeFilmDetailKey(item.name));
+ if(!matches?.length)return false;
+ const itemName=String(item.name);
+ const itemYear=Number(item.year)||Number((itemName.match(/\(((?:19|20)\d{2})\)\s*$/)||itemName.match(/\s((?:19|20)\d{2})\s*$/)||[])[1])||0;
+ let record=null;
+ if(itemYear)record=matches.find(candidate=>candidate.year===itemYear)||matches.find(candidate=>!candidate.year)||null;
+ else if(new Set(matches.map(candidate=>candidate.year||0)).size===1)record=matches[0];
+ if(!record)return false;
+ if(record.year)item.year=record.year;
+ item.rating=record.rating;
+ item.genres=record.genres;
+ item.synopsis=record.synopsis;
+ item.detailsSource='txt';
+ return true;
+}
+async function loadFilmDetails(){
+ if(filmDetailsPromise)return filmDetailsPromise;
+ filmDetailsPromise=(async()=>{
+  try{
+   const response=await fetch(FILM_DETAILS_URL+'?v=20261215',{cache:'default'});
+   if(!response.ok)throw new Error('HTTP '+response.status);
+   const parsed=parseFilmDetailsText(await response.text());
+   filmDetailsIndex=parsed.index;
+   console.info('Detalhes TXT compartilhados carregados:',parsed.parsed,'registros; chaves:',parsed.index.size);
+   return parsed.index;
+  }catch(error){
+   console.warn('Detalhes TXT indisponíveis; catálogo seguirá normalmente:',error);
+   return null;
+  }
+ })();
+ return filmDetailsPromise;
+}
+
 const WALLPAPERS=["1495699-popular-4k-movie-wallpapers-3840x2160-pictures.jpg","1495700-gorgerous-4k-movie-wallpapers-3840x2160-for-android.jpg","1495701-beautiful-4k-movie-wallpapers-2700x1519-for-windows.jpg","1495702-top-4k-movie-wallpapers-3123x1757-for-computer.jpg","1495703-free-4k-movie-wallpapers-2880x1800-for-samsung.jpg","1495704-amazing-4k-movie-wallpapers-3840x2160-large-resolution.jpg","1495705-large-4k-movie-wallpapers-2880x1800.jpg","1495706-download-4k-movie-wallpapers-3840x2160-for-android-40.jpg","1495707-free-download-4k-movie-wallpapers-3158x2123-for-windows-10.jpg","1495708-4k-movie-wallpapers-3840x2160-laptop.jpg","1495709-download-free-4k-movie-wallpapers-3840x2160-desktop.jpg","1495711-popular-4k-movie-wallpapers-2560x1600-for-retina.jpg","1495712-4k-movie-wallpapers-3840x2160-for-windows-10.jpg","1495713-4k-movie-wallpapers-3840x2160-for-android-40.jpg","1495714-4k-movie-wallpapers-2880x1800-for-meizu.jpg","1495715-widescreen-4k-movie-wallpapers-3840x2160-htc.jpg","1495716-4k-movie-wallpapers-3840x2160-windows-xp.jpg","1495717-4k-movie-wallpapers-3840x2160-full-hd.jpg","1495718-top-4k-movie-wallpapers-3840x2160.jpg","1495719-4k-movie-wallpapers-3840x2160-computer.jpg","1495720-4k-movie-wallpapers-3840x2160-macbook.jpg","1495721-download-free-4k-movie-wallpapers-3840x2160-for-retina.jpg","1495722-4k-movie-wallpapers-3840x2160-for-4k.jpg","1495723-4k-movie-wallpapers-2880x1800-for-mobile.jpg","1495724-gorgerous-4k-movie-wallpapers-2126x1196-screen.jpg","1495725-download-4k-movie-wallpapers-3840x2160-mac.jpg","1495726-4k-movie-wallpapers-3840x2160-windows-10.jpg","1495727-download-4k-movie-wallpapers-3840x2160-for-meizu.jpg","1495729-cool-4k-movie-wallpapers-3840x2160-windows.jpg","1495730-free-download-4k-movie-wallpapers-3840x2160-for-iphone-7.jpg","1495731-beautiful-4k-movie-wallpapers-3840x2160.jpg","1495732-most-popular-4k-movie-wallpapers-3840x2160-for-computer.jpg","1495733-4k-movie-wallpapers-2880x1800-for-tablet.jpg","1495734-download-free-4k-movie-wallpapers-3840x2160-macbook.jpg","1495735-popular-4k-movie-wallpapers-3840x2160-for-meizu.jpg","1495736-free-download-4k-movie-wallpapers-3840x2160-picture.jpg","1495737-new-4k-movie-wallpapers-3840x2160.jpg","1495738-4k-movie-wallpapers-3840x2160-iphone.jpg","1495739-4k-movie-wallpapers-3562x1913-720p.jpg","1495740-beautiful-4k-movie-wallpapers-3840x2160-images.jpg","1495741-4k-movie-wallpapers-3840x2160-for-windows-10.jpg","1495742-beautiful-4k-movie-wallpapers-1920x1080-photo.jpg","1495743-cool-4k-movie-wallpapers-3840x2160-iphone.jpg","1495744-free-download-4k-movie-wallpapers-3840x2160-for-macbook.jpg","1495745-4k-movie-wallpapers-3840x2160-for-iphone-6.jpg","1495746-4k-movie-wallpapers-2093x1178-for-android-50.jpg","1495747-4k-movie-wallpapers-3840x2160-windows.jpg","1495748-4k-movie-wallpapers-3840x2160-desktop.jpg","1495749-beautiful-4k-movie-wallpapers-3840x2160.jpg","1495750-widescreen-4k-movie-wallpapers-1920x1080-for-iphone-7.jpg","1495751-gorgerous-4k-movie-wallpapers-3840x2160-for-meizu.jpg","1495752-best-4k-movie-wallpapers-3840x2160.jpg","1495753-4k-movie-wallpapers-3840x2160-for-samsung.jpg","1495754-free-download-4k-movie-wallpapers-1920x1080-full-hd.jpg","1495755-vertical-4k-movie-wallpapers-1920x1200.jpg","1495756-gorgerous-4k-movie-wallpapers-3452x2158-windows-10.jpg","1495757-cool-4k-movie-wallpapers-1920x1200-for-phones.jpg","1495759-4k-movie-wallpapers-3840x2160-free-download.jpg","1495760-large-4k-movie-wallpapers-3840x2160-for-computer.jpg","1495761-most-popular-4k-movie-wallpapers-3840x2160-hd-for-mobile.jpg","1495762-free-download-4k-movie-wallpapers-3840x2160.jpg","1495763-widescreen-4k-movie-wallpapers-1920x1080.jpg","1495764-full-size-4k-movie-wallpapers-3840x2160.jpg","1495765-download-free-4k-movie-wallpapers-3840x2160-hd-1080p.jpg","1495766-4k-movie-wallpapers-3840x2160-for-iphone-5s.jpg","966943-best-letter-c-wallpapers-1920x1080-for-ipad-pro.jpg"];
 function startWallpaperRotation(){
  const stage=$('#wallpaper-stage');
@@ -103,6 +166,7 @@ async function loadCatalog(key){
    return;
   }
   const movies=[],grouped=new Map();
+  const detailsTask=key==='filmes'?loadFilmDetails():null;
   const publish=()=>{
    state.items[key]=key==='filmes'?movies.slice():materializeGroupedItems(grouped,key);
    if(state.tab===key){loading.hidden=true;refreshFilters();applyFilters()}
@@ -111,10 +175,18 @@ async function loadCatalog(key){
    const res=await fetch(base+part.arquivo,{cache:'default'});
    if(!res.ok)throw new Error('Falha ao abrir '+part.arquivo+' (HTTP '+res.status+').');
    const entries=await parseM3U(await res.text(),CONFIG[key].kind);
-   if(key==='filmes')movies.push(...entries.filter(item=>!/(^|[^a-z0-9])4k([^a-z0-9]|$)/i.test(clean(item.group))));
-   else addGroupedEpisodes(grouped,entries,key);
+   if(key==='filmes'){
+    const accepted=entries.filter(item=>!/(^|[^a-z0-9])4k([^a-z0-9]|$)/i.test(clean(item.group)));
+    if(filmDetailsIndex)accepted.forEach(item=>applyFilmDetails(item));
+    movies.push(...accepted);
+   }else addGroupedEpisodes(grouped,entries,key);
   };
-  await readPart(index.partes[0]);publish();
+  await readPart(index.partes[0]);
+  if(detailsTask){
+   await detailsTask;
+   if(filmDetailsIndex)movies.forEach(item=>applyFilmDetails(item));
+  }
+  publish();
   for(let start=1;start<index.partes.length;start+=3){
    await Promise.all(index.partes.slice(start,start+3).map(readPart));
    publish();
@@ -199,6 +271,11 @@ function createCard(item){
  card.append(posterMarkup(item));
  const title=document.createElement('div');title.className='media-title';title.textContent=item.name;card.append(title);
  const sub=document.createElement('div');sub.className='media-sub';sub.textContent=item.kind==='movie'?(item.group||'Filme'):(item.episodes+' episódios · '+(item.seasonCount||item.seasons?.length||0)+' temporadas');card.append(sub);
+ if(item.kind==='movie'&&(item.year||item.rating||item.genres?.length)){
+  const meta=document.createElement('div');meta.className='media-details-meta';
+  const parts=[];if(item.year)parts.push(String(item.year));if(item.rating>0)parts.push('★ '+item.rating.toFixed(1));if(item.genres?.length)parts.push(item.genres.join(' · '));
+  meta.textContent=parts.join('  •  ');card.append(meta);
+ }
  card.addEventListener('click',()=>openDetails(item));
  card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openDetails(item)}});
  return card;
@@ -381,7 +458,8 @@ function openDetails(item,fromHistory=false){
  if(!fromHistory){const returnRoute=history.state?.dbonline||{view:'catalog',tab:state.tab,search:clean($('#search').value)};rememberRoute({view:'detail-modal',tab:state.tab,name:item.name,returnRoute},false);}
  state.selected=item;state.selectedEpisode=item;$('#detail-title').textContent=item.name;$('#detail-type').textContent='FILME';
  $('#detail-image').src=item.logo||'';$('#detail-image').style.visibility=item.logo?'visible':'hidden';
- $('#detail-meta').textContent=item.group||'';$('#detail-description').textContent='Selecione reproduzir para iniciar o filme.';
+ const detailMeta=[item.group||'Filme'];if(item.year)detailMeta.push(String(item.year));if(item.rating>0)detailMeta.push('★ '+item.rating.toFixed(1)+'/10');if(item.genres?.length)detailMeta.push(item.genres.join(' · '));
+ $('#detail-meta').textContent=detailMeta.join('  •  ');$('#detail-description').textContent=item.synopsis||'Sinopse não disponível. Selecione reproduzir para iniciar o filme.';
  $('#season-picker').hidden=true;$('#play-button').textContent='▶ Reproduzir filme';$('#play-button').disabled=false;
  showDetailDialog();
 }
