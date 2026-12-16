@@ -79,6 +79,14 @@ function applySeriesDetails(item,index=seriesDetailsIndex){
  item.detailsSource='txt';
  return true;
 }
+function applyNovelDetails(item,index=seriesDetailsIndex){
+ if(!index||!item||item.kind!=='series'||item.catalogType!=='novelas')return false;
+ const key=normalizeSeriesDetailKey(item.name),record=index.get(key)||index.titleIndex?.get(key);
+ if(!record)return false;
+ if(record.year)item.year=record.year;
+ item.rating=record.rating;item.synopsis=record.synopsis||'';item.detailsSource='txt';
+ return true;
+}
 async function loadSeriesDetails(){
  if(seriesDetailsPromise)return seriesDetailsPromise;
  seriesDetailsPromise=(async()=>{
@@ -242,18 +250,20 @@ async function loadCatalog(key){
  const task=(async()=>{
   const {base,index,catalog}=await getIndex(key);
   if(catalog){
-   if(key==='series')await loadSeriesDetails();
+   if(key==='series'||key==='novelas')await loadSeriesDetails();
    state.items[key]=catalog.items.map(item=>({...item,kind:'series',catalogType:key,seasons:[],episodesLoaded:false}));
    if(key==='series'&&seriesDetailsIndex)state.items[key].forEach(item=>applySeriesDetails(item));
+   if(key==='novelas'&&seriesDetailsIndex)state.items[key].forEach(item=>applyNovelDetails(item));
    if(state.tab===key){loading.hidden=true;refreshFilters();applyFilters()}
    return;
   }
   const movies=[],grouped=new Map();
-  const detailsTask=key==='filmes'?loadFilmDetails():key==='series'?loadSeriesDetails():null;
+  const detailsTask=key==='filmes'?loadFilmDetails():(key==='series'||key==='novelas')?loadSeriesDetails():null;
   const publish=()=>{
    state.items[key]=key==='filmes'?movies.slice():materializeGroupedItems(grouped,key);
    if(key==='filmes')rebuildFilmCatalogIndex(state.items.filmes);
    if(key==='series'&&seriesDetailsIndex)state.items[key].forEach(item=>applySeriesDetails(item));
+   if(key==='novelas'&&seriesDetailsIndex)state.items[key].forEach(item=>applyNovelDetails(item));
    if(state.tab===key){loading.hidden=true;refreshFilters();applyFilters()}
   };
   const readPart=async part=>{
@@ -369,9 +379,9 @@ function createCard(item){
  card.append(posterMarkup(item));
  const title=document.createElement('div');title.className='media-title';title.textContent=item.name;card.append(title);
  const sub=document.createElement('div');sub.className='media-sub';sub.textContent=item.kind==='movie'?(item.group||'Filme'):(item.episodes+' episódios · '+(item.seasonCount||item.seasons?.length||0)+' temporadas');card.append(sub);
- if((item.kind==='movie'||(item.kind==='series'&&item.catalogType==='series'))&&(item.year||item.rating>0||item.genres?.length)){
+ if((item.kind==='movie'||(item.kind==='series'&&(item.catalogType==='series'||item.catalogType==='novelas')))&&(item.year||item.rating>0||(item.catalogType==='series'&&item.genres?.length))){
   const meta=document.createElement('div');meta.className='media-details-meta';
-  const parts=[];if(item.year)parts.push(String(item.year));if(item.rating>0)parts.push('★ '+item.rating.toFixed(1));if(item.genres?.length)parts.push(item.genres.join(' · '));
+  const parts=[];if(item.year)parts.push(String(item.year));if(item.rating>0)parts.push('★ '+item.rating.toFixed(1));if(item.catalogType!=='novelas'&&item.genres?.length)parts.push(item.genres.join(' · '));
   meta.textContent=parts.join('  •  ');card.append(meta);
  }
  if(item.kind==='movie')filmCardItems.set(card,item);
@@ -729,12 +739,12 @@ async function openSeriesDetails(item,fromHistory=false){
  $('#series-detail-description').textContent=isNovel?'Escolha uma temporada e selecione o capítulo para assistir.':'Escolha uma temporada e selecione o episódio para assistir.';
  $('#series-detail-title').textContent=item.name;
  const detailMeta=[item.episodes+' episódios', (item.seasonCount||item.seasonNumbers?.length||0)+' temporadas'];
- if(!isNovel&&item.year)detailMeta.push(String(item.year));
- if(!isNovel&&item.rating>0)detailMeta.push('★ '+item.rating.toFixed(1)+'/10');
+ if(item.year)detailMeta.push(String(item.year));
+ if(item.rating>0)detailMeta.push('★ '+item.rating.toFixed(1)+'/10');
  if(!isNovel&&item.genres?.length)detailMeta.push(item.genres.join(' · '));
  detailMeta.push(isNovel?'Novela':(item.group||'Série'));
  $('#series-detail-meta').textContent=detailMeta.join('  •  ');
- $('#series-detail-description').textContent=!isNovel&&item.synopsis?item.synopsis:(isNovel?'Escolha uma temporada e selecione o capítulo para assistir.':'Escolha uma temporada e selecione o episódio para assistir.');
+ $('#series-detail-description').textContent=item.synopsis||(isNovel?'Escolha uma temporada e selecione o capítulo para assistir.':'Escolha uma temporada e selecione o episódio para assistir.');
  const seasons=$('#series-season-list');seasons.innerHTML='<span class="series-loading">Carregando temporadas...</span>';
  $('#series-episodes-heading').textContent='Preparando episódios';$('#series-episode-count').textContent='';
  $('#series-episode-list').innerHTML='<p class="series-loading">Buscando apenas os arquivos necessários para '+(isNovel?'esta novela...':'esta série...')+'</p>';

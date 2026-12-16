@@ -27,7 +27,7 @@ function normalizeSeriesDetailKey(value){
   .replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();
 }
 function parseSeriesDetailsText(raw){
- const index=new Map();let parsed=0;
+ const index=new Map(),aliases=new Map();let parsed=0;
  for(const line of String(raw||'').replace(/^\uFEFF/,'').split(/\r?\n/)){
   const entryMatch=line.match(/\|\s*Entrada:\s*(.*?)\s*$/i);
   const fields=line.match(/(?:^|\s)Titulo:\s*(.*?)\s*\|\s*Nota TMDB:\s*([\d.,]+)\s*\/\s*10\s*\|\s*Gêneros:\s*(.*?)\s*(?:\|\s*Sinopse:|$)/i);
@@ -37,10 +37,14 @@ function parseSeriesDetailsText(raw){
   const yearMatch=title.match(/\(((?:19|20)\d{2})\)\s*$/)||entryMatch[1].match(/\(((?:19|20)\d{2})\)\s*$/)||title.match(/\s((?:19|20)\d{2})\s*$/)||entryMatch[1].match(/\s((?:19|20)\d{2})\s*$/);
   const synopsisMatch=line.match(/\|\s*Sinopse:\s*(.*?)\s*\|\s*Entrada:/i);
   const genres=clean(fields[3]).split(/\s*,\s*/).filter(value=>value&&!/^gênero não informado$/i.test(value));
+  const record={year:yearMatch?Number(yearMatch[1]):null,rating:Number(String(fields[2]).replace(',','.'))||0,genres,synopsis:synopsisMatch?clean(synopsisMatch[1]):''};
   if(!index.has(key))index.set(key,[]);
-  index.get(key).push({year:yearMatch?Number(yearMatch[1]):null,rating:Number(String(fields[2]).replace(',','.'))||0,genres,synopsis:synopsisMatch?clean(synopsisMatch[1]):''});
+  index.get(key).push(record);
+  const alias=normalizeSeriesDetailKey(title);
+  if(alias){if(!aliases.has(alias))aliases.set(alias,new Set());aliases.get(alias).add(record)}
   parsed++;
  }
+ index.titleIndex=new Map([...aliases].filter(([,records])=>records.size===1).map(([key,records])=>[key,[...records][0]]));
  return {index,parsed};
 }
 function applySeriesDetails(item,index=seriesDetailsIndex){
@@ -50,6 +54,15 @@ function applySeriesDetails(item,index=seriesDetailsIndex){
  const record=matches.length===1?matches[0]:matches.find(candidate=>candidate.year&&!item.year)||matches[0];
  if(record.year)item.year=record.year;
  item.rating=record.rating;item.genres=record.genres;item.synopsis=record.synopsis;item.detailsSource='txt';
+ return true;
+}
+function applyNovelDetails(item,index=seriesDetailsIndex){
+ if(!index||!item||item.kind!=='series'||item.catalogType!=='novelas')return false;
+ const matches=index.get(normalizeSeriesDetailKey(item.name));
+ const record=matches?.length?(matches.length===1?matches[0]:matches.find(candidate=>candidate.year&&!item.year)||matches[0]):index.titleIndex?.get(normalizeSeriesDetailKey(item.name));
+ if(!record)return false;
+ if(record.year)item.year=record.year;
+ item.rating=record.rating;item.synopsis=record.synopsis||'';item.detailsSource='txt';
  return true;
 }
 async function loadSeriesDetails(){
@@ -238,14 +251,17 @@ async function loadCatalog(key){
   const {base,index,catalog}=await getIndex(key);
   if(catalog){
    state.items[key]=catalog.items.map(item=>({...item,kind:'series',catalogType:key,seasons:[],episodesLoaded:false}));
-   if(key==='series'){
+   if(key==='series'||key==='novelas'){
     await loadSeriesDetails();
-    if(seriesDetailsIndex)for(const item of state.items.series)applySeriesDetails(item);
+    if(seriesDetailsIndex){
+     if(key==='series')for(const item of state.items.series)applySeriesDetails(item);
+     else for(const item of state.items.novelas)applyNovelDetails(item);
+    }
    }
    return;
   }
   const movies=[],grouped=new Map();
-  const detailsTask=key==='filmes'?loadFilmDetails():null;
+  const detailsTask=key==='filmes'?loadFilmDetails():key==='novelas'?loadSeriesDetails():null;
   const readPart=async part=>{
    const res=await fetch(base+part.arquivo,{cache:'default'});
    if(!res.ok)throw new Error('Falha ao abrir '+part.arquivo+' (HTTP '+res.status+').');
@@ -261,6 +277,8 @@ async function loadCatalog(key){
   if(key==='filmes'){
    if(filmDetailsIndex)for(const item of state.items.filmes)applyFilmDetails(item);
    refreshYearFilter();
+  }else if(key==='novelas'&&seriesDetailsIndex){
+   for(const item of state.items.novelas)applyNovelDetails(item);
   }
  })();
  state.loading[key]=task;
@@ -740,10 +758,10 @@ async function openSeriesDetails(item,fromHistory=false){
  const detailMeta=[];
  if(item.year)detailMeta.push(String(item.year));
  if(Number(item.rating)>0)detailMeta.push('★ '+Number(item.rating).toFixed(1).replace('.',',')+'/10');
- if(Array.isArray(item.genres)&&item.genres.length)detailMeta.push(item.genres.join(' · '));
+ if(!isNovel&&Array.isArray(item.genres)&&item.genres.length)detailMeta.push(item.genres.join(' · '));
  detailMeta.push(item.episodes+' episódios · '+(item.seasonCount||item.seasonNumbers?.length||0)+' temporadas');
  $('#series-detail-meta').textContent=detailMeta.join('  •  ')+' · '+(isNovel?'Novela':(item.group||'Série'));
- if(!isNovel&&clean(item.synopsis))$('#series-detail-description').textContent=item.synopsis;
+ if(clean(item.synopsis))$('#series-detail-description').textContent=item.synopsis;
  const seasons=$('#series-season-list');seasons.innerHTML='<span class="series-loading">Carregando temporadas...</span>';
  $('#series-episodes-heading').textContent='Preparando episódios';$('#series-episode-count').textContent='';
  $('#series-episode-list').innerHTML='<p class="series-loading">Buscando apenas os arquivos necessários para '+(isNovel?'esta novela...':'esta série...')+'</p>';
