@@ -366,7 +366,7 @@ function sortItems(items){
  });
 }
 function normalizeFilmSearch(value){
- return clean(value).normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('pt-BR');
+ return clean(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR');
 }
 function rebuildFilmCatalogIndex(items){
  const sorted=[...items].sort((a,b)=>{
